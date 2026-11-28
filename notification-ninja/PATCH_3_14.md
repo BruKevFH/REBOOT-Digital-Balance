@@ -20,16 +20,17 @@ Die Clips wurden lokal synthetisch erzeugt; es handelt sich nicht um eine mensch
 
 ## Konten und bestehende Daten
 
-Gespeicherte Konten werden nach der anfänglichen Zeitwahl im Hintergrund geprüft. Ein unveränderter Direktaufruf wie `#weekly` wird anschließend mit dem echten Konto dargestellt. Eine verspätete Antwort ersetzt keine inzwischen gestartete Gastrunde oder geänderte Navigation. Die bewusste Wahl des Gastmodus entfernt die lokale Kontositzung auch bei direktem Fragmentwechsel. Eine Antwort während einer asynchronen Einstellungsreparatur wird vor dem Einsetzen erneut geprüft.
+Gespeicherte Konten werden nach der anfänglichen Zeitwahl im Hintergrund geprüft. Ein unveränderter Direktaufruf wie `#weekly` wird anschließend mit dem echten Konto dargestellt. Eine verspätete Antwort ersetzt keine inzwischen gestartete Gastrunde oder geänderte Navigation. Die bewusste Wahl des Gastmodus entfernt die lokale Kontositzung auch bei direktem Fragmentwechsel. Eine Antwort während einer asynchronen Einstellungsreparatur wird vor dem Einsetzen erneut geprüft. Ein veralteter Ergebnislink darf nach erfolgreicher Kontoprüfung zum Hub zurückführen, wenn zuvor ohnehin nur Startseite/Hub angezeigt wurden; echte Gast-Ergebnisse oder laufende Runden werden dabei nicht ersetzt.
 
 Backend-Geschäftsregeln, PostgreSQL-Schema, Münzen, Inventar und vorhandene Spielstände werden nicht zurückgesetzt. Die frühere öffentliche Zwei-Konten-/Neustartabnahme bleibt ein historischer Nachweis des unveränderten Backends; die neue UI-Abnahme ersetzt diesen Test nicht.
 
 ## Prüfung und Veröffentlichung
 
-- 662 Repositorytests bestanden, keine Fehler oder übersprungenen Tests; mit tatsächlichem lokalem PostgreSQL und SQLite.
+- 663 Repositorytests bestanden, keine Fehler oder übersprungenen Tests; mit tatsächlichem lokalem PostgreSQL und SQLite.
 - 11 Modelltests und 18 native Dialogfälle für Zeitwahl, Ablauf, Fokus, Eingabesperre und Browser-Zurück-Cache bestanden.
 - Acht Sprachclips wurden in Chromium vollständig dekodiert und abgespielt; Pause, Abbruch und Sperrfenster wurden geprüft.
 - 20 native Fälle im tatsächlichen Spiel bestanden: Zeitwahl und Wiedereinstieg bei 320/768/1440 Pixeln, DE/EN und allen drei Themen sowie Ablauf während echtem Intro, Gastrunde und Kontofenster. Mindestkontrast 5,32:1; keine JavaScriptfehler oder Fortschrittsgutschriften während der Sperre.
+- Zwei tatsächlich gespielte lokale Konten-Open-Runs mit echten Wischgesten bestanden: automatischer geprüfter Eintrag mit 900 beziehungsweise 500 Punkten, Erhalt nach Neuladen und erneuter Zeitwahl, beide Testkonten und Einträge anschließend gelöscht. Keine manuelle Veröffentlichung oder erfundenen Fortschrittswerte.
 - Vier echte lokale Kontoabläufe mit 60 Ansichten und vier verzögerten Profilantworten bestanden. Alle fünf synthetischen Konten wurden gelöscht; keine Produktivanfragen.
 - 18 neue statische Kaltstart-/Ausfallfälle bestanden, einschließlich blockiertem Backend, JSON-503 und Render-HTML-503. Die öffentliche Nachprüfung steht noch aus.
 

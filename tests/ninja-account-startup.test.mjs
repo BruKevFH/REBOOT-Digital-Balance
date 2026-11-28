@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createAccountStartup,canRestoreAccountMenu} from '../notification-ninja/src/account-startup.js';
+import {createAccountStartup,canRestoreAccountMenu,resolveAccountStartupTarget} from '../notification-ninja/src/account-startup.js';
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve};};
 function fixture({session={user:{id:'account-a'},token:'token-a'},init=async()=>({configured:true}),warmup=async()=>({online:true}),restore}={}){
  const calls={init:0,warmup:0,restore:0,forget:0};let current=session;
@@ -74,4 +74,15 @@ test('an account switch during asynchronous application discards the earlier pro
   const repair=deferred(),entered=deferred(),f=fixture();
   const startup=createAccountStartup({accounts:f.accounts,apply:async()=>{entered.resolve();await repair.promise;return false;}}),work=startup.start();await entered.promise;
   f.setSession({user:{id:'account-b'},token:'token-b'});repair.resolve();assert.equal(await work,null);assert.equal(startup.takeReady(),null);
+});
+
+
+test('an initial stale results bookmark restores only through an unchanged safe landing',()=>{
+  for(const kind of ['landing','home'])assert.equal(resolveAccountStartupTarget('results',kind),'home');
+  assert.equal(resolveAccountStartupTarget('results','results'),'results');
+  assert.equal(resolveAccountStartupTarget('playing','playing'),'playing');
+  assert.equal(resolveAccountStartupTarget('results','home',{activeRound:true}),'results');
+  assert.equal(resolveAccountStartupTarget('delete-profile','delete-profile'),'delete-profile');
+  assert.equal(resolveAccountStartupTarget('weekly','landing'),'weekly');
+  assert.equal(canRestoreAccountMenu(menuContext('results'),menuContext('results')),false);
 });

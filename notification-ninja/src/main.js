@@ -1,4 +1,4 @@
-import {createAccountStartup,canRestoreAccountMenu} from './account-startup.js';
+import {createAccountStartup,canRestoreAccountMenu,resolveAccountStartupTarget} from './account-startup.js';
 import {createAutoRankingPublisher} from './auto-ranking.js';
 import {paintHudNumber} from './hud-numbers.js';
 import {renderWeeklyPodium} from './podium-ui.js';
@@ -58,7 +58,8 @@ function applyAccountState(result,expectedUser=accountUserId){
 function captureAccountStartupContext(requestedRoute=''){
   const view=captureView(),{scroll,...selection}=view;
   const aliases={start:'landing',overview:'home',worlds:'modes',dojos:'modes',play:'modes',campaign:'career',bazaar:'shop',dojo:'home'};
-  return {session:navSession,depth:navDepth,navigation:accountNavigationRevision,view,viewKey:JSON.stringify(selection),targetKind:aliases[requestedRoute]||requestedRoute||view.kind,game,modal:document.querySelector('#account-root [data-account-screen]'),activeRound:Boolean(game.state.started&&!game.state.ended)};
+  const activeRound=Boolean(game.state.started&&!game.state.ended),targetKind=resolveAccountStartupTarget(aliases[requestedRoute]||requestedRoute||view.kind,view.kind,{activeRound});
+  return {session:navSession,depth:navDepth,navigation:accountNavigationRevision,view,viewKey:JSON.stringify(selection),targetKind,game,modal:document.querySelector('#account-root [data-account-screen]'),activeRound};
 }
 const canApplyAccountStartup=context=>!sessionTimeBlocked()&&canRestoreAccountMenu(context,captureAccountStartupContext(context.targetKind));
 async function acceptAccount(result,{startupContext=null}={}){

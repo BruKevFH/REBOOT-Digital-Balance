@@ -4,7 +4,7 @@
   "status": "local-acceptance-passed-publication-pending",
   "homepage": "https://notification-ninja.onrender.com/",
   "repositoryTests": {
-    "passed": 662,
+    "passed": 663,
     "failed": 0,
     "skipped": 0,
     "postgresql": "actual isolated PostgreSQL17",
@@ -95,7 +95,8 @@
       "issues": 0,
       "syntheticLocalAccountsRemoved": 5,
       "productionRequests": 0
-    }
+    },
+    "staleResultsBookmark": "When the initial results URL already fell back to landing/home without any active round, verified account restoration safely opens the hub. Actual guest results or rounds remain protected."
   },
   "ci": {
     "nineBrowserSuites": "parallel; separate SQLite services; same coverage",
@@ -116,5 +117,30 @@
       "wake-html"
     ],
     "zeroAPIRequestsBeforeTimeChoice": true
+  },
+  "automaticRankingNative": {
+    "method": "two actual local account Open Runs, real pointer input, no grants or manual publication",
+    "accounts": [
+      {
+        "width": 360,
+        "language": "de",
+        "cuts": 3,
+        "score": 900,
+        "elapsedSeconds": 41.41500000000005,
+        "persistedAfterReload": true,
+        "deleted": true
+      },
+      {
+        "width": 1280,
+        "language": "en",
+        "cuts": 3,
+        "score": 500,
+        "elapsedSeconds": 21.73249999999977,
+        "persistedAfterReload": true,
+        "deleted": true
+      }
+    ],
+    "issues": 0,
+    "productionRequests": 0
   }
 }

@@ -1,4 +1,10 @@
 const RESTORABLE_ACCOUNT_MENUS=new Set(['landing','home','account','modes','world-detail','career','weekly','profile','abilities','achievements','notifications','shop','skins','highscores','leaderboard','settings','help','sensei','codex','dressing']);
+/** Unsupported initial bookmarks fall back safely without reviving a guest result or round. */
+export function resolveAccountStartupTarget(requested,currentKind,{activeRound=false}={}){
+  if(RESTORABLE_ACCOUNT_MENUS.has(requested))return requested;
+  return !activeRound&&['landing','home'].includes(currentKind)?'home':requested;
+}
+
 /** Only unchanged, non-destructive initial menus may receive background account state. */
 export function canRestoreAccountMenu(initial,current){
   if(!initial||!current||!RESTORABLE_ACCOUNT_MENUS.has(initial.targetKind)||initial.activeRound||current.activeRound)return false;
