@@ -78,8 +78,9 @@ daily/weekly tasks, 36 achievements, 18 skills including six Supers in the
 bazaar, and twelve outfits in five rarity tiers.
 An original animated 20-second introduction tells the story from the ninja's
 perspective; skip or replay it freely. It is an in-engine story, not an MP4.
-Active playtime and optional break reminders stay on this device; the default
-interval is 15 minutes. Hidden tabs and paused rounds do not count.
+Choose a playtime window each time you enter. When it expires, the game pauses
+until you choose more time or return to the homepage. Hidden tabs do not count.
+Active-round statistics stay on this device; they are separate from your time window.
 NIM introduces the rules. Help also offers untimed unranked button practice.
 NIM's focus path offers twelve interactive everyday situations. The symbol
 codex explains the real game rules; the dressing room previews all twelve
