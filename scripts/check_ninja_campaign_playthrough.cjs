@@ -1,3 +1,4 @@
+const {chooseSessionBudget}=require('./ninja_browser_session.cjs');
 // Complete, real-time campaign playthrough through native browser input.
 // No game/profile setters, seed saves, virtual clocks, or direct model mutations.
 const {chromium}=require('playwright');
@@ -16,7 +17,7 @@ const snap=p=>p.evaluate(()=>window.__NOTIFICATION_NINJA__.getSnapshot());
 const report={freshGuest:!storageFile,realTime:true,nativeInput:touch?'touch':'mouse',viewport:{width,height},tutorial:null,missions:[],errors:[],issues:[],complete:false};
 let context,page;
 function flush(){fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));}
-async function ack(p){for(let n=0;n<60&&(await snap(p)).mentor.open;n++){await p.locator('#mentor-next').click();await p.waitForTimeout(20);}}
+async function ack(p){await chooseSessionBudget(p);for(let n=0;n<60&&(await snap(p)).mentor.open;n++){await p.locator('#mentor-next').click();await p.waitForTimeout(20);}}
 async function click(p,selector){const target=typeof selector==='string'?p.locator(selector):selector;await target.scrollIntoViewIfNeeded();if(touch)await target.tap();else await target.click();await p.waitForTimeout(35);}
 async function ready(p){const version=JSON.parse(fs.readFileSync(path.join(root,'notification-ninja/dist/build.json'))).version;await p.waitForFunction(version=>window.__NOTIFICATION_NINJA__?.getSnapshot().version===version,version);report.version=version;await ack(p);}
 async function saveCheckpoint(label){await context.storageState({path:checkpoint});if(label)await context.storageState({path:path.join(out,`earned-${label}.json`)});}

@@ -96,7 +96,7 @@ test('visibility and pagehide flush pending time, while destroy removes handlers
 test('bilingual time surfaces are bounded, nonmodal and do not offer game rewards',()=>{
   assert.equal(formatPlaytime(3665,{compact:true}),'1:01:05');assert.equal(formatPlaytime(65,{compact:true}),'1:05');assert.equal(formatPlaytime(Infinity),'0 s');
   for(const language of ['de','en']){
-    const settings=renderPlaytimeSettings({summary:{totalSeconds:70,todaySeconds:20,sessionSeconds:5,available:false},language});assert.match(settings,/translate="no"/);assert.match(settings,/data-playtime-reminders/);assert.match(settings,/data-playtime-interval/);assert.match(settings,language==='de'?/Deine Zeit im Dojo/:/Your time in the dojo/);
+    const settings=renderPlaytimeSettings({summary:{totalSeconds:70,todaySeconds:20,sessionSeconds:5,available:false},language});assert.match(settings,/translate="no"/);assert.doesNotMatch(settings,/data-playtime-reminders/);assert.doesNotMatch(settings,/data-playtime-interval/);assert.match(settings,language==='de'?/Deine Zeit im Dojo/:/Your time in the dojo/);
     const reminder=renderPlaytimeReminder({sessionSeconds:900},{language});assert.match(reminder,/role="status"/);assert.doesNotMatch(reminder,/aria-modal/);assert.match(reminder,/data-playtime-action="pause"/);assert.match(reminder,/data-playtime-action="later"/);
     const badge=renderPlaytimeBadge({totalSeconds:'<script>'},{language});assert.match(badge,/>0:00</);assert.doesNotMatch(badge,/<script>/);
   }

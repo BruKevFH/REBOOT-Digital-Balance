@@ -1,3 +1,4 @@
+const {chooseSessionBudget}=require('./ninja_browser_session.cjs');
 // Real browser acceptance: guest routes, settings, practice, native input and stable Dojo.
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
 const path=require('node:path');
@@ -8,7 +9,7 @@ if(!['127.0.0.1','localhost','[::1]'].includes(parsed.hostname))throw new Error(
 fs.mkdirSync(out,{recursive:true});
 const executablePath=process.env.NINJA_CHROMIUM||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined);
 const snap=p=>p.evaluate(()=>window.__NOTIFICATION_NINJA__.getSnapshot());
-async function ack(p){
+async function ack(p){await chooseSessionBudget(p);
  // The automatic intro opens on the next rendered frame after entering the hub.
  for(let i=0;i<32;i++){
   await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));

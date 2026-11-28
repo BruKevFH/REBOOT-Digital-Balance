@@ -1,3 +1,4 @@
+const {chooseSessionBudget}=require('./ninja_browser_session.cjs');
 // Native account Open Runs. No score/state grants and no manual publish action.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
@@ -10,7 +11,17 @@ const output=process.env.NINJA_TEST_OUTPUT||'test-results/ninja-auto-ranking';
 fs.mkdirSync(output,{recursive:true});
 const version=JSON.parse(fs.readFileSync(path.join(__dirname,'../notification-ninja/dist/build.json'))).version;
 const snap=p=>p.evaluate(()=>window.__NOTIFICATION_NINJA__.getSnapshot());
-async function ack(p){if((await snap(p)).experience.intro?.active)await p.locator('[data-intro-action=skip]').click();for(let i=0;i<30&&(await snap(p)).mentor.open;i++)await p.locator('#mentor-next').click();}
+async function ack(p){
+ await chooseSessionBudget(p);
+ for(let i=0;i<32;i++){
+  await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const current=await snap(p);
+  if(current.experience?.intro?.active){await p.locator('[data-intro-action=skip]').click();continue;}
+  if(current.mentor.open){await p.locator('#mentor-next').click();continue;}
+  return;
+ }
+ throw Error('Intro or mentor did not close through native controls');
+}
 async function request(route,{token,method='GET',body,status=200}={}){
  const r=await fetch(base.origin+'/api/v3'+route,{method,headers:{...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
  assert.equal(r.status,status,method+' '+route);return status===204?null:r.json();
@@ -23,7 +34,7 @@ async function request(route,{token,method='GET',body,status=200}={}){
   try{
    const created=await request('/auth/register',{method:'POST',status:201,body:{username,email:username+'@example.invalid',password,passwordConfirmation:password,privacyAccepted:true}});token=created.token;
    context=await browser.newContext({serviceWorkers:'block',viewport:{width,height:960},hasTouch:width<768});const p=await context.newPage();p.setDefaultTimeout(20000);p.on('pageerror',e=>entry.errors.push(e.message));
-   await p.goto(new URL('index.html#login',base).href);await p.waitForFunction(v=>window.__NOTIFICATION_NINJA__?.getSnapshot().version===v,version);
+   await p.goto(new URL('index.html#login',base).href);await p.waitForFunction(v=>window.__NOTIFICATION_NINJA__?.getSnapshot().version===v,version);await chooseSessionBudget(p);
    await p.locator('[name=username]').fill(username);await p.locator('[name=password]').fill(password);await p.locator('[data-account-form=login] button[type=submit]').click();await p.waitForFunction(()=>window.__NOTIFICATION_NINJA__.getSnapshot().session.kind==='account');await ack(p);
    await p.locator('[data-language='+language+']:visible').first().click();await p.locator('.indie-bottom-nav [data-game-route=play]').click();await ack(p);await p.locator('[data-mode-start=open]:visible').click();await ack(p);
    assert.match(await p.locator('.open-ranking-note').innerText(),language==='en'?/automatically ranked/:/automatisch/);
@@ -40,7 +51,7 @@ async function request(route,{token,method='GET',body,status=200}={}){
    const board=await request('/leaderboard?period=all&limit=100',{token});const own=board.entries.find(x=>x.username===username);assert(own,'The new native result is automatically public');assert.equal(own.score,verified.lastVerified.score);
    assert.deepEqual(verified.translation.missing,[]);assert.deepEqual(entry.errors,[]);
    await p.screenshot({path:path.join(output,'native-auto-ranked-'+width+'.png'),fullPage:true});
-   await p.reload();await p.waitForFunction(()=>window.__NOTIFICATION_NINJA__?.getSnapshot().session.kind==='account');await ack(p);const persisted=await request('/leaderboard?period=all&limit=100',{token});assert(persisted.entries.some(x=>x.username===username&&x.score===own.score));
+   await p.reload();await p.waitForFunction(v=>window.__NOTIFICATION_NINJA__?.getSnapshot().version===v,version);await chooseSessionBudget(p);await p.waitForFunction(()=>window.__NOTIFICATION_NINJA__?.getSnapshot().session.kind==='account');await ack(p);const persisted=await request('/leaderboard?period=all&limit=100',{token});assert(persisted.entries.some(x=>x.username===username&&x.score===own.score));
    Object.assign(entry,{ok:true,attempts,actualCuts:verified.state.metrics.cuts,score:own.score,elapsed:verified.state.elapsed,wallSeconds:(Date.now()-started)/1000,persistedAfterReload:true});
   }catch(error){entry.ok=false;entry.error=error.message;report.issues.push({width,error:error.message});}
   finally{await context?.close();if(token){await request('/account',{method:'DELETE',token,body:{password}});const board=await request('/leaderboard?limit=100');assert(!board.entries.some(x=>x.username===username));entry.deleted=true;}report.accounts.push(entry);fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2));console.log('AUTO_RANKING_NATIVE',width,entry.ok);}

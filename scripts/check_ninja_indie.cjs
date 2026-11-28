@@ -1,3 +1,4 @@
+const {chooseSessionBudget}=require('./ninja_browser_session.cjs');
 // Local UI acceptance: five destinations, the complete Play screen and saved gameplay.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
@@ -11,7 +12,7 @@ const version=JSON.parse(fs.readFileSync(path.join(__dirname,'../notification-ni
 const widths=process.env.NINJA_TEST_WIDTHS?process.env.NINJA_TEST_WIDTHS.split(',').map(Number):[360,768,941,1280];
 if(widths.some(width=>!Number.isInteger(width)||width<320||width>2560))throw Error('Invalid viewport widths.');
 const read=page=>page.evaluate(()=>window.__NOTIFICATION_NINJA__.getSnapshot());
-async function acknowledge(page){
+async function acknowledge(page){await chooseSessionBudget(page);
  // The automatic intro opens on the next rendered frame after entering the hub.
  for(let i=0;i<32;i++){
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));

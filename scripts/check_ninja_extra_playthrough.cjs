@@ -1,3 +1,4 @@
+const {chooseSessionBudget}=require('./ninja_browser_session.cjs');
 // Real-time native input through the eight authored extra missions.
 // Starts only from an actually earned browser checkpoint; never edits a profile or clock.
 const {chromium}=require('playwright');
@@ -15,7 +16,7 @@ let context,p;
 const snap=p=>p.evaluate(()=>window.__NOTIFICATION_NINJA__.getSnapshot());
 function flush(){fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));}
 async function save(label){await context.storageState({path:checkpoint});if(label)await context.storageState({path:path.join(out,'earned-'+label+'.json')});flush();}
-async function ack(){for(let i=0;i<50&&(await snap(p)).mentor.open;i++)await p.locator('#mentor-next').click();}
+async function ack(){await chooseSessionBudget(p);for(let i=0;i<50&&(await snap(p)).mentor.open;i++)await p.locator('#mentor-next').click();}
 async function click(selector){const target=typeof selector==='string'?p.locator(selector):selector;
  for(let attempt=0;attempt<4;attempt++){await ack();await target.scrollIntoViewIfNeeded();assert.equal(await target.count(),1,'Unambiguous real target');try{if(touch)await target.tap({timeout:2000});else await target.click({timeout:2000});await p.waitForTimeout(20);await ack();return;}catch(error){if(!(await snap(p)).mentor.open||attempt===3)throw error;}}
 }

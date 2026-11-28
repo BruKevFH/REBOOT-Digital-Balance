@@ -9,6 +9,7 @@ on:
       - 'scripts/build_ninja.mjs'
       - 'scripts/build_ninja_static.mjs'
       - 'scripts/check_ninja_static_frontend.cjs'
+      - 'scripts/check_ninja_session_budget.cjs'
       - 'scripts/package_ninja.py'
       - 'scripts/check_ninja_portal.cjs'
       - 'scripts/check_ninja_browser.cjs'
@@ -19,6 +20,7 @@ on:
       - 'scripts/check_ninja_all_pages.cjs'
       - 'scripts/check_ninja_account_audit.mjs'
       - 'scripts/check_ninja_313.cjs'
+      - 'scripts/ninja_browser_session.cjs'
       - 'scripts/check_ninja_auto_ranking.cjs'
       - 'scripts/check_ninja_compact.cjs'
       - 'render.yaml'
@@ -36,6 +38,7 @@ on:
       - 'scripts/build_ninja.mjs'
       - 'scripts/build_ninja_static.mjs'
       - 'scripts/check_ninja_static_frontend.cjs'
+      - 'scripts/check_ninja_session_budget.cjs'
       - 'scripts/package_ninja.py'
       - 'scripts/check_ninja_portal.cjs'
       - 'scripts/check_ninja_browser.cjs'
@@ -46,6 +49,7 @@ on:
       - 'scripts/check_ninja_all_pages.cjs'
       - 'scripts/check_ninja_account_audit.mjs'
       - 'scripts/check_ninja_313.cjs'
+      - 'scripts/ninja_browser_session.cjs'
       - 'scripts/check_ninja_auto_ranking.cjs'
       - 'scripts/check_ninja_compact.cjs'
       - 'render.yaml'
@@ -113,41 +117,14 @@ jobs:
         run: node tests/ninja-account-warmup-browser.cjs
       - name: Native bidirectional translation and dynamic text regression
         run: node tests/ninja-i18n-browser.cjs
-      - name: Browser account portal and guest gameplay
-        env:
-          NINJA_BASE_URL: http://127.0.0.1:8083/notification-ninja/
-        run: |
-          export DATA_DIR="$(mktemp -d)"
-          export NINJA_MFA_KEY="$(node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("hex"))')"
-          npm run serve:ninja > "$RUNNER_TEMP/ninja-server.log" 2>&1 &
-          ninja_pid=$!
-          trap 'kill "$ninja_pid" 2>/dev/null || true' EXIT
-          for attempt in {1..20}; do
-            if curl -fsS http://127.0.0.1:8083/api/v3/health; then break; fi
-            sleep 1
-          done
-          curl -fsS http://127.0.0.1:8083/api/v3/health
-          for ninja_check in check_ninja_portal check_ninja_indie check_ninja_browser check_ninja_experience check_ninja_crossflows check_ninja_all_pages check_ninja_313 check_ninja_auto_ranking check_ninja_compact; do
-            ninja_log="$RUNNER_TEMP/${ninja_check}.log"
-            printf '::group::Notification Ninja: %s\n' "$ninja_check"
-            if NINJA_CAPTURE_SCREENSHOTS=0 node "scripts/${ninja_check}.cjs" > "$ninja_log" 2>&1; then
-              cat "$ninja_log"
-              printf -- '- Passed: `%s`\n' "$ninja_check" >> "$GITHUB_STEP_SUMMARY"
-              printf '::endgroup::\n'
-            else
-              cat "$ninja_log"
-              printf '::endgroup::\n'
-              printf '::error title=Notification Ninja browser suite::%s failed; see the step summary and its log.\n' "$ninja_check"
-              {
-                printf '### Notification Ninja: %s failed\n\n```text\n' "$ninja_check"
-                tail -100 "$ninja_log"
-                printf '\n```\n'
-              } >> "$GITHUB_STEP_SUMMARY"
-              exit 1
-            fi
-          done
       - run: npm run package:ninja
       - run: npm run build:ninja:site
+      - name: Native character narration playback and cancellation
+        run: node tests/ninja-narration-browser.cjs
+      - name: Mandatory session timing on the actual game
+        env:
+          NINJA_CAPTURE_SCREENSHOTS: '0'
+        run: node scripts/check_ninja_session_budget.cjs
       - name: Static homepage, backend outage and readable themes
         env:
           NINJA_STATIC_ROOT: dist/notification-ninja-site
@@ -196,3 +173,71 @@ jobs:
           assert.equal(unrelated,false);
           console.log('Bundled runtime, complete precache and distinct homepage/game offline routes verified.');
           NODE
+
+
+  browser:
+    name: Browser / ${{ matrix.suite }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      max-parallel: 9
+      matrix:
+        suite:
+          - check_ninja_portal
+          - check_ninja_indie
+          - check_ninja_browser
+          - check_ninja_experience
+          - check_ninja_crossflows
+          - check_ninja_all_pages
+          - check_ninja_313
+          - check_ninja_auto_ranking
+          - check_ninja_compact
+    env:
+      DATABASE_URL: ''
+      NINJA_BASE_URL: http://127.0.0.1:8083/notification-ninja/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build:ninja
+      - run: npx playwright install --with-deps chromium
+      - name: Isolated browser suite
+        env:
+          NINJA_SUITE: ${{ matrix.suite }}
+          NINJA_CAPTURE_SCREENSHOTS: '0'
+        run: |
+          export DATA_DIR="$(mktemp -d)"
+          export NINJA_MFA_KEY="$(node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("hex"))')"
+          npm run serve:ninja > "$RUNNER_TEMP/ninja-server.log" 2>&1 &
+          ninja_pid=$!
+          trap 'kill "$ninja_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..20}; do
+            if curl -fsS http://127.0.0.1:8083/api/v3/health; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8083/api/v3/health
+          ninja_log="$RUNNER_TEMP/${NINJA_SUITE}.log"
+          if node "scripts/${NINJA_SUITE}.cjs" > "$ninja_log" 2>&1; then
+            cat "$ninja_log"
+            printf -- '- Passed: `%s` with its own SQLite service and data directory.\n' "$NINJA_SUITE" >> "$GITHUB_STEP_SUMMARY"
+          else
+            cat "$ninja_log"
+            {
+              printf '### Notification Ninja: %s failed\n\n```text\n' "$NINJA_SUITE"
+              tail -100 "$ninja_log"
+              printf '\n```\n'
+            } >> "$GITHUB_STEP_SUMMARY"
+            NINJA_FAILURE_LOG="$ninja_log" node --input-type=module <<'NODE'
+          import {readFileSync} from 'node:fs';
+          const escape=value=>value.replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A');
+          const tail=readFileSync(process.env.NINJA_FAILURE_LOG,'utf8').slice(-8000);
+          console.log('::error title=Notification Ninja '+process.env.NINJA_SUITE+'::'+escape(tail));
+          NODE
+            exit 1
+          fi

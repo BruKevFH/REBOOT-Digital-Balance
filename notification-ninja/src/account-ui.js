@@ -169,7 +169,7 @@ export function createAccountUI({accounts,onSignedIn=()=>{},onGuest=()=>{},onNav
       if(action==='copy-key'){const key=host.querySelector('#account-key');try{await navigator.clipboard.writeText(key.value);toast('Code kopiert. Speichere ihn an einem sicheren Ort.');}catch{key.focus();key.select();host.querySelector('#account-working').textContent=tr('Code markiert. Kopiere ihn mit der Kopieren-Funktion deines Geräts.');}}
     });
   });
-  const onKey=event=>{if(active&&event.key==='Escape'){event.stopImmediatePropagation();event.preventDefault();if(active!=='key'&&close())onDismiss();}};
+  const onKey=event=>{if(document.documentElement.dataset.ninjaSessionBudgetBlocked==='true')return;if(active&&event.key==='Escape'){event.stopImmediatePropagation();event.preventDefault();if(active!=='key'&&close())onDismiss();}};
   document.addEventListener('keydown',onKey,true);
   function destroy(){if(typeof unsubscribeStatus==='function')unsubscribeStatus();busy=false;close();document.removeEventListener('keydown',onKey,true);host.remove();}
   return {login,register,recovery,profile,recoveryKey,confirmPurchase,close,destroy,isOpen:()=>Boolean(active)};

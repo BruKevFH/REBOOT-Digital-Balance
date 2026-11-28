@@ -19,6 +19,7 @@ on:
       - 'scripts/build_ninja.mjs'
       - 'scripts/build_ninja_static.mjs'
       - 'scripts/check_ninja_313.cjs'
+      - 'scripts/ninja_browser_session.cjs'
       - 'scripts/check_ninja_public_guest.cjs'
   workflow_dispatch:
 

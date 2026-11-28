@@ -107,7 +107,7 @@ test('an enabled public fixture packages a disabled guest edition without changi
   const directory=mkdtempSync(path.join(tmpdir(),'ninja-guest-package-'));
   try{
     const w=worker();let installed;w.handlers.get('install')({waitUntil:promise=>installed=promise});await installed;
-    const files=[...new Set(['sw.js',...w.assets.map(file=>file==='./'?'index.html':file.slice(2))])];
+    const files=[...new Set(['sw.js','assets/narration/README.md',...w.assets.map(file=>file==='./'?'index.html':file.slice(2))])];
     for(const file of files){const target=path.join(directory,file);mkdirSync(path.dirname(target),{recursive:true});copyFileSync(root+file,target);}
     const enabled={enabled:true,apiVersion:3,endpoint:'https://accounts.example.test/api/v3'};
     writeFileSync(path.join(directory,'accounts-config.json'),JSON.stringify(enabled)+'\n');

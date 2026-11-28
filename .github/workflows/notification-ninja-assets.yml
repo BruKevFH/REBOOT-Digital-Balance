@@ -32,6 +32,8 @@ on:
       - 'notification-ninja/presentation-polish.css'
       - 'notification-ninja/intro-experience.css'
       - 'notification-ninja/playtime-experience.css'
+      - 'notification-ninja/session-budget.css'
+      - 'notification-ninja/assets/narration/**'
       - 'notification-ninja/theme-boot.js'
       - 'notification-ninja/assets/indie-*.png'
       - 'notification-ninja/assets/fonts/**'

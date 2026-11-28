@@ -1,6 +1,6 @@
 {
   "name": "Notification Ninja",
-  "version": "3.13.3",
+  "version": "3.14.0",
   "engine": "Canvas 2D / Web Audio",
   "style": "Sakura indie dojo",
   "sharedPlayMenu": true,
@@ -98,16 +98,25 @@
   "introDurationSeconds": 20,
   "devicePlaytime": true,
   "playtimeReminders": {
-    "deviceOnly": true,
-    "enabledByDefault": true,
-    "defaultMinutes": 15,
-    "intervalsMinutes": [
+    "available": false,
+    "replacedBy": "session-budget"
+  },
+  "sessionBudget": {
+    "requiredOnEntry": true,
+    "minMinutes": 1,
+    "maxMinutes": 120,
+    "presets": [
+      5,
       10,
       15,
       20,
       30
-    ]
+    ],
+    "expires": "blocking-choice",
+    "counts": "foreground-including-menus",
+    "storedAcrossEntries": false
   },
+  "narration": "bundled-character-audio-de-en",
   "weeklyPodium": {
     "calendar": "UTC",
     "rewards": [

@@ -1,3 +1,4 @@
+const {chooseSessionBudget}=require('./ninja_browser_session.cjs');
 // Local acceptance for the registration portal, privacy guard, guest save and hub.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
@@ -9,7 +10,7 @@ if(!['localhost','127.0.0.1','[::1]'].includes(new URL(base).hostname))throw Err
 const output=path.resolve(process.env.NINJA_TEST_OUTPUT||'test-results/ninja-portal');
 const version=JSON.parse(fs.readFileSync(path.join(__dirname,'../notification-ninja/dist/build.json'))).version;
 const read=p=>p.evaluate(()=>window.__NOTIFICATION_NINJA__.getSnapshot());
-async function ready(p){try{await p.waitForFunction(v=>window.__NOTIFICATION_NINJA__?.getSnapshot().version===v,version,{timeout:15000});}catch(error){const diagnosis=await p.evaluate(()=>({url:location.href,loading:document.readyState,error:document.querySelector('#loading-status')?.textContent,snapshot:Boolean(window.__NOTIFICATION_NINJA__),scripts:[...document.scripts].map(script=>script.src)}));console.error('NINJA_BOOT_DIAGNOSTIC',JSON.stringify(diagnosis));throw error;}}
+async function ready(p){try{await p.waitForFunction(v=>window.__NOTIFICATION_NINJA__?.getSnapshot().version===v,version,{timeout:15000});}catch(error){const diagnosis=await p.evaluate(()=>({url:location.href,loading:document.readyState,error:document.querySelector('#loading-status')?.textContent,snapshot:Boolean(window.__NOTIFICATION_NINJA__),scripts:[...document.scripts].map(script=>script.src)}));console.error('NINJA_BOOT_DIAGNOSTIC',JSON.stringify(diagnosis));throw error;}await chooseSessionBudget(p);}
 async function closeCareerSheet(p){
  const sheet=p.locator('dialog.career-mission-sheet[open]');
  if(await sheet.count()){await sheet.locator('[data-career-sheet-close]').click();await p.waitForFunction(()=>!document.querySelector('dialog.career-mission-sheet[open]'));}
@@ -125,7 +126,7 @@ async function deleteTestAccount(context,created){
  }
  assert.equal(result.status(),200,'Synthetic account cleanup');
 }
-async function acknowledge(p){
+async function acknowledge(p){await chooseSessionBudget(p);
  // The automatic intro opens on the next rendered frame after entering the hub.
  for(let i=0;i<32;i++){
   await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));

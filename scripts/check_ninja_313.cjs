@@ -1,3 +1,4 @@
+const {chooseSessionBudget}=require('./ninja_browser_session.cjs');
 // Native 3.13 integration checks. The bridge is observed, never used to change state.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
@@ -7,8 +8,8 @@ const {pathToFileURL}=require('node:url');
 const root=path.resolve(__dirname,'..');
 const snapshot=p=>p.evaluate(()=>window.__NOTIFICATION_NINJA__.getSnapshot());
 const economy=s=>Object.fromEntries(['coins','totalRuns','stats','unlockedSkills','selectedSuper','unlockedWorlds','unlockedSkins','selectedSkin','achievements','claimedAchievements'].map(key=>[key,s.profile[key]]));
-async function ready(p,version){await p.waitForFunction(v=>window.__NOTIFICATION_NINJA__?.getSnapshot().version===v,version,{timeout:20000});await p.evaluate(()=>document.fonts.ready);}
-async function dismiss(p){await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));if((await snapshot(p)).experience.intro?.active)await p.locator('[data-intro-action=skip]').click();for(let i=0;i<30&&(await snapshot(p)).mentor.open;i++)await p.locator('#mentor-next').click();}
+async function ready(p,version){await p.waitForFunction(v=>window.__NOTIFICATION_NINJA__?.getSnapshot().version===v,version,{timeout:20000});await chooseSessionBudget(p);await p.evaluate(()=>document.fonts.ready);}
+async function dismiss(p){await chooseSessionBudget(p);await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));if((await snapshot(p)).experience.intro?.active)await p.locator('[data-intro-action=skip]').click();for(let i=0;i<30&&(await snapshot(p)).mentor.open;i++)await p.locator('#mentor-next').click();}
 async function click(p,selector){const control=typeof selector==='string'?p.locator(selector):selector;await control.scrollIntoViewIfNeeded();await control.click();}
 async function inspect(p,label,out,entry,{screenshot=true}={}){
  const geometry=await p.evaluate(()=>{
@@ -70,7 +71,7 @@ async function guestMatrix(browser,options,report){
     assert.deepEqual(economy(await snapshot(p)),baseline,'Guest browsing cannot grant or spend progression');
    }
    if(!publicOnly){
-    await route(p,gameURL,'settings',version);await p.locator('[data-playtime-reminders]').setChecked(true);await p.locator('[data-playtime-interval]').selectOption('10');assert.equal((await snapshot(p)).experience.playtimeSettings.intervalMinutes,10);await click(p,'[data-playtime-action=replay-intro]');assert((await snapshot(p)).experience.intro.active);await click(p,'[data-intro-step="2"]');assert.equal((await snapshot(p)).experience.intro.context,'gaming');await click(p,'[data-intro-action=replay]');assert.equal((await snapshot(p)).experience.intro.step,0);await click(p,'[data-intro-action=skip]');assert.equal((await snapshot(p)).ui,'settings');
+    await route(p,gameURL,'settings',version);assert.equal(await p.locator('[data-playtime-reminders],[data-playtime-interval]').count(),0,'Play duration is chosen at entry rather than in settings');await click(p,'[data-playtime-action=replay-intro]');assert((await snapshot(p)).experience.intro.active);await click(p,'[data-intro-step="2"]');assert.equal((await snapshot(p)).experience.intro.context,'gaming');await click(p,'[data-intro-action=replay]');assert.equal((await snapshot(p)).experience.intro.step,0);await click(p,'[data-intro-action=skip]');assert.equal((await snapshot(p)).ui,'settings');
     await route(p,gameURL,'play',version);await click(p,'[data-mode-start=open]:visible');await dismiss(p);await click(p,'[data-action=next]');await dismiss(p);await p.waitForFunction(()=>window.__NOTIFICATION_NINJA__.getSnapshot().ui==='playing'&&!window.__NOTIFICATION_NINJA__.getSnapshot().mentor.open);const a=(await snapshot(p)).experience.playtime.totalSeconds;await p.waitForTimeout(1400);const b=(await snapshot(p)).experience.playtime.totalSeconds;assert(b>a,'A native active round counts playtime');await click(p,'#pause-button');await dismiss(p);const paused=(await snapshot(p)).experience.playtime.totalSeconds;await p.waitForTimeout(1200);assert.equal((await snapshot(p)).experience.playtime.totalSeconds,paused,'Native pause does not count playtime');entry.playtime={nativeRound:true,activeSeconds:b-a,paused:true};await click(p,'[data-action=finish-round]');await dismiss(p);
     for(const viewport of [{width:844,height:390},{width:768,height:1024},{width:1920,height:1080}]){await p.setViewportSize(viewport);await route(p,gameURL,'bazaar',version);await inspect(p,width+'-resize-'+viewport.width+'x'+viewport.height,out,entry);}await p.setViewportSize({width,height:width<768?844:960});
    }

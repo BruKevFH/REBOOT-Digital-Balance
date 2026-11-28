@@ -1,0 +1,120 @@
+{
+  "version": "3.14.0",
+  "date": "2026-11-28",
+  "status": "local-acceptance-passed-publication-pending",
+  "homepage": "https://notification-ninja.onrender.com/",
+  "repositoryTests": {
+    "passed": 662,
+    "failed": 0,
+    "skipped": 0,
+    "postgresql": "actual isolated PostgreSQL17",
+    "sqlite": true
+  },
+  "sessionBudget": {
+    "requiredEachEntry": true,
+    "presetsMinutes": [
+      5,
+      10,
+      15,
+      20,
+      30
+    ],
+    "customRangeMinutes": [
+      1,
+      120
+    ],
+    "counts": "visible foreground including menus and intro",
+    "hiddenTabsCount": false,
+    "escapeOrBackdropCloses": false,
+    "expiry": "blocking; choose duration or homepage",
+    "storedAllowance": false,
+    "modelTests": 11,
+    "nativeDialogCases": 18,
+    "actualAppRetest": {
+      "passed": 20,
+      "issues": 0,
+      "widths": [
+        320,
+        768,
+        1440
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "themes": [
+        "relaxed",
+        "dark",
+        "noir"
+      ],
+      "minimumTextContrast": 5.319,
+      "minimumControlPixels": [
+        46,
+        44
+      ],
+      "actualIntroAndRoundFrozen": true,
+      "accountModalPreserved": true
+    }
+  },
+  "narration": {
+    "kind": "locally synthesized fixed character clips; not a human actor",
+    "languages": [
+      "de",
+      "en"
+    ],
+    "clips": 8,
+    "bytes": 327232,
+    "nativeDecodeAndPlayback": true,
+    "browserSpeechSynthesisUsed": false,
+    "paidService": false
+  },
+  "conciseCopy": {
+    "isolatedNativeViews": 48,
+    "languages": [
+      "de",
+      "en"
+    ],
+    "themes": [
+      "relaxed",
+      "dark",
+      "noir"
+    ],
+    "viewports": [
+      320,
+      1280
+    ],
+    "issues": 0
+  },
+  "accountDeepLink": {
+    "regression": "full3.13.3 CI showed saved account #weekly staying on guest calendar",
+    "fix": "guarded background restore retains unchanged safe menu; intervening navigation/gameplay cannot be overwritten",
+    "finalNativeRetest": {
+      "accountUICases": 4,
+      "accountUIStates": 60,
+      "delayedRealProfileResponses": 4,
+      "issues": 0,
+      "syntheticLocalAccountsRemoved": 5,
+      "productionRequests": 0
+    }
+  },
+  "ci": {
+    "nineBrowserSuites": "parallel; separate SQLite services; same coverage",
+    "status": "not yet run on final commit"
+  },
+  "limits": [
+    "Native viewport emulation is not every physical device.",
+    "Narration is synthetic, not human voice acting.",
+    "No new production two-account/restart test is claimed.",
+    "Public deployment still pending."
+  ],
+  "staticOutageRetest": {
+    "cases": 18,
+    "issues": 0,
+    "modes": [
+      "network-blocked",
+      "json-503",
+      "wake-html"
+    ],
+    "zeroAPIRequestsBeforeTimeChoice": true
+  }
+}

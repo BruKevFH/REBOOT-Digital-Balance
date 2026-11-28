@@ -1,3 +1,4 @@
+const {chooseSessionBudget}=require('./ninja_browser_session.cjs');
 // Real-time browser playthrough. Reads diagnostics; every decision uses native input.
 // Local isolated server only: never creates public accounts or edits a saved profile.
 const {chromium}=require('playwright');
@@ -13,7 +14,7 @@ const version=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../notification
 fs.mkdirSync(out,{recursive:true});
 const snap=p=>p.evaluate(()=>window.__NOTIFICATION_NINJA__.getSnapshot());
 const clone=v=>JSON.parse(JSON.stringify(v));
-async function ack(p){for(let i=0;i<30&&(await snap(p)).mentor.open;i++)await p.locator('#mentor-next').click();}
+async function ack(p){await chooseSessionBudget(p);for(let i=0;i<30&&(await snap(p)).mentor.open;i++)await p.locator('#mentor-next').click();}
 async function click(p,selector){const target=p.locator(selector);await target.scrollIntoViewIfNeeded();assert.equal(await target.count(),1,'Unambiguous real target '+selector);if(touch)await target.tap();else await target.click();await p.waitForTimeout(25);}
 async function home(p){await ack(p);const s=await snap(p);if(s.ui==='home')return;if(s.ui==='results'){await click(p,'#overlay-root .panel-home[data-action=home]');}else{await click(p,'.indie-bottom-nav [data-game-route=home]');}await p.waitForFunction(()=>window.__NOTIFICATION_NINJA__.getSnapshot().ui==='home');await ack(p);}
 async function pauseAndEnd(p){for(let i=0;i<10;i++){await ack(p);const s=await snap(p);if(s.ui==='paused'&&!s.mentor.open)break;if(s.ui==='playing')await click(p,'#pause-button');await p.waitForTimeout(60);}assert.equal((await snap(p)).ui,'paused');await click(p,'[data-action=finish-round]');await ack(p);}

@@ -1,10 +1,9 @@
 {
   "version": "3.13.3",
   "date": "2026-11-27",
-  "status": "local-acceptance-passed-publication-pending",
-  "intendedHomepage": "https://notification-ninja.onrender.com/",
+  "status": "public-acceptance-passed-account-deeplink-regression-documented",
   "repositoryTests": {
-    "passed": 638,
+    "passed": 639,
     "failed": 0,
     "skipped": 0,
     "postgresql": "real isolated local PostgreSQL 17",
@@ -27,17 +26,19 @@
       "json-503",
       "wake-html"
     ],
-    "noAnonymousAPIRequests": true,
     "guestBootMs": {
-      "min": 757,
-      "max": 1252
+      "min": 751,
+      "max": 1127
     },
     "healthBackoffClockAcceleratedInHarness": true,
     "productionAccountsCreated": 0,
     "minCareerContrast": {
       "dark": 6.813764917713835,
       "noir": 10.741627604705018
-    }
+    },
+    "finalRetestPassed": 18,
+    "missingTranslations": [],
+    "noAPIRequestsOnAnonymousHomepageAndGuestStart": true
   },
   "accountFormBrowserCases": 10,
   "serviceWorkerOffline": {
@@ -61,7 +62,85 @@
   "limits": [
     "Viewport emulation is not every physical device.",
     "Search indexing and ranking cannot be guaranteed.",
-    "Accounts still depend on the separate free API; frontend does not.",
-    "New production URLs and CI proof pending."
-  ]
+    "Accounts still depend on the separate free API; frontend does not."
+  ],
+  "homepage": "https://notification-ninja.onrender.com/",
+  "releaseRevision": "e6f4a47e6a2a448d348fb09005db35f06c5cd9b0",
+  "renderDeployments": [
+    {
+      "service": "static",
+      "serviceId": "srv-dc4rbhff3r2c73cfgje0",
+      "deployId": "dep-dc4rg097lnhs739jfme0",
+      "status": "live",
+      "commit": "e6f4a47e6a2a448d348fb09005db35f06c5cd9b0"
+    },
+    {
+      "service": "api",
+      "serviceId": "srv-dbnhfprrjlhs738r1ko0",
+      "deployId": "dep-dc4rg0nlk1mc738vv930",
+      "status": "live",
+      "commit": "e6f4a47e6a2a448d348fb09005db35f06c5cd9b0"
+    }
+  ],
+  "finalCareerBadgeContrast": {
+    "views": 12,
+    "badges": 36,
+    "minimumRatio": 9.509,
+    "missionTexts": 432,
+    "afterCSSFix": true
+  },
+  "publicAcceptanceRegression": {
+    "failedRun": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46038093616",
+    "sourceRevision": "d86ab03266ff4ec5ed6c71c5a89497175316d8e2",
+    "phase": "native-guest-navigation",
+    "passedBeforeFailure": [
+      "SHA-256 identity of all 74 public static files",
+      "new static-origin API CORS and expected backend revision"
+    ],
+    "cause": "New static game meta description had no English translation.",
+    "fix": "Authored English description and full static-game translation assertion.",
+    "finalRetest": {
+      "status": "success",
+      "revision": "e6f4a47e6a2a448d348fb09005db35f06c5cd9b0",
+      "workflow": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46038801966",
+      "states": 126,
+      "viewports": [
+        360,
+        1280
+      ],
+      "verifiedStaticFiles": 74,
+      "newOriginAPICORS": true,
+      "mutations": 0,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "CSPViolations": 0,
+      "missingTranslations": 0
+    },
+    "localRetest": "126 strict-CSP states and 18 complete static/outage cases passed after fix"
+  },
+  "strictStaticBrowser": {
+    "method": "Native local route fixtures at canonical logical origins, exact Render CSP; no remote requests",
+    "widths": [
+      360,
+      1280
+    ],
+    "states": 126,
+    "themes": [
+      "relaxed",
+      "dark",
+      "noir"
+    ],
+    "languages": [
+      "de",
+      "en"
+    ],
+    "issues": [],
+    "mutations": 0
+  },
+  "accountDeepLinkRegression": {
+    "workflow": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46038802007",
+    "suite": "check_ninja_all_pages",
+    "cause": "saved-account direct weekly menu remained guest while restoration deferred",
+    "fixedIn": "3.14.0"
+  }
 }

@@ -18,15 +18,15 @@ const icon=(kind)=>kind==='swords'?'<svg viewBox="0 0 48 48" fill="none" aria-hi
 
 export function legendaryModes({account=false}={}){
  const feature=[
-  {kind:'day',title:'Ein ganzer Tag',kicker:'01 · DIE STORY-RUNDE',desc:'Vom Lernen über Gaming bis zur Abendruhe: drei Situationen in einer zusammenhängenden Spielrunde.',meta:['Drei Alltagsthemen','Bewusste Entscheidungen','Story-Run'],mode:'campaign',action:'Tagesabenteuer starten',icon:'scroll',scene:'./assets/ninja-mint-day-v9.svg',emblem:'日'},
-  {kind:'open',title:'Open Run',kicker:'02 · DER ENDLOSE PFAD',desc:'Drei Herzen, kein Zeitlimit. Die Wellen werden schneller – wie lange bleibst du im Flow?',meta:['3 Herzen','Highscore','Kein Zeitlimit'],mode:'open',action:'Open Run starten',icon:'infinity',scene:'./assets/ninja-mint-open-v9.svg',emblem:'∞'}
+  {kind:'day',title:'Ein ganzer Tag',kicker:'01 · DIE STORY-RUNDE',desc:'Ein Run: Lernen → Gaming → Schlaf.',meta:['Drei Alltagsthemen','Bewusste Entscheidungen','Story-Run'],mode:'campaign',action:'Tagesabenteuer starten',icon:'scroll',scene:'./assets/ninja-mint-day-v9.svg',emblem:'日'},
+  {kind:'open',title:'Open Run',kicker:'02 · DER ENDLOSE PFAD',desc:'Drei Herzen. Steigende Wellen.',meta:['3 Herzen','Highscore','Kein Zeitlimit'],mode:'open',action:'Open Run starten',icon:'infinity',scene:'./assets/ninja-mint-open-v9.svg',emblem:'∞'}
  ];
  const others=[
-  {kind:'boss',title:'Boss Rush',desc:'Drei besondere Bosse. Drei unterschiedliche Taktiken.',mode:'boss-rush',tag:'3 Bossgegner',icon:'swords',sign:'鬼',level:'HERAUSFORDERUNG',art:'./assets/ninja-mint-boss-v9.svg'},
+  {kind:'boss',title:'Boss Rush',desc:'Drei Bosse. Drei Taktiken.',mode:'boss-rush',tag:'3 Bossgegner',icon:'swords',sign:'鬼',level:'HERAUSFORDERUNG',art:'./assets/ninja-mint-boss-v9.svg'},
   
   {kind:'daily',title:'Tages-Challenge',desc:account?'Gemeinsame Herausforderung nach Serverzeit.':'Lokale Tagesübung; für geprüfte Ergebnisse anmelden.',mode:'daily',tag:'Täglich neu',icon:'spark',sign:'星',level:'TÄGLICH',art:'./assets/ninja-mint-daily-v9.svg'},
-  {kind:'practice',title:'Zen-Training',desc:'Wischen und Entscheidungen ohne Zeitdruck üben.',route:'practice',tag:'Ohne Ranglistenwertung',icon:'scroll',sign:'禅',level:'ENTSPANNT',art:'./assets/ninja-mint-zen-v9.svg'},
-   {kind:'weekly',title:'Wochenziele',desc:'Drei Aufgaben, echte Belohnungen und ein besonderes Outfit.',route:'weekly',tag:'Wöchentlich',icon:'scroll',sign:'週',level:'DEINE ZIELE',art:'./assets/ninja-mint-weekly-v9.svg'}
+  {kind:'practice',title:'Zen-Training',desc:'Wischen üben. Ohne Münzen und Rangliste.',route:'practice',tag:'Ohne Ranglistenwertung',icon:'scroll',sign:'禅',level:'ENTSPANNT',art:'./assets/ninja-mint-zen-v9.svg'},
+   {kind:'weekly',title:'Wochenziele',desc:'Drei Ziele. Dein Bonus-Look.',route:'weekly',tag:'Wöchentlich',icon:'scroll',sign:'週',level:'DEINE ZIELE',art:'./assets/ninja-mint-weekly-v9.svg'}
  ];
  const attr=x=>x.route?`data-game-route="${x.route}"`:`data-mode-start="${x.mode}"`;
  return `<div class="legend-modes arcade-mode-board">
@@ -53,25 +53,25 @@ export function legendaryModes({account=false}={}){
      <span class="legend-mode-info"><span class="arcade-quest-level">${x.level} · ${String(i+1).padStart(2,'0')}</span><strong>${x.title}</strong><small>${x.desc}</small><em>✦ ${x.tag}</em></span>
      <span class="arcade-quest-arrow nn-play-glyph" aria-hidden="true">▶</span>
    </button>`).join('')}</div>
-  <footer class="arcade-mode-footer"><span class="arcade-mode-footer-icon" aria-hidden="true">忍</span><p>Jeder Spielmodus ist eigenständig. Für die Themenrunden findest du den Bereich „Spielwelten“ in der Hauptnavigation.</p></footer>
+  <footer class="arcade-mode-footer"><span class="arcade-mode-footer-icon" aria-hidden="true">忍</span><p>Wähle einen Modus oder entdecke ein Dojo.</p></footer>
  </div>`;
 }
 
 export const WORLD_DETAILS=Object.freeze({
  study:{title:'Lern-Dojo',subtitle:'Tal des Fokus',tag:'RUHIGER TAG',art:'./assets/dojo-study-v5.svg',symbol:'文',
-  story:'Zwischen Bambus und Wasser lernst du, Benachrichtigungen bewusst auszuwählen. Hier zählt dein Ziel – nicht der lauteste Hinweis.',
+  story:'Dein Ziel zählt. Wische Ablenkungen weg und behalte wichtige Hinweise.',
   cues:['Fokus behalten','Wichtige Informationen erkennen','Bewusst Pausen einplanen'],
-  mentor:'Nicht alles ist dringend. Entscheide erst, was dir gerade wirklich wichtig ist.',
+  mentor:'Erst dein Ziel. Dann die Notification.',
   start:'Lernrunde starten'},
  gaming:{title:'Gaming-Dojo',subtitle:'Die Arcade-Nacht',tag:'LEUCHTENDES VIERTEL',art:'./assets/dojo-gaming-v5.svg',symbol:'遊',
-  story:'Arcade-Lichter, Team-Einladungen und ein Abenteuer, das immer weitergeht: Im Gaming-Dojo trainierst du faire Grenzen und bewusste Pausen.',
+  story:'Hilf deinem Team, erkenne Autoplay und setze deine Spielgrenze.',
   cues:['Gemeinsame Zeit gestalten','Autoplay durchschauen','Eigene Grenzen setzen'],
-  mentor:'Ein gutes Match darf Spaß machen. Du entscheidest, wann der nächste Tag beginnt.',
+  mentor:'Dein Team zählt. Deine Pause auch.',
   start:'Gamingrunde starten'},
  sleep:{title:'Schlaf-Dojo',subtitle:'Mondtempel der Ruhe',tag:'STILLE STERNENNACHT',art:'./assets/dojo-sleep-v5.svg',symbol:'月',
-  story:'Unter einem ruhigen Mond löst du dich vom nächsten Video und findest den passenden Moment zum Aufhören. Dieses Dojo ist bewusst langsamer und stiller.',
+  story:'Lass den nächsten Clip ziehen. Schütze deine Ruhe.',
   cues:['Abendrituale entwickeln','Autoplay stoppen','Ruhe und Schlaf schützen'],
-  mentor:'Die schönste Technik am Abend ist manchmal, den Bildschirm bewusst auszuschalten.',
+  mentor:'Auch Ninjas machen den Bildschirm aus.',
   start:'Schlafrunde starten'}
 });
 
@@ -260,17 +260,17 @@ export function legendaryCareer({missions=[],selectedId=null}={}){
    </section>`:'';
  return `<div class="nn-career nn-career-adventure">
   <header class="nn-career-intro">${sceneArt('village')}
-   <div><span class="nn-career-eyebrow">DEINE NINJA-REISE · DREI REGIONEN</span><h3>Karrierekarte</h3><p>Levelzahl: starten. Titel: Details.</p></div>
+   <div><span class="nn-career-eyebrow">DEINE NINJA-REISE</span><h3>Karrierekarte</h3><p>Levelzahl: starten. Titel: Details.</p></div>
    <div class="nn-career-overall"><strong>${completed}<span> / ${main.length}</span></strong><small>Missionen geschafft</small></div>
   </header>
   <nav class="career-chapter-nav" aria-label="Reiseabschnitte">${worldNames.map((id,index)=>`<button type="button" data-career-chapter="${id}"><b aria-hidden="true">${String(index+1).padStart(2,'0')}</b>${esc(WORLD_DETAILS[id].title)}</button>`).join('')}${nextMission?`<button type="button" class="career-next-mission" data-career-next="${esc(nextMission.id)}">Nächste Mission zeigen <span aria-hidden="true">↓</span></button>`:''}</nav>
   <div class="nn-career-layout">
    <div class="nn-career-worlds">${chapters}
     <section class="nn-career-bosses" aria-labelledby="nn-boss-title">
-     <span class="nn-career-eyebrow">DIE LETZTEN PRÜFUNGEN</span><h4 id="nn-boss-title">Schattenbosse</h4><p>Drei Bosse. Drei Herausforderungen.</p>
+     <span class="nn-career-eyebrow">DIE LETZTEN PRÜFUNGEN</span><h4 id="nn-boss-title">Schattenbosse</h4>
      <div class="nn-career-boss-grid">${bosses.map((m,i)=>`<button type="button" class="nn-career-boss is-${state(m)} ${selected?.id===m.id?'is-selected':''}" data-mission-inspect="${esc(m.id)}" aria-pressed="${selected?.id===m.id}"><span aria-hidden="true">${['鬼','将','龍'][i]||'鬼'}</span><strong>${esc(m.title)}</strong><small>${stateLabel(m)}</small></button>`).join('')}</div>
     </section>
-    ${extras.length?`<details class="nn-career-bonus"><summary>✦ Zusatzmissionen · ${extras.filter(m=>m.completed).length} / ${extras.length}</summary><div class="nn-career-bonus-grid">${extras.map((m,i)=>{const reasons=missionUnlockReasons(m,missions),context=['study','gaming','sleep','master'].includes(m.requiredWorld)?m.requiredWorld:m.mode==='open'?'master':'study';return `<article class="nn-extra-card is-${state(m)} ${selected?.id===m.id?'is-selected':''}"><button type="button" class="nn-extra-inspect" data-mission-inspect="${esc(m.id)}" aria-pressed="${selected?.id===m.id}"><span class="nn-extra-scene">${worldArt(context)}<span class="nn-extra-order">${String(i+1).padStart(2,'0')}</span><span class="nn-extra-status">${stateLabel(m)}</span></span><span class="nn-extra-copy"><strong>${esc(m.title)}</strong><span>${esc(m.description)}</span><small>${reasons.length?esc(reasons[0]):m.completed?'Deine Leistung ist gesichert.':'Deine nächste besondere Prüfung.'}</small><b>${m.locked?'Voraussetzungen ansehen':'Mission ansehen'} →</b></span></button></article>`;}).join('')}</div></details>`:''}
+    ${extras.length?`<details class="nn-career-bonus"><summary>✦ Zusatzmissionen · ${extras.filter(m=>m.completed).length} / ${extras.length}</summary><div class="nn-career-bonus-grid">${extras.map((m,i)=>{const reasons=missionUnlockReasons(m,missions),context=['study','gaming','sleep','master'].includes(m.requiredWorld)?m.requiredWorld:m.mode==='open'?'master':'study';return `<article class="nn-extra-card is-${state(m)} ${selected?.id===m.id?'is-selected':''}"><button type="button" class="nn-extra-inspect" data-mission-inspect="${esc(m.id)}" aria-pressed="${selected?.id===m.id}"><span class="nn-extra-scene">${worldArt(context)}<span class="nn-extra-order">${String(i+1).padStart(2,'0')}</span><span class="nn-extra-status">${stateLabel(m)}</span></span><span class="nn-extra-copy"><strong>${esc(m.title)}</strong><span>${esc(m.description)}</span>${reasons.length?`<small>${esc(reasons[0])}</small>`:''}<b>${m.locked?'Voraussetzungen ansehen':'Mission ansehen'} →</b></span></button></article>`;}).join('')}</div></details>`:''}
    </div>
    <aside class="nn-career-sidebar" aria-label="Missionsdetails">
     ${detail}
@@ -302,14 +302,14 @@ export function legendaryLeaderboard({message='',entries=[],own=null,filter='all
  const rows=rest.map(e=>`<li class="legend-ranking-row ${e.mine?'is-mine':''}"><span class="legend-ranking-rank">#${num(e.rank)}</span><span class="legend-ranking-avatar" aria-hidden="true">忍</span><strong class="legend-ranking-name" data-user-text>${esc(e.username||'Ninja')}</strong><strong class="legend-ranking-score">${num(e.score)} <small>Pkt.</small></strong></li>`).join('');
  const tabs=[['all','Gesamt'],['today','Heute'],['week','Woche'],['local','Lokal']];
  return `<div class="legend-leaderboard">
-  <div class="legend-rank-hero">${sceneArt('rewards')}<span class="legend-kicker">DIE HALLE DER LEGENDEN</span><div class="legend-trophy" aria-hidden="true">🏆</div><h3>Open Run Rangliste</h3><p>Drei Herzen. Ein Regelwerk. Neue geprüfte Kontorunden erscheinen automatisch mit deinem Ninja-Namen.</p></div>
+  <div class="legend-rank-hero">${sceneArt('rewards')}<span class="legend-kicker">DIE HALLE DER LEGENDEN</span><div class="legend-trophy" aria-hidden="true">🏆</div><h3>Open Run Rangliste</h3><p>Geprüfte Open Runs landen hier automatisch mit deinem Ninja-Namen.</p></div>
   <div class="legend-rank-tabs" role="group" aria-label="Rangliste filtern">${tabs.map(([id,label])=>`<button type="button" data-leaderboard-filter="${id}" aria-pressed="${valid===id}">${label}</button>`).join('')}</div>
   <p class="legend-rank-hint" role="status">${esc(message)} ${valid==='today'||valid==='week'?(period===valid?'Servergeprüfte Rangfolge für diesen UTC-Zeitraum.':'Zeitfilter aus den geladenen globalen Top 100 (UTC); keine separate Tages-/Wochenwertung.'):''}</p>
-  ${valid==='local'?`<div class="legend-local-score"><span class="legend-local-icon" aria-hidden="true">忍</span><div><strong>Dein persönlicher Open-Run-Rekord</strong><p>Auf deinem Profil gespeicherter Bestwert</p></div><b>${num(localScore)} <small>Pkt.</small></b></div>`:`<div class="legend-podium" aria-label="Die ersten drei Einträge der aktuellen Auswahl">${podium}</div>${rows?`<ol class="legend-ranking-list">${rows}</ol>`:''}${!selection.length?'<p class="legend-empty-score">Hier sind noch keine passenden veröffentlichten Runs zu sehen. Der erste Platz wartet!</p>':''}`}
+  ${valid==='local'?`<div class="legend-local-score"><span class="legend-local-icon" aria-hidden="true">忍</span><div><strong>Dein persönlicher Open-Run-Rekord</strong><p>Auf deinem Profil gespeicherter Bestwert</p></div><b>${num(localScore)} <small>Pkt.</small></b></div>`:`<div class="legend-podium" aria-label="Die ersten drei Einträge der aktuellen Auswahl">${podium}</div>${rows?`<ol class="legend-ranking-list">${rows}</ol>`:''}${!selection.length?'<p class="legend-empty-score">Noch keine geprüften Runs.</p>':''}`}
   ${own?`<div class="legend-own-score">${valid==='week'?'Dein Wochenplatz:':valid==='today'?'Dein Tagesplatz:':'Dein veröffentlichter Gesamtplatz:'} <strong>#${num(own.rank)}</strong> · <strong>${num(own.score)} Punkte</strong></div>`:''}
-  <section class="legend-rank-publish"><h4>Dein Run. Dein Rang.</h4><p>Neue geprüfte Open Runs werden automatisch eingetragen. Vorzeitige Stopps und Admin-Tests bleiben ungewertet.</p>
+  <section class="legend-rank-publish"><h4>Dein Run. Dein Rang.</h4><p>Nur geprüfte Runs zählen. Abbrüche und Admin-Tests bleiben ungewertet.</p>
     ${account?`<div class="legend-rank-actions"><button class="legend-button legend-button-subtle" data-action="refresh-leaderboard">Aktualisieren</button><button class="legend-button legend-button-primary" data-action="submit-score" ${canPublish&&!busy?'':'disabled'}>${published?'Automatisch eingetragen ✓':'Eintrag erneut versuchen'}</button></div>`:`<button class="legend-button legend-button-primary" data-account-view="login">Zum Konto anmelden</button>`}
     <div class="legend-rank-actions"><button class="legend-button legend-button-subtle" data-action="highscores">Meine Rekorde ansehen →</button></div>
-  </section><p class="legend-fair-note">Freundeslisten sind derzeit nicht verfügbar. Es werden keine erfundenen Spieler oder Ergebnisse angezeigt.</p>
+  </section>
  </div>`;
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createAccountStartup} from '../notification-ninja/src/account-startup.js';
+import {createAccountStartup,canRestoreAccountMenu} from '../notification-ninja/src/account-startup.js';
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve};};
 function fixture({session={user:{id:'account-a'},token:'token-a'},init=async()=>({configured:true}),warmup=async()=>({online:true}),restore}={}){
  const calls={init:0,warmup:0,restore:0,forget:0};let current=session;
@@ -34,4 +34,44 @@ test('a late profile from an earlier session cannot replace the current account'
 test('deferred state is discarded after a session switch and unavailable health stays nonfatal',async()=>{
  const f=fixture(),startup=createAccountStartup({accounts:f.accounts,canApply:()=>false});await startup.start();f.setSession(null);assert.equal(startup.takeReady(),null);
  const offline=fixture({warmup:async()=>({online:false})});await createAccountStartup({accounts:offline.accounts,apply:()=>assert.fail('offline restore applied')}).start();assert.equal(offline.calls.restore,0);
+});
+
+const menuContext=(kind='weekly')=>({session:'navigation-a',depth:1,navigation:4,targetKind:kind,viewKey:JSON.stringify({kind,shopTab:'worlds'}),game:{},modal:null,activeRound:false});
+test('unchanged initial account menus may restore without redirecting to the hub',()=>{
+  for(const kind of ['weekly','shop','career','settings','profile','account']){
+    const initial=menuContext(kind);assert.equal(canRestoreAccountMenu(initial,{...initial}),true);
+  }
+});
+test('destructive and active game views are never restored as background account menus',()=>{
+  for(const kind of ['delete-profile','playing','briefing','practice','results','paused','sleep-choice']){
+    const initial=menuContext(kind);assert.equal(canRestoreAccountMenu(initial,{...initial}),false);
+  }
+  const initial=menuContext();assert.equal(canRestoreAccountMenu(initial,{...initial,activeRound:true}),false);
+});
+test('navigation away and back still prevents automatic replacement of a guest menu',()=>{
+  const initial=menuContext();assert.equal(canRestoreAccountMenu(initial,{...initial,navigation:initial.navigation+2}),false);
+  assert.equal(canRestoreAccountMenu(initial,{...initial,session:'other-navigation'}),false);
+  assert.equal(canRestoreAccountMenu(initial,{...initial,depth:2}),false);
+});
+test('a changed menu selection, modal or game prevents a late account replacement',()=>{
+  const initial=menuContext('shop');
+  for(const change of [{viewKey:JSON.stringify({kind:'shop',shopTab:'skins'})},{modal:{}},{game:{}}])assert.equal(canRestoreAccountMenu(initial,{...initial,...change}),false);
+});
+test('background application receives the exact captured menu context',async()=>{
+  const context=menuContext(),f=fixture();let received;
+  await createAccountStartup({accounts:f.accounts,capture:()=>context,canApply:value=>canRestoreAccountMenu(value,context),apply:(result,value)=>{received=value;return true;}}).start();
+  assert.equal(received,context);
+});
+test('navigation during asynchronous settings repair preserves a verified profile for explicit acceptance',async()=>{
+  const repair=deferred(),f=fixture(),initial=menuContext();let context=initial,entered=deferred();
+  const startup=createAccountStartup({accounts:f.accounts,capture:()=>initial,canApply:value=>canRestoreAccountMenu(value,context),apply:async(result,value)=>{
+    entered.resolve();await repair.promise;result.profile.settings={language:'en'};return canRestoreAccountMenu(value,context);
+  }});
+  const work=startup.start();await entered.promise;context={...initial,navigation:initial.navigation+1};repair.resolve();assert.equal(await work,null);
+  const ready=startup.takeReady();assert.equal(ready.user.id,'account-a');assert.equal(ready.profile.settings.language,'en');assert.equal(startup.takeReady(),null);assert.equal(f.calls.forget,0);
+});
+test('an account switch during asynchronous application discards the earlier profile',async()=>{
+  const repair=deferred(),entered=deferred(),f=fixture();
+  const startup=createAccountStartup({accounts:f.accounts,apply:async()=>{entered.resolve();await repair.promise;return false;}}),work=startup.start();await entered.promise;
+  f.setSession({user:{id:'account-b'},token:'token-b'});repair.resolve();assert.equal(await work,null);assert.equal(startup.takeReady(),null);
 });

@@ -1,8 +1,12 @@
 # Notification Ninja
 
-**3.13.3 – static website prepared:** The homepage and guest game are delivered separately from the existing account API. Intended homepage: `https://notification-ninja.onrender.com/`; game entry: `play.html`. Publication and public acceptance evidence are recorded in the [release report, German](PATCH_3_13_3.md). Preparation alone does not prove a live deployment.
+**3.14.0 ready for publication:** required time choice, blocking expiry, shorter copy and fixed ninja voice clips. [Changes and tests, German](PATCH_3_14.md). Live deployment verification is pending.
 
-Anonymous homepage and guest play make no API requests. Account readiness and saved-session restoration happen in the background; sign-in preserves fields and supports cancelling the read-only connection check. The account database and existing guest saves remain intact. Optional migration from old sites requires explicit consent and never transfers session tokens.
+**Current: 3.13.3** at **https://notification-ninja.onrender.com/**. The static homepage and guest game do not wait for the separate account server. [Public acceptance](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46038801966) passed: all 74 deployed files match the tested build, API access is allowed, and 126 public browser states passed. [Release report, German](PATCH_3_13_3.md) · [Structured evidence](QA_3_13_3.json).
+
+639 repository tests with real local PostgreSQL, 18 API-outage cases and Dark/Noir career checks passed. The public homepage is `/` and the game is `play.html`; local previews and the offline archive keep their existing file paths.
+
+Opening the homepage and starting a guest game require no API requests. Account readiness and saved-session restoration happen in the background; sign-in preserves fields and supports cancelling the read-only connection check. The account database and existing guest saves remain intact. Optional migration from old sites requires explicit consent and never transfers session tokens.
 
 The [3.13.2 UI acceptance](PATCH_3_13_2.md) and [24 November production two-account/restart test](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/45445114118) remain separate historical evidence. This release does not claim testing on every physical device, a new production restart test, or instant search-engine indexing.
 
@@ -52,7 +56,7 @@ The leaderboard accepts server-started, seeded, replay-validated account Open Ru
 
 Public v3 accounts use **https://notification-ninja-accounts.onrender.com/api/v3**. The [24 November production acceptance](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/45445114118) verified both accounts and their wallets, inventory and rankings across an actual operator restart, then removed both synthetic accounts and public rows. This was a real-time HTTP/replay check; native automatic browser publication was separately checked locally.
 
-The canonical site is **https://notification-ninja-accounts.onrender.com/** on that existing service and database, without the former repository path. GitHub Pages and this address have separate browser storage. An explicit “Bring my guest profile” action opens the new address and requests confirmation before importing the validated guest profile; the original is retained. Account tokens, active runs and device playtime are not transferred. Existing account progress remains on the server and is available after signing in again. This guest transfer does not turn local currency into verified account funds. The previous Render v2 leaderboard remains a separate historical service; its rows were not migrated into verified v3 accounts. [Migration details, German](EXPANSION_3_13.md#adresse-und-gastprofil-übernahme) · [Deployment instructions](../server/README_NINJA_APP.md).
+The canonical site is **https://notification-ninja.onrender.com/** as a separate static website, without the former repository path. Accounts still use the existing v3 service and database. GitHub Pages, the previous account-web address and the static website have separate browser storage. An explicit “Bring my guest profile” action opens the new address and requests confirmation before importing the validated guest profile; the original is retained. Account tokens, active runs and device playtime are not transferred. Existing account progress remains on the server and is available after signing in again. This guest transfer does not turn local currency into verified account funds. The previous Render v2 leaderboard remains a separate historical service; its rows were not migrated into verified v3 accounts. [Current migration details, German](PATCH_3_13_3.md) · [Deployment instructions](../server/README_NINJA_APP.md).
 
 ## Checks
 

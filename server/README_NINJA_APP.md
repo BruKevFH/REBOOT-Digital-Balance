@@ -5,6 +5,8 @@
 
 Der Dienst unterstützt **PostgreSQL für öffentliches Hosting** und weiterhin **SQLite lokal**. Der historische Ranglistenserver und vorhandene Gastspielstände bleiben erhalten. Gastguthaben wird nicht als verifiziertes Kontoguthaben importiert.
 
+**Aktueller Stand vom 27.11.2026:** Die öffentliche Homepage liegt auf der separaten Static Site **https://notification-ninja.onrender.com/**. Die bestehende Konto-API bleibt **https://notification-ninja-accounts.onrender.com/api/v3** mit derselben Neon-Datenbank. Die [öffentliche Abnahme von 3.13.3](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46038801966) bestätigt Dateiversionen, neue Origin-Freigabe und Browsernavigation. Die [Zwei-Konten-/Neustartabnahme vom 24. November](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/45445114118) bleibt der historische Persistenznachweis des unveränderten Backends. Eine erneute Datenbankanlage ist für diese Installation nicht erforderlich.
+
 **Historischer Live-Status vom 07.11.2026:** Der separate Render-Free-Accountdienst ist mit einer eigenen Datenbank im bestehenden Neon-Free-Projekt verbunden; Render meldet das Deployment als live. Die neue Account-Domain ist in dieser Cloud-Maschine noch nicht freigegeben. Deshalb bleibt die öffentliche Account-Konfiguration bis zur tatsächlichen HTTPS-/Neustart-Abnahme deaktiviert. Der alte Ranglistenserver liefert weiterhin API v2. Keine kostenpflichtigen Ressourcen wurden bestellt. Dieser damalige Status ist keine erneute Live-Abnahme. Die spätere öffentliche Konfiguration auf `main` bleibt erhalten; aktuelle Design-Nachweise: [DESIGN_IMPLEMENTATION.md](../notification-ninja/DESIGN_IMPLEMENTATION.md).
 
 ## Lokal mit SQLite

@@ -1,3 +1,4 @@
+const {chooseSessionBudget}=require('./ninja_browser_session.cjs');
 // Exhaustive local UI audit. Gameplay completion is covered by the separate native playthrough.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
@@ -20,10 +21,20 @@ const load=file=>import(pathToFileURL(path.join(root,'notification-ninja/src',fi
 const read=p=>p.evaluate(()=>window.__NOTIFICATION_NINJA__.getSnapshot());
 const slug=value=>String(value).replace(/[^a-z0-9_-]/gi,'-').slice(0,150);
 let visit=0;
-async function acknowledge(p){if((await read(p)).experience?.intro?.active)await p.locator('[data-intro-action=skip]').click();for(let i=0;i<30&&(await read(p)).mentor.open;i++)await p.locator('#mentor-next').click();}
+async function acknowledge(p){
+ await chooseSessionBudget(p);
+ for(let i=0;i<32;i++){
+  await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const current=await read(p);
+  if(current.experience?.intro?.active){await p.locator('[data-intro-action=skip]').click();continue;}
+  if(current.mentor.open){await p.locator('#mentor-next').click();continue;}
+  return;
+ }
+ throw Error('Intro or mentor did not close through native controls');
+}
 async function ready(p){await p.waitForFunction(v=>window.__NOTIFICATION_NINJA__?.getSnapshot().version===v,version);await acknowledge(p);await p.evaluate(()=>document.fonts.ready);}
 async function click(p,selector){const el=typeof selector==='string'?p.locator(selector):selector;await el.scrollIntoViewIfNeeded();if(p.viewportSize().width<768)await el.tap();else await el.click();if(await p.evaluate(()=>Boolean(window.__NOTIFICATION_NINJA__)))await acknowledge(p);}
-async function route(p,id){await p.goto(base+'index.html?all-pages='+ ++visit+'#'+id);await ready(p);}
+async function route(p,id,{account=false}={}){await p.goto(base+'index.html?all-pages='+ ++visit+'#'+id);await ready(p);if(account){await p.waitForFunction(()=>window.__NOTIFICATION_NINJA__.getSnapshot().session.kind==='account');await acknowledge(p);}}
 async function settle(p){await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));}
 async function geometry(p){
  await settle(p);
@@ -122,12 +133,12 @@ async function accountScreens(p,entry){
  const username='ui'+Date.now().toString(36)+entry.width+entry.language,password='Audit-'+crypto.randomUUID();let currentToken=null;
  try{
   await route(p,'register');const form=p.locator('[data-account-form=register]');await form.locator('[name=username]').fill(username);await form.locator('[name=email]').fill(username+'@example.invalid');await form.locator('[name=password]').fill(password);await form.locator('[name=passwordConfirmation]').fill(password);await form.locator('[name=privacyAccepted]').check();await form.locator('[name=understood]').check();await click(p,form.locator('button[type=submit]'));await p.locator('[data-account-form=acknowledge-key]').waitFor();currentToken=await p.evaluate(()=>JSON.parse(sessionStorage.getItem('notification-ninja:account-session:v3')).token);await record(p,entry,'account/recovery-key');await p.locator('[name=saved]').check();await click(p,'[data-account-form=acknowledge-key] button[type=submit]');
-  await route(p,'weekly');assert.equal(await p.locator('.daily-task-card').count(),3);assert.match(await p.locator('.weekly-daily-board').innerText(),/UTC/);await record(p,entry,'account/daily-tasks');for(let i=0;i<3;i++)await record(p,entry,'account/daily/'+await p.locator('.daily-task-card').nth(i).getAttribute('data-daily-task'),{screenshot:false});
-  await route(p,'account');await p.locator('[data-account=mfa-setup]').waitFor();await record(p,entry,'account/profile');await click(p,'.account-details:not(.account-danger) summary');await record(p,entry,'account/rename-expanded');await click(p,'.account-danger summary');await record(p,entry,'account/delete-expanded');
+  await route(p,'weekly',{account:true});assert.equal(await p.locator('.daily-task-card').count(),3);assert.match(await p.locator('.weekly-daily-board').innerText(),/UTC/);await record(p,entry,'account/daily-tasks');for(let i=0;i<3;i++)await record(p,entry,'account/daily/'+await p.locator('.daily-task-card').nth(i).getAttribute('data-daily-task'),{screenshot:false});
+  await route(p,'account',{account:true});await p.locator('[data-account=mfa-setup]').waitFor();await record(p,entry,'account/profile');await click(p,'.account-details:not(.account-danger) summary');await record(p,entry,'account/rename-expanded');await click(p,'.account-danger summary');await record(p,entry,'account/delete-expanded');
   await click(p,'[data-account=mfa-setup]');await record(p,entry,'account/mfa-setup');await p.locator('[name=password]').fill(password);await click(p,'[data-account-form=mfa-setup] button[type=submit]');await p.locator('#mfa-setup-secret').waitFor();await record(p,entry,'account/mfa-scan');
   const secret=await p.locator('#mfa-setup-secret').inputValue();const {testMfaCode}=await import(pathToFileURL(path.join(root,'server/ninja-mfa.mjs')).href);const response=await p.context().request.get(new URL('/api/v3/me',base).href,{headers:{Authorization:'Bearer '+currentToken}});const serverNow=(await response.json()).serverNow;await p.locator('[name=code]').fill(testMfaCode(secret,Math.floor(serverNow/30000)));await click(p,'[data-account-form=mfa-confirm] button[type=submit]');await p.locator('#mfa-recovery-codes').waitFor();const codes=(await p.locator('#mfa-recovery-codes').inputValue()).trim().split(/\s+/);await record(p,entry,'account/mfa-backups');await p.locator('[name=saved]').check();await click(p,'[data-account-form=mfa-ack] button[type=submit]');await p.locator('[data-account=mfa-disable]').waitFor();await record(p,entry,'account/mfa-enabled');
   await click(p,'[data-account=logout]');currentToken=null;await route(p,'login');await p.locator('[name=username]').fill(username);await p.locator('[name=password]').fill(password);await click(p,'[data-account-form=login] button[type=submit]');await p.locator('[data-account-form=mfa-login]').waitFor();await record(p,entry,'account/mfa-login');await p.locator('[name=code]').fill(codes[0]);await click(p,'[data-account-form=mfa-login] button[type=submit]');await p.waitForFunction(()=>window.__NOTIFICATION_NINJA__.getSnapshot().session.kind==='account');currentToken=await p.evaluate(()=>JSON.parse(sessionStorage.getItem('notification-ninja:account-session:v3')).token);
-  await route(p,'account');await p.locator('[data-account=mfa-disable]').waitFor();await click(p,'[data-account=mfa-disable]');await record(p,entry,'account/mfa-disable');await p.locator('[name=password]').fill(password);await p.locator('[name=code]').fill(codes[1]);await click(p,'[data-account-form=mfa-disable] button[type=submit]');await p.locator('[data-account=mfa-setup]').waitFor();
+  await route(p,'account',{account:true});await p.locator('[data-account=mfa-disable]').waitFor();await click(p,'[data-account=mfa-disable]');await record(p,entry,'account/mfa-disable');await p.locator('[name=password]').fill(password);await p.locator('[name=code]').fill(codes[1]);await click(p,'[data-account-form=mfa-disable] button[type=submit]');await p.locator('[data-account=mfa-setup]').waitFor();
   await p.context().setOffline(true);await click(p,'[data-account=refresh]');await p.locator('[data-account-offline]').waitFor();await record(p,entry,'account/offline');await p.context().setOffline(false);await click(p,'[data-account=refresh]');await p.locator('[data-account=mfa-setup]').waitFor();
  }finally{
   await p.context().setOffline(false);if(currentToken){const deleted=await p.context().request.delete(new URL('/api/v3/account',base).href,{headers:{Authorization:'Bearer '+currentToken},data:{password}});assert(deleted.ok(),'Audit account cleanup must succeed');entry.cleanedAccounts=(entry.cleanedAccounts||0)+1;}

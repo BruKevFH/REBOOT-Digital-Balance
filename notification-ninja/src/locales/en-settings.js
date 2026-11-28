@@ -1,4 +1,11 @@
 export const EN_SETTINGS=Object.freeze({
+  'Runde pausiert.':'Round paused.',
+  'Deine Runde wartet. Dein Zeitfenster läuft weiter.':'Your round waits. Your playtime window keeps counting.',
+  'Deine Sprache. Dein Spielstand bleibt.':'Your language. Your progress stays.',
+  'Hell, dunkel oder Noir. Du entscheidest.':'Light, dark or Noir. Your choice.',
+  'Große Tasten. Kein Druck. Keine Ranglistenpunkte.':'Big buttons. No pressure. No leaderboard points.',
+  'Deine Geräte-Einstellung für weniger Bewegung gilt zusätzlich.':'Your device’s reduced-motion setting applies too.',
+
   'Musiklautstärke':'Music volume',
   'Effektlautstärke':'Sound effects volume',
   'Ton komplett aus':'Mute all sound',

@@ -1,3 +1,4 @@
+const {chooseSessionBudget}=require('./ninja_browser_session.cjs');
 // Local acceptance for the real learning path, codex, dressing room and career sheet.
 // This script never targets a public service or edits an account/profile through a test setter.
 const {chromium}=require('playwright');
@@ -16,7 +17,7 @@ if(widths.some(x=>!Number.isInteger(x)||x<320||x>2560))throw Error('Invalid view
 const load=name=>import(pathToFileURL(path.join(root,'notification-ninja/src',name)).href);
 const snap=p=>p.evaluate(()=>window.__NOTIFICATION_NINJA__.getSnapshot());
 const profile=s=>Object.fromEntries(['coins','totalRuns','stats','unlockedSkills','unlockedWorlds','unlockedSkins','selectedSkin','achievements','claimedAchievements','highScores'].map(key=>[key,s.profile[key]]));
-async function ack(p){
+async function ack(p){await chooseSessionBudget(p);
  // The automatic intro opens on the next rendered frame after entering the hub.
  for(let i=0;i<32;i++){
   await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));

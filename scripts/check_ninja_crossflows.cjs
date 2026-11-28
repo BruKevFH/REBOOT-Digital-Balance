@@ -1,3 +1,4 @@
+const {chooseSessionBudget}=require('./ninja_browser_session.cjs');
 // Native navigation and modal regressions. Only isolated local services are allowed.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
@@ -13,7 +14,7 @@ const widths=process.env.NINJA_TEST_WIDTHS?process.env.NINJA_TEST_WIDTHS.split('
 if(widths.some(x=>!Number.isInteger(x)||x<320||x>2560))throw Error('Invalid viewport widths.');
 const snap=p=>p.evaluate(()=>window.__NOTIFICATION_NINJA__.getSnapshot());
 const themeKey='notification-ninja:ui-theme:v1';
-async function ack(p){
+async function ack(p){await chooseSessionBudget(p);
  // The automatic intro opens on the next rendered frame after entering the hub.
  for(let i=0;i<32;i++){
   await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));

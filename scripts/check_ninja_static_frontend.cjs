@@ -1,3 +1,4 @@
+const {chooseSessionBudget}=require('./ninja_browser_session.cjs');
 // Static frontend / cold API acceptance. Both test servers are isolated loopback origins.
 // No provider credentials, production registration, or real account tokens are used.
 const {chromium}=require('playwright');
@@ -59,7 +60,7 @@ function listen(server){return new Promise((resolve,reject)=>{server.once('error
 async function close(server){server.closeAllConnections?.();await new Promise(resolve=>server.close(resolve));}
 const snap=p=>p.evaluate(()=>window.__NOTIFICATION_NINJA__.getSnapshot());
 const economy=s=>Object.fromEntries(['coins','totalRuns','stats','unlockedSkills','unlockedWorlds','unlockedSkins','selectedSkin','achievements','claimedAchievements','highScores'].map(key=>[key,s.profile[key]]));
-async function ack(p){for(let i=0;i<32;i++){
+async function ack(p){await chooseSessionBudget(p);for(let i=0;i<32;i++){
  await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));const s=await snap(p);
  if(s.experience?.intro?.active){await p.locator('[data-intro-action=skip]').click();continue;}
  if(s.mentor.open){await p.locator('#mentor-next').click();continue;}

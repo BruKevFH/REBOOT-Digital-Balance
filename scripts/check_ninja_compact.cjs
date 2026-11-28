@@ -1,3 +1,4 @@
+const {chooseSessionBudget}=require('./ninja_browser_session.cjs');
 // Native compact views and their expanded explanations. No fabricated progress.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
@@ -16,7 +17,7 @@ assert(widths.every(width=>Number.isInteger(width)&&width>=320&&width<=2560),'In
 const snapshot=page=>page.evaluate(()=>window.__NOTIFICATION_NINJA__.getSnapshot());
 const economy=profile=>Object.fromEntries(['coins','totalRuns','unlockedSkills','unlockedWorlds','unlockedSkins','claimedAchievements'].map(key=>[key,profile[key]]));
 
-async function acknowledge(page){
+async function acknowledge(page){await chooseSessionBudget(page);
   for(let i=0;i<30;i++){
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     const state=await snapshot(page);
