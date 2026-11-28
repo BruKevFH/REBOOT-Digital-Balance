@@ -1,6 +1,6 @@
 # Notification Ninja 3.14.0 – Deine Zeit. Dein Move.
 
-Stand: 28. November 2026. Lokale Abnahme erfolgreich; Veröffentlichung und öffentliche Nachweise werden nach der Bereitstellung ergänzt.
+Stand: 28. November 2026. Veröffentlicht unter **https://notification-ninja.onrender.com/**, Quellstand `f1edbb227d82a51b999159b3a8d936c9dd0e7be3`. [Öffentliche Abnahme](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46180074785) erfolgreich; alle erforderlichen CI-Prüfungen sind erfolgreich.
 
 ## Spielzeit bewusst wählen
 
@@ -32,10 +32,16 @@ Backend-Geschäftsregeln, PostgreSQL-Schema, Münzen, Inventar und vorhandene Sp
 - 20 native Fälle im tatsächlichen Spiel bestanden: Zeitwahl und Wiedereinstieg bei 320/768/1440 Pixeln, DE/EN und allen drei Themen sowie Ablauf während echtem Intro, Gastrunde und Kontofenster. Mindestkontrast 5,32:1; keine JavaScriptfehler oder Fortschrittsgutschriften während der Sperre.
 - Zwei tatsächlich gespielte lokale Konten-Open-Runs mit echten Wischgesten bestanden: automatischer geprüfter Eintrag mit 900 beziehungsweise 500 Punkten, Erhalt nach Neuladen und erneuter Zeitwahl, beide Testkonten und Einträge anschließend gelöscht. Keine manuelle Veröffentlichung oder erfundenen Fortschrittswerte.
 - Vier echte lokale Kontoabläufe mit 60 Ansichten und vier verzögerten Profilantworten bestanden. Alle fünf synthetischen Konten wurden gelöscht; keine Produktivanfragen.
-- 18 neue statische Kaltstart-/Ausfallfälle bestanden, einschließlich blockiertem Backend, JSON-503 und Render-HTML-503. Die öffentliche Nachprüfung steht noch aus.
+- 18 neue statische Kaltstart-/Ausfallfälle bestanden, einschließlich blockiertem Backend, JSON-503 und Render-HTML-503. [Öffentliche Nachprüfung](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46180074785) erfolgreich: 83 Dateien per SHA-256 identisch, erwartete Revision und PostgreSQL bestätigt, neue Origin zugelassen sowie 126 öffentliche Browserzustände ohne JavaScript-/Konsolen-/CSP-Fehler oder erkannte Übersetzungslücken.
 
 Die neun unabhängigen Browser-Suiten der CI laufen jetzt auf separaten Standard-Runnern mit eigener SQLite-Datei und eigenem Server. Die PostgreSQL- und Neustartprüfungen bleiben im Hauptjob. Die Abdeckung wird nicht reduziert.
 
 ## Betriebsgrenzen
 
 Die neue Homepage bleibt https://notification-ninja.onrender.com/ mit getrenntem kostenlosen Konto-Backend. Konten benötigen weiterhin dessen Verbindung; Homepage und Gaststart warten nicht auf den Render-Node-Kaltstart. Die öffentliche Suchmaschinenaufnahme kann nicht garantiert werden. Geräteprüfungen verwenden Browser und emulierte Bildschirmgrößen; sie sind keine Abnahme jedes physischen Geräts.
+
+## Abschließende unabhängige Nachweise
+
+[Gesamtprüfung](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46180074796) · [Build/Download](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46180074904) · [Öffentliche Abnahme](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46180074785)
+
+Alle neun Browser-Suiten sowie der PostgreSQL-/Neustart-, Audio-, Zeitwahl- und Offline-Hauptjob sind erfolgreich. Die separate kontrollierte Produktionskonten-Abnahme wurde nicht erneut ausgeführt und wird nicht als bestanden gezählt. Die letzte Änderung an diesen Nachweisdokumenten verändert keine ausgelieferten Laufzeitdateien; die bereitgestellte Quellrevision bleibt `f1edbb227d82a51b999159b3a8d936c9dd0e7be3`.

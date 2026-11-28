@@ -1,7 +1,7 @@
 {
   "version": "3.14.0",
   "date": "2026-11-28",
-  "status": "local-acceptance-passed-publication-pending",
+  "status": "verified-live",
   "homepage": "https://notification-ninja.onrender.com/",
   "repositoryTests": {
     "passed": 663,
@@ -99,14 +99,35 @@
     "staleResultsBookmark": "When the initial results URL already fell back to landing/home without any active round, verified account restoration safely opens the hub. Actual guest results or rounds remain protected."
   },
   "ci": {
-    "nineBrowserSuites": "parallel; separate SQLite services; same coverage",
-    "status": "not yet run on final commit"
+    "status": "success",
+    "sourceRevision": "f1edbb227d82a51b999159b3a8d936c9dd0e7be3",
+    "observedAtUTC": "2026-11-28T19:24:16.876789+00:00",
+    "method": "fresh public GitHub Actions HTML; no authenticated log or artifact-content claim",
+    "required": [
+      {
+        "workflow": "Notification Ninja checks",
+        "status": "success",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46180074796"
+      },
+      {
+        "workflow": "Notification Ninja build and publish generated assets",
+        "status": "success",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46180074904"
+      },
+      {
+        "workflow": "Notification Ninja live account API smoke",
+        "status": "success",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46180074785"
+      }
+    ],
+    "browserSuites": 9,
+    "isolatedBrowserServices": true,
+    "postgresqlUnitAndRestartAudit": true
   },
   "limits": [
     "Native viewport emulation is not every physical device.",
     "Narration is synthetic, not human voice acting.",
-    "No new production two-account/restart test is claimed.",
-    "Public deployment still pending."
+    "No new production two-account/restart test is claimed."
   ],
   "staticOutageRetest": {
     "cases": 18,
@@ -142,5 +163,33 @@
     ],
     "issues": 0,
     "productionRequests": 0
+  },
+  "releaseRevision": "f1edbb227d82a51b999159b3a8d936c9dd0e7be3",
+  "renderDeployments": [
+    {
+      "service": "static",
+      "serviceId": "srv-dc4rbhff3r2c73cfgje0",
+      "deployId": "dep-dc5ifth7lnhs73c3tm80",
+      "status": "live",
+      "commit": "f1edbb227d82a51b999159b3a8d936c9dd0e7be3"
+    },
+    {
+      "service": "api",
+      "serviceId": "srv-dbnhfprrjlhs738r1ko0",
+      "deployId": "dep-dc5iftou01pc738skdb0",
+      "status": "live",
+      "commit": "f1edbb227d82a51b999159b3a8d936c9dd0e7be3"
+    }
+  ],
+  "publicAcceptance": {
+    "workflow": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46180074785",
+    "status": "success",
+    "revision": "f1edbb227d82a51b999159b3a8d936c9dd0e7be3",
+    "verifiedFiles": 83,
+    "nativeStates": 126,
+    "mutations": 0,
+    "missingTranslations": 0,
+    "pageErrors": 0,
+    "CSPViolations": 0
   }
 }

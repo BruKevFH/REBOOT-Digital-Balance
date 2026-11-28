@@ -1,10 +1,8 @@
 # Notification Ninja
 
-**3.14.0 ready for publication:** required time choice, blocking expiry, shorter copy and fixed ninja voice clips. [Changes and tests, German](PATCH_3_14.md). Live deployment verification is pending.
+**Current: 3.14.0** at **https://notification-ninja.onrender.com/**. Choose your playtime on every entry. When it expires, the round and intro pause until you choose more time or return to the homepage. Shorter copy and eight fixed German/English NIM voice clips complete the update. [Changes, German](PATCH_3_14.md) · [Evidence](QA_3_14.json).
 
-**Current: 3.13.3** at **https://notification-ninja.onrender.com/**. The static homepage and guest game do not wait for the separate account server. [Public acceptance](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46038801966) passed: all 74 deployed files match the tested build, API access is allowed, and 126 public browser states passed. [Release report, German](PATCH_3_13_3.md) · [Structured evidence](QA_3_13_3.json).
-
-639 repository tests with real local PostgreSQL, 18 API-outage cases and Dark/Noir career checks passed. The public homepage is `/` and the game is `play.html`; local previews and the offline archive keep their existing file paths.
+663 repository tests with real local PostgreSQL, 20 native session-time cases and two genuinely played account Open Runs passed. [Public acceptance](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46180074785) confirms all 83 files, backend access and 126 browser states. Static guest entry does not wait for the account server. All nine browser suites and the build, database, offline and public checks passed.
 
 Opening the homepage and starting a guest game require no API requests. Account readiness and saved-session restoration happen in the background; sign-in preserves fields and supports cancelling the read-only connection check. The account database and existing guest saves remain intact. Optional migration from old sites requires explicit consent and never transfers session tokens.
 
@@ -36,9 +34,9 @@ There are **18 main missions**, six per world, with varied goals and short autho
 
 Settings include language, separate music/effects volume, master mute, calm effects and independent screen shake. Defaults: music40%, effects50%, unmuted, shake enabled; operating-system reduced motion is respected. Browser audio/fullscreen depend on a user gesture and device support.
 
-The intro is an original Canvas/SVG story from the ninja’s perspective: four scenes with a normal running time of 20 seconds, rather than an MP4 asset. Skip, pause and replay are available. Reduced motion uses manual scene advances; optional browser narration depends on device support. Training remains a separate activity.
+The intro is an original Canvas/SVG story from the ninja’s perspective: four scenes with a normal running time of 20 seconds, rather than an MP4 asset. Skip, pause and replay are available. Reduced motion uses manual scene advances; eight fixed DE/EN voice clips are delivered with the game. They are synthetic character narration, not a human actor recording. Training remains a separate activity.
 
-**Your time in the dojo** records active rounds on this device from activation onward, separately for the guest and each account profile. Menus, pauses and hidden tabs do not count. Total, today and session values are shown. Break reminders default to enabled after 15 minutes of active session time; choose 10/20/30 minutes or disable them. The player chooses whether to pause or be reminded later. These values never change rewards and are not synced to the account server.
+**Your time in the dojo** retains active-round statistics on this device for each guest/account profile. Separately, the time window chosen at entry counts the visible game, including menus and the intro; hidden tabs do not count. Expiry requires more time or a return to the homepage. The former optional break-reminder controls are removed. Statistics do not change rewards.
 
 ## Accounts and data
 

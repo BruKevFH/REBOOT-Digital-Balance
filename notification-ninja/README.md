@@ -1,10 +1,8 @@
 # Notification Ninja
 
-**3.14.0 zur Veröffentlichung vorbereitet:** Pflicht-Zeitwahl, Sperrfenster, kürzere Texte und feste Ninja-Sprachclips. [Neue Änderungen und Tests](PATCH_3_14.md). Die Online-Bestätigung folgt nach dem Deployment.
+**Aktuell: 3.14.0** unter **https://notification-ninja.onrender.com/**. Vor jedem Spieleinstieg wählst du deine Zeit. Bei Ablauf pausieren Runde und Intro, bis du neue Zeit wählst oder zur Homepage zurückkehrst. Kürzere Texte und acht feste deutsche/englische NIM-Sprachclips ergänzen das Spiel. [Änderungen](PATCH_3_14.md) · [Prüfdaten](QA_3_14.json).
 
-**Aktuell: 3.13.3** unter **https://notification-ninja.onrender.com/**. Die Homepage und das Gastspiel werden als statische Website ausgeliefert und warten nicht auf den getrennten Konto-Server. [Öffentliche Abnahme](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46038801966): alle 74 Dateien mit dem getesteten Build identisch, API-Zugriff freigegeben, 126 öffentliche Browserzustände bestanden. [Releasebericht](PATCH_3_13_3.md) · [Prüfdaten](QA_3_13_3.json).
-
-639 Repositorytests mit tatsächlichem lokalem PostgreSQL, 18 Fälle mit gestörter API sowie Dark-/Noir-Karriereansichten sind erfolgreich geprüft. Der öffentliche Einstieg lautet `/`, das Spiel `play.html`. Für lokale Vorschau und Offline-ZIP bleiben die bisherigen Pfade erhalten.
+663 Repositorytests mit echtem lokalem PostgreSQL, 20 native Zeitwahl-/Ablauffälle und zwei tatsächlich gespielte Konten-Open-Runs sind bestanden. Die [öffentliche Abnahme](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46180074785) bestätigt alle 83 Dateien, Backend-Zugriff und 126 Browserzustände. Der statische Spieleinstieg wartet nicht auf den Kontoserver. Alle neun Browser-Suiten sowie Build-, Datenbank-, Offline- und Online-Prüfungen sind erfolgreich.
 
 Die Anmeldung wartet innerhalb des Spiels auf die Bereitschaft des getrennten Kontodiensts. Unangemeldete Besucher können Homepage und Gastspiel ohne API-Anfrage öffnen. Bestehende Konten, Datenbank und Gastspielstände werden erhalten. Ein Gastprofil kann nach ausdrücklicher Zustimmung vom alten Webauftritt übernommen werden; Zugangsdaten werden dabei nicht übertragen.
 
@@ -70,9 +68,9 @@ Creme, Mint, Koralle, Gold und Lavendel, dunkle Konturen und drei eigens illustr
 
 Musik und Effekte sind separat regelbar, zusätzlich gibt es Stummschaltung, ruhige Effekte und eine unabhängige Einstellung für Bildschirmwackeln. Gewählte Standardwerte: Musik 40 %, Effekte 50 %, Ton aktiv, Wackeln aktiv; die Betriebssystemeinstellung für reduzierte Bewegung wird berücksichtigt. Ton startet erst nach der Browserfreigabe durch eine Nutzeraktion.
 
-Das Intro ist eine eigene Canvas-/SVG-Animation aus Ninja-Perspektive mit vier Szenen und insgesamt 20 Sekunden regulärer Laufzeit, keine MP4-Datei. Es lässt sich überspringen, pausieren und erneut ansehen; bei reduzierter Bewegung werden die Szenen mit „Weiter“ aufgerufen. Eine optionale Browser-Erzählstimme hängt von der Geräteunterstützung ab. Das anschließende Training bleibt getrennt.
+Das Intro ist eine eigene Canvas-/SVG-Animation aus Ninja-Perspektive mit vier Szenen und insgesamt 20 Sekunden regulärer Laufzeit, keine MP4-Datei. Es lässt sich überspringen, pausieren und erneut ansehen; bei reduzierter Bewegung werden die Szenen mit „Weiter“ aufgerufen. Acht lokal ausgelieferte MP3-Clips erzählen die kurzen NIM-Sätze auf Deutsch und Englisch; die Stimme wird nicht mehr vom Browser ausgewählt. Die Clips sind synthetisch vertont, keine menschliche Sprecheraufnahme. Das anschließende Training bleibt getrennt.
 
-**Deine Zeit im Dojo** zählt seit Aktivierung nur aktive Runden auf diesem Gerät, getrennt je Gast-/Kontoprofil. Menüs, Pausen und verborgene Tabs zählen nicht. Gesamt-, Tages- und Sitzungszeit sind sichtbar. Pausenerinnerungen sind standardmäßig aktiv nach 15 Minuten aktiver Sitzungszeit; 10, 20 und 30 Minuten oder Abschalten sind wählbar. Die Erinnerung bietet Pause oder späteres Erinnern. Der Zähler verändert keine Belohnungen und wird nicht mit dem Konto synchronisiert.
+**Deine Zeit im Dojo** zeigt weiterhin aktive Runden auf diesem Gerät, getrennt nach Gast-/Kontoprofil. Daneben gilt dein beim Einstieg bewusst gewähltes Zeitfenster für das sichtbare Spiel einschließlich Menüs und Intro. Verborgene Tabs zählen nicht. Bei Ablauf ist nur neue Zeit oder die Rückkehr zur Homepage möglich. Die alten optionalen Pausenerinnerungs-Regler sind entfernt. Die lokale Statistik bleibt erhalten und verändert keine Belohnungen.
 
 ## Daten, Migration und Sicherheit
 
