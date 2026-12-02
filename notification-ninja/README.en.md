@@ -1,8 +1,8 @@
 # Notification Ninja
 
-**Current: 3.14.0** at **https://notification-ninja.onrender.com/**. Choose your playtime on every entry. When it expires, the round and intro pause until you choose more time or return to the homepage. Shorter copy and eight fixed German/English NIM voice clips complete the update. [Changes, German](PATCH_3_14.md) · [Evidence](QA_3_14.json).
+**Current: 3.15.0**. Three playable first moves, optional story, distinct dojo practice, coordinated hit feedback, brief NIM coaching, individual skin poses and a mindful exit recap. [Changes, German](PATCH_3_15.md) · [Verification status](QA_3_15.json).
 
-663 repository tests with real local PostgreSQL, 20 native session-time cases and two genuinely played account Open Runs passed. [Public acceptance](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46180074785) confirms all 83 files, backend access and 126 browser states. Static guest entry does not wait for the account server. All nine browser suites and the build, database, offline and public checks passed.
+For 3.15, 719 repository tests with real local PostgreSQL and SQLite and the isolated account/restart lifecycle passed. Native integration and publication evidence is recorded in QA_3_15.json.
 
 Opening the homepage and starting a guest game require no API requests. Account readiness and saved-session restoration happen in the background; sign-in preserves fields and supports cancelling the read-only connection check. The account database and existing guest saves remain intact. Optional migration from old sites requires explicit consent and never transfers session tokens.
 
@@ -34,7 +34,7 @@ There are **18 main missions**, six per world, with varied goals and short autho
 
 Settings include language, separate music/effects volume, master mute, calm effects and independent screen shake. Defaults: music40%, effects50%, unmuted, shake enabled; operating-system reduced motion is respected. Browser audio/fullscreen depend on a user gesture and device support.
 
-The intro is an original Canvas/SVG story from the ninja’s perspective: four scenes with a normal running time of 20 seconds, rather than an MP4 asset. Skip, pause and replay are available. Reduced motion uses manual scene advances; eight fixed DE/EN voice clips are delivered with the game. They are synthetic character narration, not a human actor recording. Training remains a separate activity.
+The intro is an original Canvas/SVG story from the ninja’s perspective: four scenes with a normal running time of 20 seconds, rather than an MP4 asset. Skip, pause and replay are available. Reduced motion uses manual scene advances; eight fixed DE/EN voice clips are delivered with the game. They are synthetic character narration, not a human actor recording. The story is optional in settings; three playable moves introduce first-time players after the time choice. Dojo practice remains separate and unranked.
 
 **Your time in the dojo** retains active-round statistics on this device for each guest/account profile. Separately, the time window chosen at entry counts the visible game, including menus and the intro; hidden tabs do not count. Expiry requires more time or a return to the homepage. The former optional break-reminder controls are removed. Statistics do not change rewards.
 

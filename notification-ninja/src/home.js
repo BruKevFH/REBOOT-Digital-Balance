@@ -5,9 +5,26 @@ import {tr,getLanguage,setLanguage,observeTranslations,localizeDOM,onLanguageCha
 import {getPreferences} from './preferences.js';
 import {applyTheme,cycleTheme} from './display-theme.js';
 import {createAccounts} from './accounts.js';
+import {readSessionRecap,renderSessionRecap} from './session-outro.js';
 
 const DESCRIPTION='Notification Ninja: kurze Spielrunden über Lernen, Gaming und Schlaf. Erkenne Ablenkungen, entscheide bewusst und finde deinen Fokus. Kostenlos auf Deutsch und Englisch.';
 const TITLE='Notification Ninja';
+// Consume the tab-local note once. Reloads and later visits do not repeat it.
+const recentSessionRecap=readSessionRecap();
+
+function renderHomeRecap(){
+  if(!recentSessionRecap)return;
+  const hero=document.querySelector('header.hero#start');
+  if(!hero)return;
+  let host=document.getElementById('home-session-recap');
+  if(!host){
+    host=document.createElement('aside');host.id='home-session-recap';host.className='home-session-recap';host.setAttribute('translate','no');
+    host.setAttribute('aria-live','polite');host.setAttribute('aria-atomic','true');hero.before(host);
+  }
+  const language=getLanguage();
+  host.lang=language;host.setAttribute('aria-label',language==='en'?'Your dojo recap':'Dein Dojo-Rückblick');
+  host.innerHTML=renderSessionRecap({...recentSessionRecap,nextMission:tr(recentSessionRecap.nextMission)},{language,compact:true});
+}
 
 function refreshLanguage(){
   const language=getLanguage();
@@ -23,6 +40,7 @@ function refreshLanguage(){
   document.body.dataset.calm=String(getPreferences().calmEffects===true);
   applyTheme();
   localizeDOM(document.body);
+  renderHomeRecap();
 }
 
 observeTranslations(document.body);

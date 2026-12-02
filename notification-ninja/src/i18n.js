@@ -15,6 +15,18 @@ import {EN_V2} from './locales/en-v2.js';
 
 const normalize=text=>String(text).replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\s+/gu,' ').trim();
 const EN_ADDITIONAL_UI={
+  "Dojo-Move üben":"Practise a dojo move",
+  "Wähle dein nächstes Dojo":"Choose your next dojo",
+  "Die Symbole helfen dir. Danach entscheidest du selbst.":"The symbols help you. After that, you decide.",
+  "Zieh mit Finger oder gedrückter Maus durch Ablenkungen.":"Drag your finger or hold the mouse to slice distractions.",
+  "Hilfreiches lässt du bis über den oberen Rand fliegen.":"Let useful things fly past the top edge.",
+  "Wischen oder behalten: Entscheide passend zu deinem Ziel.":"Slice or keep: choose what helps your goal.",
+  "Deine Rundenmünzen werden am Ende sicher im Dojo gespeichert.":"Your round coins are safely saved in the dojo at the end.",
+  "Schneide goldene Power-ups. Ihre Wirkung siehst du im HUD.":"Slice golden power-ups. Their effect appears in the HUD.",
+  "Fünf richtige Entscheidungen: kurz breitere Wischspur und Flow!":"Five correct decisions: a brief wider trail and Flow!",
+  "Gute Entscheidungen laden deine Super wieder auf.":"Good decisions recharge your Super.",
+  "Schneide Ablenkungen. Lass Hilfreiches hochfliegen. Pausen gehen immer.":"Slice distractions. Let useful things fly up. Pause any time.",
+
   'Dein Online-Konto ist bereit.':'Your online account is ready.',
   'Dein Online-Konto wird verbunden …':'Connecting your online account …',
   'Konto öffnen':'Open account',

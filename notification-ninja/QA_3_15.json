@@ -1,0 +1,180 @@
+{
+  "version": "3.15.0",
+  "date": "2026-12-02",
+  "status": "locally-verified-awaiting-publication",
+  "homepage": "https://notification-ninja.onrender.com/",
+  "repositoryTests": {
+    "passed": 719,
+    "failed": 0,
+    "skipped": 0,
+    "postgresql": "actual isolated PostgreSQL 17",
+    "sqlite": true
+  },
+  "accountLifecycle": {
+    "dialects": [
+      "sqlite",
+      "postgresql"
+    ],
+    "passed": true,
+    "verifiedMissionsPerDialect": 18,
+    "twoAccounts": true,
+    "actualProcessRestart": true,
+    "cleanupVerified": true,
+    "scope": "local isolated HTTP API, replay commands and controlled clock; no production writes"
+  },
+  "components": {
+    "quickstart": {
+      "modelTests": 10,
+      "nativeCases": 33
+    },
+    "dojoExercises": {
+      "modelTests": 12,
+      "nativeStates": 90,
+      "ranked": false,
+      "rewards": false
+    },
+    "nimCoach": {
+      "modelTests": 10,
+      "nativeCases": 24,
+      "maxPerRound": 4,
+      "maxPerVisit": 12,
+      "cooldownMs": 18000
+    },
+    "skinMotion": {
+      "relatedNodeTests": 34,
+      "nativeStates": 24,
+      "outfitRenders": 288
+    },
+    "homepageRecap": {
+      "nativeCases": 24,
+      "oneTime": true,
+      "minimumTextContrast": 5.416
+    },
+    "languagePicker": {
+      "nativeCases": 24,
+      "textMeasurements": 624,
+      "keyboardFocusMeasurements": 48,
+      "minimumContrast": 7.701
+    }
+  },
+  "integration": {
+    "status": "passed",
+    "sessionBudget": {
+      "nativeCases": 20,
+      "issues": 0,
+      "actualLessonStoryRoundFreeze": true,
+      "warningNonBlocking": true
+    },
+    "actualHomepageRecap": {
+      "nativeCases": 1,
+      "issues": 0
+    },
+    "actualDojoNavigation": {
+      "viewports": [
+        320,
+        1280
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "completedExercises": 6,
+      "issues": 0,
+      "expiryDuringExerciseProtected": true,
+      "noRewards": true
+    },
+    "reports": [
+      "test-results/ninja-session-budget/report.json",
+      "test-results/ninja-315-recap-probe/report.json",
+      "test-results/ninja-315/report.json"
+    ],
+    "expandedGuestRegression": {
+      "passed": true,
+      "nativePageAndDialogChecks": 132,
+      "hudFixtureStates": 216,
+      "javascriptErrors": 0,
+      "consoleErrors": 0,
+      "cspErrors": 0,
+      "minimumHudTextContrast": 5.125,
+      "optionalStoryObservedSeconds": 20.376,
+      "guestTransfer": {
+        "nativeRun": 1,
+        "correctDecisions": 8,
+        "actualCuts": 4,
+        "consentAndOriginalPreserved": true,
+        "reloadAndBackupPreserved": true
+      },
+      "report": "test-results/ninja-315-313-independent/report.json"
+    },
+    "staticOutages": {
+      "passed": true,
+      "nativeCases": 18,
+      "issues": 0,
+      "widths": [
+        320,
+        768,
+        1440
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "failureModes": [
+        "blocked network",
+        "JSON 503",
+        "Render wake HTML"
+      ],
+      "guestBootMsRange": [
+        482,
+        868
+      ],
+      "noApiDependencyForFreshGuest": true,
+      "report": "test-results/ninja-315-static-final/report.json"
+    },
+    "independentReview": {
+      "method": "Static main.js diff and controller review",
+      "noConcreteNewBugFound": true
+    },
+    "allPages": {
+      "passed": true,
+      "nativeUiStates": 1232,
+      "viewports": [
+        360,
+        1280
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "javascriptErrors": 0,
+      "issues": 0,
+      "allSyntheticAccountsCleaned": true,
+      "report": "test-results/ninja-315-all-pages-independent/report.json"
+    }
+  },
+  "deployment": {
+    "status": "pending",
+    "newPaidResources": false
+  },
+  "unperformed": [
+    "Human actor voice recording",
+    "Playtests with actual 13–16-year-olds",
+    "Physical handset/tablet testing",
+    "Physical battery and frame-time measurements"
+  ],
+  "preparedMaterials": [
+    "docs/quality/nim-human-voice-brief.md",
+    "docs/quality/real-device-youth-playtest.md"
+  ],
+  "releaseArtifact": {
+    "filename": "Notification-Ninja-3.15.0.zip",
+    "bytes": 24562065,
+    "sha256": "07aae58301507c242a76da0b8f8c3b9faee32f47802a877fc0445007f4cb2ca8",
+    "staticPublicFiles": 87,
+    "releaseAndOfflineTests": {
+      "passed": 13,
+      "failed": 0
+    },
+    "historical314ArchivePreserved": true
+  }
+}

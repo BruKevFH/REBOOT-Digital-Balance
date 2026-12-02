@@ -1,6 +1,6 @@
 {
   "name": "Notification Ninja",
-  "version": "3.14.0",
+  "version": "3.15.0",
   "engine": "Canvas 2D / Web Audio",
   "style": "Sakura indie dojo",
   "sharedPlayMenu": true,
@@ -96,6 +96,53 @@
   "menuMusic": true,
   "intro": "original-canvas-cinematic",
   "introDurationSeconds": 20,
+  "firstPlay": {
+    "kind": "playable-three-move-quickstart",
+    "steps": [
+      "slice",
+      "keep",
+      "combo"
+    ],
+    "after": "session-budget",
+    "profileScoped": true,
+    "skippable": true,
+    "ranked": false,
+    "rewards": false
+  },
+  "storyOptional": true,
+  "dojoPractice": {
+    "contexts": [
+      "study",
+      "gaming",
+      "sleep"
+    ],
+    "optional": true,
+    "ranked": false,
+    "rewards": false,
+    "affectsCoreRules": false
+  },
+  "nimCoach": {
+    "source": "authored-context-lines",
+    "cooldownMs": 18000,
+    "maxPerRound": 4,
+    "maxPerVisit": 12,
+    "durationMs": 3200,
+    "humanRecorded": false
+  },
+  "impactFeedback": {
+    "scope": "presentation-only",
+    "maxMarks": 8,
+    "markLifetimeSeconds": 0.19,
+    "debrisHoldSeconds": 0.038,
+    "maxDebrisHoldSeconds": 0.048,
+    "liveTargetsPaused": false
+  },
+  "skinMotion": {
+    "outfits": 12,
+    "sharedSilhouette": "canvas-svg",
+    "reducedMotion": true,
+    "cosmeticOnly": true
+  },
   "devicePlaytime": true,
   "playtimeReminders": {
     "available": false,
@@ -114,7 +161,9 @@
     ],
     "expires": "blocking-choice",
     "counts": "foreground-including-menus",
-    "storedAcrossEntries": false
+    "storedAcrossEntries": false,
+    "warningBeforeExpiry": true,
+    "departureRecap": true
   },
   "narration": "bundled-character-audio-de-en",
   "weeklyPodium": {

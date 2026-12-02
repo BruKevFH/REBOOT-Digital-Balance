@@ -1,8 +1,8 @@
 # Notification Ninja
 
-**Aktuell: 3.14.0** unter **https://notification-ninja.onrender.com/**. Vor jedem Spieleinstieg wählst du deine Zeit. Bei Ablauf pausieren Runde und Intro, bis du neue Zeit wählst oder zur Homepage zurückkehrst. Kürzere Texte und acht feste deutsche/englische NIM-Sprachclips ergänzen das Spiel. [Änderungen](PATCH_3_14.md) · [Prüfdaten](QA_3_14.json).
+**Aktuell: 3.15.0**. Drei spielbare Moves statt Pflicht-Story, eigene Dojo-Übungen, abgestimmtes Trefferfeedback, kurze NIM-Sprüche, individuelle Skin-Posen und ein bewusster Abschluss. [Änderungen](PATCH_3_15.md) · [Prüfstatus](QA_3_15.json).
 
-663 Repositorytests mit echtem lokalem PostgreSQL, 20 native Zeitwahl-/Ablauffälle und zwei tatsächlich gespielte Konten-Open-Runs sind bestanden. Die [öffentliche Abnahme](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46180074785) bestätigt alle 83 Dateien, Backend-Zugriff und 126 Browserzustände. Der statische Spieleinstieg wartet nicht auf den Kontoserver. Alle neun Browser-Suiten sowie Build-, Datenbank-, Offline- und Online-Prüfungen sind erfolgreich.
+Für 3.15 sind 719 Repositorytests mit echtem lokalem PostgreSQL und SQLite sowie der isolierte Konten-/Neustart-Lebenszyklus bestanden. Native Integrations- und Veröffentlichungsnachweise werden in QA_3_15.json ergänzt.
 
 Die Anmeldung wartet innerhalb des Spiels auf die Bereitschaft des getrennten Kontodiensts. Unangemeldete Besucher können Homepage und Gastspiel ohne API-Anfrage öffnen. Bestehende Konten, Datenbank und Gastspielstände werden erhalten. Ein Gastprofil kann nach ausdrücklicher Zustimmung vom alten Webauftritt übernommen werden; Zugangsdaten werden dabei nicht übertragen.
 

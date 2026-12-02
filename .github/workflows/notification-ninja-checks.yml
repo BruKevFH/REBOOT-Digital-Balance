@@ -20,6 +20,8 @@ on:
       - 'scripts/check_ninja_all_pages.cjs'
       - 'scripts/check_ninja_account_audit.mjs'
       - 'scripts/check_ninja_313.cjs'
+      - 'scripts/check_ninja_315.cjs'
+      - 'scripts/check_nim_coach.cjs'
       - 'scripts/ninja_browser_session.cjs'
       - 'scripts/check_ninja_auto_ranking.cjs'
       - 'scripts/check_ninja_compact.cjs'
@@ -49,6 +51,8 @@ on:
       - 'scripts/check_ninja_all_pages.cjs'
       - 'scripts/check_ninja_account_audit.mjs'
       - 'scripts/check_ninja_313.cjs'
+      - 'scripts/check_ninja_315.cjs'
+      - 'scripts/check_nim_coach.cjs'
       - 'scripts/ninja_browser_session.cjs'
       - 'scripts/check_ninja_auto_ranking.cjs'
       - 'scripts/check_ninja_compact.cjs'
@@ -183,7 +187,7 @@ jobs:
       contents: read
     strategy:
       fail-fast: false
-      max-parallel: 9
+      max-parallel: 10
       matrix:
         suite:
           - check_ninja_portal
@@ -193,6 +197,7 @@ jobs:
           - check_ninja_crossflows
           - check_ninja_all_pages
           - check_ninja_313
+          - check_ninja_315
           - check_ninja_auto_ranking
           - check_ninja_compact
     env:
@@ -241,3 +246,27 @@ jobs:
           NODE
             exit 1
           fi
+
+  experience-components:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - name: Playable first moves, real touch and keyboard
+        run: node tests/ninja-quickstart-browser.cjs
+      - name: Three distinct dojo exercises, theme and viewport matrix
+        run: node tests/ninja-dojo-exercises-browser.cjs
+      - name: Individual skin silhouettes and quiet motion
+        run: node tests/ninja-skin-motion-browser.cjs
+      - name: Brief, nonmodal NIM captions
+        run: node scripts/check_nim_coach.cjs
+      - name: Time warnings, blocking expiry and real recap contract
+        run: node tests/ninja-session-budget-browser.cjs

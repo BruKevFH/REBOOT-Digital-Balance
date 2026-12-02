@@ -6,9 +6,9 @@ import argparse
 import json
 
 ROOT=Path(__file__).resolve().parents[1]/'notification-ninja'
-NAME='Notification-Ninja-3.14.0'
-FILES=['index.html', 'home.html', 'styles.css', 'focus-ui.css', 'focus-home.css', 'legend-ui.css', 'worlds-v2.css', 'ux-v2.css', 'ui-navigation-v3.css', 'illustrated-adventure-v4.css', 'dojo-worlds-v5.css', 'mobile-navigation-v6.css', 'ninja-feedback-v7.css', 'ninja-mint-ui-v9.css', 'ninja-mint-home-v9.css', 'legend-home.css', 'sw.js', 'manifest.webmanifest', 'favicon.svg', 'dist/ninja.js', 'dist/home.js', 'dist/build.json', 'leaderboard-config.json', 'accounts-config.json', 'assets/dojo-study.png', 'assets/dojo-gaming.svg', 'assets/dojo-gaming.png', 'assets/dojo-sleep.png', 'assets/focus-village.png', 'assets/overworld-landscape-v4.svg', 'assets/dojo-study-v5.svg', 'assets/dojo-gaming-v5.svg', 'assets/dojo-sleep-v5.svg', 'assets/ninja-mint-logo-v9.svg', 'assets/ninja-mint-boss-v9.svg', 'assets/ninja-mint-daily-v9.svg', 'assets/ninja-mint-zen-v9.svg', 'assets/ninja-mint-weekly-v9.svg', 'assets/ninja-mint-day-v9.svg', 'assets/ninja-mint-open-v9.svg', 'assets/ninja-mint-balance-v9.svg', 'assets/dojo-study-v2.svg', 'assets/dojo-gaming-v2.svg', 'assets/dojo-sleep-v2.svg', 'branding/Notification-Ninja-Logo.png', 'assets/indie-wordmark.png', 'indie-theme.css', 'adventure-surfaces.css', 'learning-adventure.css', 'career-experience.css', 'dressing-room.css', 'experience-comfort.css', 'experience-shell.css', 'presentation-polish.css', 'intro-experience.css', 'playtime-experience.css', 'theme-boot.js', 'assets/indie-journeys.png', 'hub-adventure.css', 'portal-adventure.css', 'assets/indie-scenes.png', 'assets/indie-modes.png', 'assets/indie-worlds.png', 'assets/indie-masthead.png', 'assets/indie-masthead.svg', 'assets/fonts/nunito-latin-wght-normal.woff2', 'assets/fonts/nunito-latin-ext-wght-normal.woff2', 'assets/fonts/OFL-Nunito.txt', 'session-budget.css', 'assets/narration/README.md', 'assets/narration/ninja-de-arrival.mp3', 'assets/narration/ninja-de-focus.mp3', 'assets/narration/ninja-de-play.mp3', 'assets/narration/ninja-de-rest.mp3', 'assets/narration/ninja-en-arrival.mp3', 'assets/narration/ninja-en-focus.mp3', 'assets/narration/ninja-en-play.mp3', 'assets/narration/ninja-en-rest.mp3']
-INSTRUCTIONS='''NOTIFICATION NINJA — 3.14.0
+NAME='Notification-Ninja-3.15.0'
+FILES=['index.html', 'home.html', 'styles.css', 'focus-ui.css', 'focus-home.css', 'legend-ui.css', 'worlds-v2.css', 'ux-v2.css', 'ui-navigation-v3.css', 'illustrated-adventure-v4.css', 'dojo-worlds-v5.css', 'mobile-navigation-v6.css', 'ninja-feedback-v7.css', 'ninja-mint-ui-v9.css', 'ninja-mint-home-v9.css', 'legend-home.css', 'sw.js', 'manifest.webmanifest', 'favicon.svg', 'dist/ninja.js', 'dist/home.js', 'dist/build.json', 'leaderboard-config.json', 'accounts-config.json', 'assets/dojo-study.png', 'assets/dojo-gaming.svg', 'assets/dojo-gaming.png', 'assets/dojo-sleep.png', 'assets/focus-village.png', 'assets/overworld-landscape-v4.svg', 'assets/dojo-study-v5.svg', 'assets/dojo-gaming-v5.svg', 'assets/dojo-sleep-v5.svg', 'assets/ninja-mint-logo-v9.svg', 'assets/ninja-mint-boss-v9.svg', 'assets/ninja-mint-daily-v9.svg', 'assets/ninja-mint-zen-v9.svg', 'assets/ninja-mint-weekly-v9.svg', 'assets/ninja-mint-day-v9.svg', 'assets/ninja-mint-open-v9.svg', 'assets/ninja-mint-balance-v9.svg', 'assets/dojo-study-v2.svg', 'assets/dojo-gaming-v2.svg', 'assets/dojo-sleep-v2.svg', 'branding/Notification-Ninja-Logo.png', 'assets/indie-wordmark.png', 'indie-theme.css', 'adventure-surfaces.css', 'learning-adventure.css', 'career-experience.css', 'dressing-room.css', 'experience-comfort.css', 'experience-shell.css', 'presentation-polish.css', 'intro-experience.css', 'playtime-experience.css', 'theme-boot.js', 'assets/indie-journeys.png', 'hub-adventure.css', 'portal-adventure.css', 'assets/indie-scenes.png', 'assets/indie-modes.png', 'assets/indie-worlds.png', 'assets/indie-masthead.png', 'assets/indie-masthead.svg', 'assets/fonts/nunito-latin-wght-normal.woff2', 'assets/fonts/nunito-latin-ext-wght-normal.woff2', 'assets/fonts/OFL-Nunito.txt', 'session-budget.css', 'quickstart.css', 'dojo-exercises.css', 'nim-coach.css', 'skin-motion.css', 'assets/narration/README.md', 'assets/narration/ninja-de-arrival.mp3', 'assets/narration/ninja-de-focus.mp3', 'assets/narration/ninja-de-play.mp3', 'assets/narration/ninja-de-rest.mp3', 'assets/narration/ninja-en-arrival.mp3', 'assets/narration/ninja-en-focus.mp3', 'assets/narration/ninja-en-play.mp3', 'assets/narration/ninja-en-rest.mp3']
+INSTRUCTIONS='''NOTIFICATION NINJA — 3.15.0
 DEUTSCH / ENGLISH
 
 DEUTSCH
@@ -18,7 +18,7 @@ dann http://localhost:8000/home.html öffnen. Keine Engine-Installation nötig.
 
 Deutsch oder English auswählen. Als Gast kostenlos ohne Namen spielen.
 Mit gedrückter Maustaste oder Finger durch Ablenkungen wischen; hilfreiche
-Dinge durchlassen. Die Einführung erklärt den aktuellen Kontext.
+Dinge durchlassen. Nach der Zeitwahl zeigen drei spielbare Ninja-Moves den Einstieg.
 Drei kurze Alltagsrunden: Lernen, Gaming, Schlafen. NIM erklärt das Training.
 Die Hilfe bietet zusätzlich ein ungewertetes Tastentraining ohne Zeitdruck.
 NIMs Fokuspfad enthält zwölf interaktive Alltagssituationen. Das Symbollexikon
@@ -33,11 +33,18 @@ Pause und bewusstes Beenden bleiben jederzeit erreichbar.
 drei unterschiedliche Bosse, Boss Rush, Tages-Challenge und Tages-/Wochenaufgaben,
 36 Erfolge, 18 Fähigkeiten mit sechs Supers im Basar und zwölf Ninja-Looks
 in fünf Seltenheitsstufen. Belohnungen ausdrücklich abholen.
-Die eigene animierte 20-Sekunden-Einführung erzählt aus Ninja-Sicht; sie lässt
-sich überspringen und erneut ansehen. Es handelt sich nicht um eine MP4-Datei.
+Die freiwillige animierte 20-Sekunden-Story im Menü erzählt aus Ninja-Sicht;
+sie lässt sich überspringen und erneut ansehen. Es handelt sich nicht um eine MP4-Datei.
+Jedes Dojo bietet einen eigenen freiwilligen Übungs-Move: Prioritäten,
+Team-Signale oder ruhige Präzision. Diese Übungen geben keine Ranglistenpunkte
+oder Münzen. NIM begleitet echte Aktionen mit kurzen, begrenzten Texttipps.
+Alle zwölf Outfits haben eigene Silhouetten und ruhige, abschaltbare Bewegungen.
 Deine aktive Spielzeit bleibt als Statistik auf diesem Gerät.
 Bei jedem Spieleinstieg wählst du ein Zeitfenster. Nach Ablauf pausiert das Spiel,
 bis du neue Zeit wählst oder zur Homepage zurückkehrst. Andere Tabs zählen nicht.
+Eine Minute vor Ablauf erscheint ein dezenter Hinweis; beim Ein-Minuten-Fenster
+nach der Hälfte. Beim Verlassen zeigt ein kurzer Rückblick echte Fortschritte
+und die nächste Mission. Der Rückblick vergibt keine zusätzlichen Belohnungen.
 Open Run: drei Herzen, keine Zeitgrenze, langsam steigendes Tempo.
 Gekaufte Fähigkeiten und Supers sind in Open Run, Bosskämpfen und Tages-Challenges deaktiviert.
 
@@ -72,14 +79,21 @@ open http://localhost:8000/home.html. No game engine installation is needed.
 
 Choose Deutsch or English. Play free as a guest without entering a name.
 Hold the mouse button or use your finger to slice distractions. Let useful
-items pass. Read each context briefing. Study, Gaming and Sleep short rounds,
+items pass. After the time choice, learn three playable ninja moves. Study, Gaming and Sleep short rounds,
 18 main campaign missions, eight extra challenges, three distinct bosses, Boss Rush, the daily challenge,
 daily/weekly tasks, 36 achievements, 18 skills including six Supers in the
 bazaar, and twelve outfits in five rarity tiers.
-An original animated 20-second introduction tells the story from the ninja's
+An optional animated 20-second story in the menu tells it from the ninja's
 perspective; skip or replay it freely. It is an in-engine story, not an MP4.
+Every dojo offers an optional practice move: priorities, team signals or calm
+precision. These exercises give no ranking points or coins. NIM responds to
+real actions with short, bounded text tips. All twelve outfits have distinct
+silhouettes and subtle movements that can be switched off.
 Choose a playtime window each time you enter. When it expires, the game pauses
 until you choose more time or return to the homepage. Hidden tabs do not count.
+A subtle warning appears with one minute left, or halfway through a one-minute
+window. A brief departure recap shows real progress and the next mission;
+the recap does not award additional rewards.
 Active-round statistics stay on this device; they are separate from your time window.
 NIM introduces the rules. Help also offers untimed unranked button practice.
 NIM's focus path offers twelve interactive everyday situations. The symbol

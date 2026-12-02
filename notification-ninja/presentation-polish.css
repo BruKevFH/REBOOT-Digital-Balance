@@ -16,6 +16,10 @@ body:not([data-ui=playing])::before{pointer-events:none}
 .indie-bottom-nav{width:min(760px,calc(100% - 24px));background:#d2e8c4;box-shadow:0 5px 0 #245c54,0 10px 28px #123c4630,inset 0 0 0 3px #fff7dc}
 .indie-bottom-nav>a{min-height:58px}
 :is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid var(--nn-focus);outline-offset:4px;scroll-margin-block:20px calc(var(--nn-nav-space) + 20px)}
+/* Change the language button's ink and surface together: a fading surface briefly
+   puts dark selected ink on Dark/Noir, and pale unselected ink on the old accent. */
+html[data-ninja-theme] :is(.language-switch,.language-picker) button{transition-property:transform}
+html[data-ninja-theme] :is(.language-switch,.language-picker) button:focus-visible{outline:3px solid currentColor;outline-offset:-4px}
 /* The theme picker reserves its full label in all three states. */
 .indie-website .indie-theme-cycle{display:inline-flex;flex:0 0 116px;align-items:center;justify-content:center;gap:8px;width:116px;min-width:116px;height:48px;min-height:48px;padding:9px 12px;white-space:nowrap;font-size:13px;line-height:1.2}
 .indie-website .indie-theme-cycle svg{width:20px;height:20px;flex:0 0 20px}.indie-website .indie-theme-cycle [data-theme-label]{display:inline;min-width:49px;text-align:left}

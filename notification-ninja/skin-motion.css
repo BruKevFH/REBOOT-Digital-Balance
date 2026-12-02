@@ -1,0 +1,19 @@
+/* Character acting stays small, predictable and entirely cosmetic. */
+.player-ninja-avatar .player-avatar-body{transform-origin:90px 180px;animation:skin-breathe var(--skin-period,4s) ease-in-out infinite}
+.player-ninja-avatar .player-avatar-scarf{transform-origin:128px 104px;animation:skin-scarf var(--skin-period,4s) ease-in-out infinite}
+.player-ninja-avatar .player-avatar-eyes{transform-origin:90px 77px;animation:skin-blink 6.8s ease-in-out infinite}
+.player-ninja-avatar .player-avatar-silhouette{transform-origin:0 -140px;animation:skin-cape var(--skin-period,4s) ease-in-out infinite}
+@keyframes skin-breathe{50%{transform:translateY(-1.5px)}}
+@keyframes skin-scarf{50%{transform:rotate(var(--skin-sway,-3deg))}}
+@keyframes skin-cape{50%{transform:rotate(var(--skin-cape,1deg))}}
+@keyframes skin-blink{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.18)}}
+/* No glow loops, extra particle emitters or rarity-dependent frame loops. */
+body.calm-view .player-ninja-avatar *,html[data-ninja-session-budget-blocked=true] .player-ninja-avatar *,.player-ninja-avatar[data-skin-motion=still] *{animation:none!important;transition:none!important}
+.dressing-room-pose{display:flex;align-items:center;gap:8px;margin:12px 0 0;color:#315b4c;font:850 12px/1.45 var(--indie-font,system-ui)}
+.dressing-room-pose:before{content:"";flex:none;width:7px;height:7px;border:2px solid currentColor;transform:rotate(45deg)}
+.dressing-room-craft{margin-top:12px;border-top:1px dashed #829675;padding-top:12px;color:#39594a;font-size:12px;line-height:1.55}.dressing-room-craft>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:900}.dressing-room-craft>summary::after{content:"+";margin-left:auto;font-size:20px}.dressing-room-craft[open]>summary::after{content:"−"}.dressing-room-craft .dressing-room-material{margin-top:5px}.dressing-room-craft .dressing-room-fair{margin-top:10px}
+html:is([data-ninja-theme=dark],[data-ninja-theme=noir]) :is(.dressing-room-pose,.dressing-room-craft){color:var(--iv-ink);border-color:var(--iv-stroke)}
+/* A global dark-text rule also reaches strong; give its status a dark surface. */
+html:is([data-ninja-theme=dark],[data-ninja-theme=noir]) .dressing-room .dressing-room-status{background:var(--iv-panel);color:var(--iv-ink);border-color:var(--iv-stroke)}
+html:is([data-ninja-theme=dark],[data-ninja-theme=noir]) .dressing-room .dressing-room-status>strong{color:var(--iv-ink)!important}
+@media(prefers-reduced-motion:reduce){.player-ninja-avatar *{animation:none!important;transition:none!important}}

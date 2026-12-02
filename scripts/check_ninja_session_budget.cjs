@@ -4,6 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const http=require('node:http');
+const {completeNinjaQuickstart}=require('./ninja_browser_session.cjs');
 const root=path.resolve(__dirname,'..');
 const staticRoot=path.resolve(process.env.NINJA_STATIC_ROOT||path.join(root,'dist/notification-ninja-site'));
 const out=path.resolve(process.env.NINJA_TEST_OUTPUT||'test-results/ninja-session-budget');
@@ -34,7 +35,7 @@ async function boot(browser,base,{width=320,language='de',theme='dark',clock=fal
 }
 async function choose(page,minutes){await page.locator('[data-session-budget-minutes="'+minutes+'"]').click();await dialog(page).waitFor({state:'hidden'});}
 async function custom(page,minutes){await page.locator('#session-budget-minutes').fill(String(minutes));await page.locator('[data-session-budget-action="choose-custom"]').click();}
-async function acknowledge(page){for(let i=0;i<40;i++){
+async function acknowledge(page){await completeNinjaQuickstart(page,{advanceTime:ms=>page.clock.runFor(ms)});for(let i=0;i<40;i++){
  const state=await snapshot(page);if(state.experience.intro?.active){await page.locator('[data-intro-action=skip]').click();continue;}
  if(state.mentor.open){await page.locator('#mentor-next').click();continue;}return;
 }throw Error('Native intro/mentor did not close');}
@@ -72,14 +73,30 @@ async function entryCase(browser,base,width,language,theme){
  finally{await fixture.context.close();}return entry;
 }
 async function expiryCase(browser,base,{width,language,theme}){
- const fixture=await boot(browser,base,{width,language,theme,clock:true}),{page}=fixture,entry={width,language,theme,kind:'actual-intro-and-game-expiry',ok:false};
+ const fixture=await boot(browser,base,{width,language,theme,clock:true}),{page}=fixture,entry={width,language,theme,kind:'actual-quickstart-optional-story-and-game-expiry',ok:false};
  try{
-  await choose(page,5);await page.waitForFunction(()=>window.__NOTIFICATION_NINJA__.getSnapshot().experience.intro?.active===true);
+  await choose(page,5);await page.waitForFunction(()=>window.__NOTIFICATION_NINJA__.getSnapshot().experience.quickstart?.active===true);
+  const beforeQuickstart=await snapshot(page);assert.equal(beforeQuickstart.experience.intro,null,'The long story stays optional after choosing time');
+  assert.equal(beforeQuickstart.experience.quickstart.kind,'playable-three-move-quickstart');
+  await page.clock.fastForward(240001);await page.locator('[data-session-budget-warning]').waitFor();
+  const warning=await snapshot(page);assert.equal(warning.experience.sessionBudget.phase,'running');assert.equal(warning.experience.sessionBudget.blocked,false);assert.equal(warning.experience.quickstart.playing,true,'The one-minute nudge does not block the lesson');
+  assert.equal(await page.locator('[data-session-budget-warning]').getAttribute('role'),'status');assert.equal(await page.locator('[data-session-budget-warning]').getAttribute('aria-live'),'polite');
+  await page.clock.fastForward(60001);await dialog(page).waitFor();let blocked=await snapshot(page);
+  assert.equal(blocked.experience.sessionBudget.phase,'expired');assert.equal(blocked.experience.quickstart.active,true,'Expiry keeps the same playable lesson');assert.equal(blocked.experience.quickstart.playing,false);
+  const frozenQuickstart=blocked.experience.quickstart;await page.keyboard.press('Escape');await page.keyboard.press('1');await page.clock.fastForward(10000);blocked=await snapshot(page);
+  assert.equal(blocked.experience.quickstart.active,true,'Escape cannot close the lesson behind the gate');assert.equal(blocked.experience.quickstart.elapsed,frozenQuickstart.elapsed);assert.equal(blocked.experience.quickstart.moves,frozenQuickstart.moves);
+  await choose(page,5);assert.equal((await snapshot(page)).experience.quickstart.playing,true,'The same lesson resumes after a new explicit time choice');
+  await completeNinjaQuickstart(page,{advanceTime:ms=>page.clock.runFor(ms)});const learned=await snapshot(page);
+  assert.equal(learned.experience.quickstart,null);assert.equal(learned.experience.intro,null,'Finishing the three moves never auto-starts the long story');
+  assert.equal(learned.experience.lastQuickstart.completed,true);assert.equal(learned.experience.lastQuickstart.state.moves,3,'Three native moves really completed');assert.equal(learned.experience.lastQuickstart.state.rewards,false);
+  for(const key of ['coins','totalRuns','stats','unlockedSkills','unlockedSkins','achievements'])assert.deepEqual(learned.profile[key],beforeQuickstart.profile[key],'The native three moves do not grant '+key);
+  await acknowledge(page);await page.locator('#settings-button:visible,[data-open-settings]:visible').first().click();await acknowledge(page);
+  await page.locator('[data-playtime-action=replay-intro]').click();await page.waitForFunction(()=>window.__NOTIFICATION_NINJA__.getSnapshot().experience.intro?.active===true);
   const beforeIntro=(await snapshot(page)).experience.intro;
-  await page.clock.fastForward(300001);await dialog(page).waitFor();let blocked=await snapshot(page);
+  await page.clock.fastForward(300001);await dialog(page).waitFor();blocked=await snapshot(page);
   assert.equal(blocked.experience.sessionBudget.phase,'expired');assert.equal(blocked.experience.intro?.active,true,'Expiry pauses rather than completing the intro');assert.equal(blocked.experience.intro.playing,false);
   const frozenIntro=blocked.experience.intro.elapsed;await page.keyboard.press('Escape');await page.clock.fastForward(10000);blocked=await snapshot(page);assert.equal(blocked.experience.intro.active,true,'Escape cannot skip the intro behind the gate');assert.equal(blocked.experience.intro.elapsed,frozenIntro);
-  await custom(page,1);await dialog(page).waitFor({state:'hidden'});assert.equal((await snapshot(page)).experience.intro.playing,true,'A previously playing intro resumes after a new explicit choice');await acknowledge(page);
+  await custom(page,1);await dialog(page).waitFor({state:'hidden'});assert.equal((await snapshot(page)).experience.intro.playing,true,'A previously playing intro resumes after a new explicit choice');await acknowledge(page);assert.equal((await snapshot(page)).ui,'settings','Optional story returns to settings');
   await page.locator('.indie-bottom-nav [data-game-route=play]').click();await acknowledge(page);await page.locator('[data-mode-start=open]:visible').click();await acknowledge(page);await page.locator('[data-action=next]').click();await acknowledge(page);
   await page.waitForFunction(()=>{const s=window.__NOTIFICATION_NINJA__.getSnapshot();return s.ui==='playing'&&!s.mentor.open;});
   const started=await snapshot(page);assert.equal(started.state.paused,false);
@@ -89,7 +106,7 @@ async function expiryCase(browser,base,{width,language,theme}){
   await page.mouse.move(2,2);await page.mouse.down();await page.mouse.move(12,12);await page.mouse.up();await page.clock.fastForward(30000);
   const still=await snapshot(page);assert.equal(still.experience.sessionBudget.phase,'expired');assert.equal(still.state.elapsed,frozen.state.elapsed);assert.deepEqual(still.state.metrics,frozen.state.metrics);assert.equal(still.profile.coins,frozen.profile.coins,'Blocked input grants no currency');
   if(capture)await page.screenshot({path:path.join(out,'expired-game-'+width+'-'+language+'.png')});
-  await choose(page,5);const resumed=await snapshot(page);assert.equal(resumed.ui,'playing');assert.equal(resumed.state.paused,false);assert.equal(resumed.state.startedAt,frozen.state.startedAt,'Renewal continues the same actual run');assert.equal(resumed.state.hearts,frozen.state.hearts);
+  await choose(page,5);const resumed=await snapshot(page);assert.equal(resumed.ui,'playing');assert.equal(resumed.state.paused,false);assert.equal(resumed.state.startedAt,frozen.state.startedAt,'Renewal continues the same actual run');assert.equal(Number.isInteger(frozen.state.lives),true);assert.equal(resumed.state.lives,frozen.state.lives,'Renewal preserves the actual remaining hearts');
   await page.locator('#pause-button').click();await acknowledge(page);await page.waitForFunction(()=>window.__NOTIFICATION_NINJA__.getSnapshot().ui==='paused');
   await page.clock.fastForward(300001);await dialog(page).waitFor();await choose(page,5);const userPaused=await snapshot(page);assert.equal(userPaused.ui,'paused');assert.equal(userPaused.state.paused,true,'Renewal never resumes an explicit player pause');
   await page.evaluate(()=>{location.hash='#login';});await page.locator('[data-account-form=login]').waitFor();
@@ -98,8 +115,8 @@ async function expiryCase(browser,base,{width,language,theme}){
   assert.equal(await page.locator('[data-account-form=login]').count(),1,'Escape cannot dismiss an account dialog underneath the budget gate');
   await choose(page,5);await page.locator('[data-account-form=login]').waitFor();
   assert.equal((await snapshot(page)).state.paused,true,'Renewal over an account modal leaves the explicitly paused round paused');
-  await page.clock.fastForward(300001);await dialog(page).waitFor();await page.locator('[data-session-budget-action="home"]').click();await page.waitForURL(base+'/');await page.locator('article.situation-card').first().waitFor();assert.equal(await page.evaluate(()=>Boolean(window.__NOTIFICATION_NINJA__)),false);
-  assert.deepEqual(fixture.errors,[]);assert.deepEqual(fixture.outside,[]);Object.assign(entry,{ok:true,introWasPlaying:beforeIntro.playing,introPaused:true,actualGuestRunPaused:true,noBlockedProgression:true,sameRunRenewed:true,explicitPlayerPausePreserved:true,accountModalProtected:true,homepage:true,clock:'Playwright elapsed-time clock; no game/profile grants'});
+  await page.clock.fastForward(300001);await dialog(page).waitFor();await page.locator('[data-session-budget-action="home"]').click();await page.waitForURL(base+'/');await page.locator('article.situation-card').first().waitFor();assert.equal(await page.evaluate(()=>Boolean(window.__NOTIFICATION_NINJA__)),false);await page.locator('#home-session-recap [data-session-recap]').waitFor();assert.match(await page.locator('#home-session-recap').innerText(),language==='en'?/What you accomplished/:/Das hast du geschafft/);assert.match(await page.locator('#home-session-recap .session-recap-next p').innerText(),/\S/);
+  assert.deepEqual(fixture.errors,[]);assert.deepEqual(fixture.outside,[]);Object.assign(entry,{ok:true,oneMinuteWarningNonBlocking:true,quickstartPaused:true,threeNativeMoves:true,quickstartNoRewards:true,optionalStoryExplicit:true,introWasPlaying:beforeIntro.playing,introPaused:true,actualGuestRunPaused:true,noBlockedProgression:true,sameRunRenewed:true,explicitPlayerPausePreserved:true,accountModalProtected:true,homepage:true,actualHomepageRecap:true,clock:'Playwright elapsed-time clock; no game/profile grants'});
  }catch(error){entry.error=error.stack;await page.screenshot({path:path.join(out,'FAIL-expiry-'+width+'-'+language+'.png'),fullPage:true}).catch(()=>{});}
  finally{await fixture.context.close();}return entry;
 }

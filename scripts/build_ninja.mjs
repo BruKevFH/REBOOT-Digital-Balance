@@ -1,4 +1,4 @@
-/* Release 3.14.0: bundle the expanded dojo and record its canonical catalog. */
+/* Release 3.15.0: bundle the playable entry and record bounded presentation features. */
 import {build} from 'esbuild';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
@@ -6,7 +6,12 @@ import {fileURLToPath} from 'node:url';
 import {SKILLS,SUPERS,ACHIEVEMENTS,WORLDS,BACKGROUNDS,DIFFICULTIES} from '../notification-ninja/src/progression.js';
 import {SKINS} from '../notification-ninja/src/skin-catalog.js';
 import {SKIN_RARITIES} from '../notification-ninja/src/skin-presentation.js';
+import {SKIN_MOTION} from '../notification-ninja/src/skin-motion.js';
 import {INTRO_DURATION} from '../notification-ninja/src/ninja-intro.js';
+import {QUICKSTART_STEPS} from '../notification-ninja/src/ninja-quickstart.js';
+import {DOJO_EXERCISES} from '../notification-ninja/src/dojo-exercises.js';
+import {NIM_COACH_LIMITS} from '../notification-ninja/src/nim-coach.js';
+import {IMPACT_LIMITS} from '../notification-ninja/src/impact-feedback.js';
 import {SESSION_BUDGET_MINUTES,SESSION_BUDGET_MAX_MINUTES} from '../notification-ninja/src/session-budget.js';
 import {PODIUM_REWARDS} from '../server/ninja-competition.mjs';
 import {CANONICAL_SITE_ORIGIN} from '../notification-ninja/src/site-location.js';
@@ -26,7 +31,7 @@ await mkdir('notification-ninja/dist',{recursive:true});
 await build({entryPoints:['notification-ninja/src/home.js'],bundle:true,format:'iife',target:['es2020'],outfile:'notification-ninja/dist/home.js',minify:true,legalComments:'eof',sourcemap:false,logLevel:'info'});
 await build({entryPoints:['notification-ninja/src/main.js'],bundle:true,format:'iife',target:['es2020'],outfile:'notification-ninja/dist/ninja.js',minify:true,legalComments:'eof',sourcemap:false,logLevel:'info'});
 await writeFile('notification-ninja/dist/build.json',JSON.stringify({
-  name:'Notification Ninja',version:'3.14.0',engine:'Canvas 2D / Web Audio',style:'Sakura indie dojo',
+  name:'Notification Ninja',version:'3.15.0',engine:'Canvas 2D / Web Audio',style:'Sakura indie dojo',
   sharedPlayMenu:true,illustrationAtlas:true,illustratedScenes:true,senseiScenarios:12,notificationCodex:true,
   dressingRoom:true,missionDetailsSheet:true,deviceHandedness:true,roundCoaching:true,illustratedRoomArt:true,
   villageMap:true,logo:'assets/indie-wordmark.png',languages:['de','en'],guestPlay:true,
@@ -43,8 +48,13 @@ await writeFile('notification-ninja/dist/build.json',JSON.stringify({
   registrationEmailAndConsent:true,accessiblePractice:true,autoplayBosses:3,weeklyChallenges:3,
   weeklyOutfits:['lotus','ember','tide'],comboMilestones:[10,25,50],dynamicWorld:true,menuMusic:true,
   intro:'original-canvas-cinematic',introDurationSeconds:INTRO_DURATION,
+  firstPlay:{kind:'playable-three-move-quickstart',steps:[...QUICKSTART_STEPS],after:'session-budget',profileScoped:true,skippable:true,ranked:false,rewards:false},storyOptional:true,
+  dojoPractice:{contexts:Object.keys(DOJO_EXERCISES),optional:true,ranked:false,rewards:false,affectsCoreRules:false},
+  nimCoach:{source:'authored-context-lines',...NIM_COACH_LIMITS,humanRecorded:false},
+  impactFeedback:{scope:'presentation-only',maxMarks:IMPACT_LIMITS.marks,markLifetimeSeconds:IMPACT_LIMITS.lifetime,debrisHoldSeconds:IMPACT_LIMITS.hold,maxDebrisHoldSeconds:IMPACT_LIMITS.comboHold,liveTargetsPaused:false},
+  skinMotion:{outfits:Object.keys(SKIN_MOTION).length,sharedSilhouette:'canvas-svg',reducedMotion:true,cosmeticOnly:true},
   devicePlaytime:true,playtimeReminders:{available:false,replacedBy:'session-budget'},
-  sessionBudget:{requiredOnEntry:true,minMinutes:1,maxMinutes:SESSION_BUDGET_MAX_MINUTES,presets:[...SESSION_BUDGET_MINUTES],expires:'blocking-choice',counts:'foreground-including-menus',storedAcrossEntries:false},
+  sessionBudget:{requiredOnEntry:true,minMinutes:1,maxMinutes:SESSION_BUDGET_MAX_MINUTES,presets:[...SESSION_BUDGET_MINUTES],expires:'blocking-choice',counts:'foreground-including-menus',storedAcrossEntries:false,warningBeforeExpiry:true,departureRecap:true},
   narration:'bundled-character-audio-de-en',
   weeklyPodium:{calendar:'UTC',rewards:[...PODIUM_REWARDS],claims:'once-per-player-per-week',adminExcluded:true},
   adminTestAccounts:'server-only',openRuleset:'open-v2',openHearts:3,leaderboard:'server-replay-automatic-new-account-runs'

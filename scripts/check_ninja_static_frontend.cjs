@@ -125,8 +125,10 @@ async function caseFlow(browser,mode,width,language){
   assert.equal(apiRequests.length,beforeHome,'The information homepage must not wake or wait for the API');
   if(capture)await p.screenshot({path:path.join(output,[mode,width,language,'home'].join('-')+'.png')});
   const started=performance.now();await click(p,p.locator('.hero-actions .guest-home-link'),touch);
-  await p.waitForFunction(v=>window.__NOTIFICATION_NINJA__?.getSnapshot().version===v,version,{timeout:bootBudget});await ack(p);entry.guestBootMs=Math.round(performance.now()-started);
-  assert(entry.guestBootMs<=bootBudget,'Fresh guest startup waited for the cold API');assert.equal((await snap(p)).ui,'home');assert.equal((await snap(p)).session.kind,'guest');assert.equal((await snap(p)).state.started,false,'Guest entry never starts a round automatically');
+  await p.waitForFunction(v=>window.__NOTIFICATION_NINJA__?.getSnapshot().version===v,version,{timeout:bootBudget});entry.guestBootMs=Math.round(performance.now()-started);
+  assert(entry.guestBootMs<=bootBudget,'Fresh guest startup waited for the cold API');
+  // Readiness is timed before deliberate player choices and the real three-move lesson.
+  const lessonStarted=performance.now();await ack(p);entry.nativeEntryLessonMs=Math.round(performance.now()-lessonStarted);assert.equal((await snap(p)).ui,'home');assert.equal((await snap(p)).session.kind,'guest');assert.equal((await snap(p)).state.started,false,'Guest entry never starts a round automatically');
   assert.equal(apiRequests.length,beforeHome,'A fresh guest must not need to wake the account API');
   if(!careerOnly){const before=economy(await snap(p));await click(p,p.locator('.indie-bottom-nav [data-game-route=play]'),touch);await ack(p);await click(p,p.locator('.indie-account-tool'),touch);await p.locator('[data-account-form=login]').waitFor();
   await p.locator('[data-account-form=login] [name=username]').fill('synthetic-offline-user');await p.locator('[data-account-form=login] [name=password]').fill('Synthetic test password only');

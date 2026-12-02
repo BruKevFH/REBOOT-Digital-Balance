@@ -1,4 +1,5 @@
 import {getLanguage} from './i18n.js';
+import {skinMotion,skinPoseLabel} from './skin-motion.js';
 
 /** Cosmetic presentation only. Ownership and prices stay in the shared game catalog. */
 export const SKIN_RARITIES=Object.freeze({
@@ -29,7 +30,7 @@ const languageOf=value=>value==='en'?'en':'de';
 export function skinPresentation(skinId,{language=getLanguage()}={}){
   const id=typeof skinId==='string'&&Object.hasOwn(SKIN_PRESENTATIONS,skinId)?skinId:'default';
   const presentation=SKIN_PRESENTATIONS[id],rarity=SKIN_RARITIES[presentation.rarity],lang=languageOf(language);
-  return {id,rarity:presentation.rarity,rank:rarity.rank,label:rarity[lang],color:rarity.color,ink:rarity.ink,symbol:rarity.symbol,motif:presentation.motif,material:presentation[lang],language:lang};
+  return {id,rarity:presentation.rarity,rank:rarity.rank,label:rarity[lang],color:rarity.color,ink:rarity.ink,symbol:rarity.symbol,motif:presentation.motif,material:presentation[lang],pose:skinMotion(id).pose,poseLabel:skinPoseLabel(id,lang),language:lang};
 }
 
 const SYMBOLS=Object.freeze({

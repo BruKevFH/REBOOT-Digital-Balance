@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPlaytimeTracker,playtimeKey,clearPlaytime,PLAYTIME_DEFAULTS,formatPlaytime,renderPlaytimeBadge,renderPlaytimeSettings,renderPlaytimeReminder} from '../notification-ninja/src/playtime.js';
+import {createPlaytimeTracker,createPlaytimePanel,playtimeKey,clearPlaytime,PLAYTIME_DEFAULTS,formatPlaytime,renderPlaytimeBadge,renderPlaytimeSettings,renderPlaytimeReminder} from '../notification-ninja/src/playtime.js';
 
 const playing=Object.freeze({started:true,scene:'playing',paused:false,ended:false,coins:17});
 function store(){const values=new Map(),writes=[];return {values,writes,getItem:key=>values.get(key)??null,setItem:(key,value)=>{writes.push({key,value});values.set(key,String(value));},removeItem:key=>values.delete(key)};}
@@ -100,6 +100,26 @@ test('bilingual time surfaces are bounded, nonmodal and do not offer game reward
     const reminder=renderPlaytimeReminder({sessionSeconds:900},{language});assert.match(reminder,/role="status"/);assert.doesNotMatch(reminder,/aria-modal/);assert.match(reminder,/data-playtime-action="pause"/);assert.match(reminder,/data-playtime-action="later"/);
     const badge=renderPlaytimeBadge({totalSeconds:'<script>'},{language});assert.match(badge,/>0:00</);assert.doesNotMatch(badge,/<script>/);
   }
+});
+
+test('optional bilingual practice and story buttons can be offered independently',()=>{
+  for(const language of ['de','en']){
+    const practice=renderPlaytimeSettings({language,quickstart:true,replay:false});assert.match(practice,/data-playtime-action="quickstart"/);assert.doesNotMatch(practice,/data-playtime-action="replay-intro"/);assert(practice.includes(language==='de'?'3 Ninja-Moves üben':'Practise 3 ninja moves'));
+    const story=renderPlaytimeSettings({language,quickstart:false,replay:true});assert.doesNotMatch(story,/data-playtime-action="quickstart"/);assert.match(story,/data-playtime-action="replay-intro"/);assert(story.includes(language==='de'?'NIMs Geschichte ansehen':'Watch NIM’s story'));
+    const neither=renderPlaytimeSettings({language,quickstart:false,replay:false});assert.doesNotMatch(neither,/data-playtime-action/);
+  }
+});
+
+test('practice and story callbacks run only from their own active, enabled in-panel clicks',()=>{
+  const handlers=new Map(),tracker=createPlaytimeTracker({storage:store(),document:null}),calls=[];
+  const container={innerHTML:'',ownerDocument:{activeElement:null},querySelector:()=>null,contains:button=>button.inside===true,addEventListener:(type,fn)=>handlers.set(type,fn),removeEventListener:(type,fn)=>{if(handlers.get(type)===fn)handlers.delete(type);}};
+  const panel=createPlaytimePanel({container,tracker,onQuickstart:()=>calls.push('practice'),onReplayIntro:()=>calls.push('story')});panel.show();assert.deepEqual(calls,[]);assert.match(container.innerHTML,/data-playtime-action="quickstart"/);assert.match(container.innerHTML,/data-playtime-action="replay-intro"/);
+  run(tracker,1);tracker.updateSettings({reminders:false});assert.deepEqual(calls,[],'Showing, ticking and rerendering never open either experience');
+  let prevented=0;const click=(action,{inside=true,disabled=false}={})=>{const button={dataset:{playtimeAction:action},inside,disabled};handlers.get('click')?.({target:{closest:()=>button},preventDefault:()=>prevented++});};
+  click('quickstart');click('replay-intro');assert.deepEqual(calls,['practice','story']);assert.equal(prevented,2);
+  click('quickstart',{inside:false});click('quickstart',{disabled:true});click('unknown');assert.deepEqual(calls,['practice','story']);
+  panel.destroy();assert.equal(handlers.size,0);click('quickstart');assert.deepEqual(calls,['practice','story']);
+  const readonly=createPlaytimePanel({container,tracker});readonly.show();assert.doesNotMatch(container.innerHTML,/data-playtime-action/);readonly.destroy();tracker.destroy();
 });
 
 test('sequential play in two open tabs merges new time instead of overwriting the other tab',()=>{

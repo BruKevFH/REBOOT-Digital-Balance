@@ -1,3 +1,5 @@
+import {impactSoundProfile} from './impact-feedback.js';
+
 const MAX_VOICES = 32;
 const MASTER_VOLUME = 0.4;
 const STYLES = {
@@ -22,9 +24,11 @@ function styleFor(state) {
 export function createAudio() {
   let context = null, master = null, music = null, effects = null, noise = null;
   let enabled = false, unlocked = false, disposed = false, unlocking = null;
-  let mix = {musicVolume: .4, effectsVolume: .5, muted: false}, sceneMusicGain = .92;
+  let mix = {musicVolume: .4, effectsVolume: .5, muted: false, calmEffects: false}, sceneMusicGain = .92;
   let playing = false, mode = 'study', contextMode = 'study', flow = false, nextBeat = null, step = 0;
   let scheduledSteps = 0, eventCount = 0, lastEvent = null, lastError = null, pace = 1, bonusPhase = null;
+  let lastCutAt = -Infinity, lastComboAt = -Infinity, impactSounds = 0, throttledImpacts = 0;
+  const motionQuery = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   const voices = new Set();
 
   function ramp(param, value, seconds = 0.025) {
@@ -74,10 +78,11 @@ export function createAudio() {
     return voice(source, gain, [source, gain], time, duration, volume, group);
   }
 
-  function hiss(time, duration, volume, cutoff, group = 'music') {
+  function hiss(time, duration, volume, cutoff, group = 'music', endCutoff) {
     if (!context || !enabled || mix.muted || !unlocked || !noise || (group === 'music' ? mix.musicVolume : mix.effectsVolume) === 0) return false;
     const source = context.createBufferSource(), filter = context.createBiquadFilter(), gain = context.createGain();
     source.buffer = noise; filter.type = 'highpass'; filter.frequency.setValueAtTime(cutoff, time);
+    if (endCutoff) filter.frequency.exponentialRampToValueAtTime(endCutoff, time + duration);
     source.connect(filter); filter.connect(gain); gain.connect(group === 'music' ? music : effects);
     return voice(source, gain, [source, filter, gain], time, duration, volume, group);
   }
@@ -134,6 +139,7 @@ export function createAudio() {
     for (const field of ['musicVolume', 'effectsVolume'])
       if (typeof value[field] === 'number' && Number.isFinite(value[field])) mix[field] = Math.max(0, Math.min(1, value[field]));
     if (typeof value.muted === 'boolean') mix.muted = value.muted;
+    if (typeof value.calmEffects === 'boolean') mix.calmEffects = value.calmEffects;
     if (mix.muted) { quietMusic(); stopVoices(); }
     else if (mix.musicVolume === 0) { quietMusic(); }
     if (mix.effectsVolume === 0) stopVoices('effects');
@@ -206,8 +212,16 @@ export function createAudio() {
     const time = context.currentTime + 0.004;
     const sparkle = (notes, gap = 0.045, volume = 0.052) => notes.forEach((hz, index) => tone(hz, 0.18, volume, time + gap * index));
     if (name === 'sliced') {
-      tone((1120 + eventCount % 5 * 65) * (flow ? 1.15 : 1), 0.047, 0.1, time, 'effects', 'triangle', 720);
-      hiss(time, 0.025, 0.03, 4500, 'effects');
+      // One local physical beat per swipe burst. Combos lift the pitch, not the
+      // volume; chained cuts cannot pile dozens of attacks on the effects bus.
+      if (time - lastCutAt < .042) { throttledImpacts++; return false; }
+      const profile = impactSoundProfile(event), quiet = mix.calmEffects || motionQuery?.matches === true;
+      tone(profile.body, .048, profile.volume * (quiet ? .65 : 1), time, 'effects', 'sine', 85);
+      if (!quiet) {
+        hiss(time, .052, profile.whoosh, profile.brightness, 'effects', 6200);
+        tone(1040 * profile.pitch, profile.tail, .035, time + .008, 'effects', 'triangle', 660 * profile.pitch);
+      }
+      lastCutAt = time; impactSounds++;
     } else if (name === 'boss-hit') {
       // A wooden impact and a quiet upward chime give correct choices a physical reply.
       tone(170, 0.075, 0.055, time, 'effects', 'sine', 95);
@@ -231,11 +245,15 @@ export function createAudio() {
     } else if (name === 'useful-passed') sparkle([659, 784], 0.07, 0.035);
     else if (name === 'powerup' || ['shield', 'slow', 'multiplier', 'bonus'].includes(name)) sparkle([523, 659, 784, 1046], 0.055);
     else if (name === 'combo') {
+      if (time - lastComboAt < .12) return false;
+      lastComboAt = time;
       const lift = Math.min(4, Math.floor(Number(event?.combo || event?.count || 5) / 5));
       sparkle([523, 659, 784].map(hz => hz * 2 ** (lift / 12)), 0.038, 0.055);
     }
     else if (name === 'combo-milestone') {
       const milestone = Number(event?.milestone);
+      if (![10, 25, 50].includes(milestone)) return false;
+      lastComboAt = time;
       if (milestone === 10) sparkle([440, 554, 659, 880], 0.065, 0.044);
       else if (milestone === 25) {
         sparkle([440, 554, 659, 880, 1109], 0.065, 0.047);
@@ -287,7 +305,7 @@ export function createAudio() {
     return { enabled, unlocked, contextState: context?.state || 'locked', activeVoices: voices.size,
       musicVoices: [...voices].filter(entry => entry.group === 'music').length,
       mode, context: contextMode, bpm: currentStyle().bpm, instrument: currentStyle().instrument,
-      playing, flow, pace, effectiveBpm: Math.round(currentStyle().bpm * pace), bonusPhase, scheduledSteps, eventCount, lastEvent, volume: enabled && !mix.muted ? MASTER_VOLUME : 0, musicVolume: mix.musicVolume, effectsVolume: mix.effectsVolume, muted: mix.muted, musicGain: playing ? sceneMusicGain * mix.musicVolume : 0, effectsGain: mix.effectsVolume, lastError };
+      playing, flow, pace, effectiveBpm: Math.round(currentStyle().bpm * pace), bonusPhase, scheduledSteps, eventCount, lastEvent, impactSounds, throttledImpacts, calmEffects: mix.calmEffects, volume: enabled && !mix.muted ? MASTER_VOLUME : 0, musicVolume: mix.musicVolume, effectsVolume: mix.effectsVolume, muted: mix.muted, musicGain: playing ? sceneMusicGain * mix.musicVolume : 0, effectsGain: mix.effectsVolume, lastError };
   }
 
   return Object.freeze({ unlock, setEnabled, setMix, update, play, dispose, getStats });

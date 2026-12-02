@@ -3,7 +3,11 @@ import {createAutoRankingPublisher} from './auto-ranking.js';
 import {paintHudNumber} from './hud-numbers.js';
 import {renderWeeklyPodium} from './podium-ui.js';
 import {skinRarityBadge} from './skin-presentation.js';
-import {createNinjaIntro,shouldShowNinjaIntro,resetNinjaIntro,markNinjaIntroSeen} from './ninja-intro.js';
+import {createNinjaIntro,resetNinjaIntro,markNinjaIntroSeen} from './ninja-intro.js';
+import {createNinjaQuickstart,shouldShowNinjaQuickstart,resetNinjaQuickstart} from './ninja-quickstart.js';
+import {createDojoExercise} from './dojo-exercises.js';
+import {createNimCoach,createNimCoachView} from './nim-coach.js';
+import {publishSessionRecap} from './session-outro.js';
 import {createPlaytimeTracker,createPlaytimePanel,renderPlaytimeBadge,clearPlaytime} from './playtime.js';
 import {createSessionBudgetGate,renderSessionBudgetBadge} from './session-budget.js';
 import {canonicalGameURL,getSiteLocation} from './site-location.js';
@@ -47,6 +51,8 @@ const clone=value=>JSON.parse(JSON.stringify(value));
 let autoRanking=null,autoRankingStatus=null;
 let accountStartup=null,accountNavigationRevision=0;
 let sessionBudgetGate=null,sessionBudgetFreeze=null;
+let quickstartView=null,lastQuickstartState=null,quickstartShownInVisit=false,dojoExerciseView=null,nimCoach=null,nimCoachView=null,nimRound=null;
+const visitProgress=new Map(),visitEndedRounds=new WeakSet();
 const sessionTimeBlocked=()=>!sessionBudgetGate||sessionBudgetGate.getState().blocked;
 let accounts,accountUI,accountState=null,accountStorage=null,guestGame=null,accountUserId=null,verifiedRun=null,lastVerified=null,verifyBusy=false,accountBusy=false,settingsUI=null,practiceView=null;
 let senseiView=null,codexView=null,dressingView=null,careerView=null,lastDressingState=null,experienceContext='study',previewSkinId='default',practiceReturnTo=null;
@@ -87,7 +93,7 @@ async function acceptAccount(result,{startupContext=null}={}){
     return true;
   }
   if(requestedQuickContext)launchQuick(requestedQuickContext,{requestFullscreen:false});
-  if(!autoIntroEligible())guideOnce('welcome',{title:'Dein Fokus-Abenteuer beginnt!',text:'Ich bin NIM. Wähle Lernen, Gaming oder Schlafen. Die erste Runde braucht keinen Namen. Im Training üben wir das Wischen und bewusste Durchlassen zusammen.',animation:'wave'});
+  if(!quickstartEligible())guideOnce('welcome',{title:'Dein Fokus-Abenteuer beginnt!',text:'Ich bin NIM. Wähle Lernen, Gaming oder Schlafen. Die erste Runde braucht keinen Namen. Im Training üben wir das Wischen und bewusste Durchlassen zusammen.',animation:'wave'});
 }
 function attachVerified(run,commands=[]){
   verifiedRun?.destroy();verifiedRun=createVerifiedRun(game,{run,userId:accounts.getSession().user.id,storage:accounts.storage,commands,onEnded:()=>{game.profile=clone(accountState.profile);void validateRun();},onOverflow:()=>toast('Dieser lange Run bleibt als Übung gespeichert. Das Prüfprotokoll ist voll.'),onError:()=>toast('Dein Browser konnte das Prüfprotokoll nicht speichern. Lass diesen Tab bis zum Rundenende offen.')});
@@ -175,6 +181,8 @@ function navigateRoute(route,{replace=false}={}){
 }
 
 function disposeExperienceViews(){
+  quickstartView?.destroy();quickstartView=null;$('ninja-quickstart-host')?.remove();
+  dojoExerciseView?.destroy();dojoExerciseView=null;nimCoachView?.hide();
   if(introView){markNinjaIntroSeen(reflectionStorage(),reflectionScope());introView.destroy();lastIntroState=clone(introView.getState());introView=null;$('ninja-intro-host')?.remove();}
   playtimePanel?.destroy();playtimePanel=null;
   senseiView?.destroy();senseiView=null;codexView?.destroy();codexView=null;careerView?.destroy();careerView=null;
@@ -202,11 +210,58 @@ function renderLearningOverview(){
   $('sensei-learning-progress').textContent=!progress.available?(getLanguage()==='en'?'Learning in this session · storage unavailable':'Lernen in dieser Sitzung · Speicherung nicht verfügbar'):getLanguage()==='en'?`${progress.completed.length} / 12 situations understood · on this device`:`${progress.completed.length} / 12 Alltagssituationen verstanden · auf diesem Gerät`;
 }
 
-function autoIntroEligible(){
-  return Boolean(game&&localLoggedIn&&(!accounts?.getSession()||accountActive())&&!game.profile.tutorialCompleted&&(game.profile.totalRuns||0)===0&&shouldShowNinjaIntro(reflectionStorage(),reflectionScope()));
+function quickstartEligible(){
+  return Boolean(game&&localLoggedIn&&!quickstartShownInVisit&&(!accounts?.getSession()||accountActive())&&(game.profile.totalRuns||0)===0&&shouldShowNinjaQuickstart(reflectionStorage(),reflectionScope()));
+}
+function showNinjaQuickstart({force=false}={}){
+  if(quickstartView||!game||sessionTimeBlocked()||(!force&&!quickstartEligible()))return false;
+  game.pause();mentor?.clear();mentorResume=false;nimCoachView?.hide();
+  const host=document.createElement('div');host.id='ninja-quickstart-host';document.body.append(host);
+  const heardCuts=new Set();let heardMoves=0;void audio?.unlock();
+  quickstartView=createNinjaQuickstart({container:host,storage:reflectionStorage(),scope:reflectionScope(),getLanguage,onLanguageChange,reducedMotion:getPreferences().calmEffects?true:undefined,
+    onStateChange:state=>{
+      if(!state.active||state.paused||state.blocked||document.hidden)return;
+      for(const target of state.targets||[])if(target.cut&&!heardCuts.has(`${state.step}:${target.id}`)){heardCuts.add(`${state.step}:${target.id}`);audio?.play({type:'sliced',kind:'distraction',combo:state.combo||1});}
+      if(state.moves>heardMoves&&state.step===1)audio?.play({type:'useful-passed'});heardMoves=state.moves;
+    },
+    onDone:result=>{
+      const current=quickstartView;quickstartView=null;lastQuickstartState=clone(result);quickstartShownInVisit=true;current?.destroy();host.remove();
+      if(accountActive())void accountAction('guide.seen','welcome',null,{render:false});else game.markGuideSeen('welcome');
+      renderHUD();
+    }
+  });
+  return quickstartView.show();
+}
+function canStartQuickstart(){return !sessionTimeBlocked()&&ui==='home'&&!introView&&!quickstartView&&!mentor?.isOpen()&&!accountUI?.isOpen()&&quickstartEligible();}
+function maybeAutoQuickstart(){if(canStartQuickstart())showNinjaQuickstart();}
+function openDojoExercise(context='study'){
+  if(!['study','gaming','sleep'].includes(context)||sessionTimeBlocked()||!requirePlayer())return;
+  pushNavigation('dojo-exercise');game.pause();mentor?.clear();clear();scene('dojo-exercise');
+  const host=document.createElement('div');host.id='dojo-exercise-root';$('overlay-root').append(host);
+  dojoExerciseView=createDojoExercise({container:host,context,getLanguage,onClose:()=>{if(navDepth>0)navigateBack();else inspectIndieWorld(context);},onComplete:()=>{nimCoachView?.hide();}});
+  dojoExerciseView.show();saveNavigation();
+}
+function currentVisitProgress(){const scope=reflectionScope();if(!visitProgress.has(scope))visitProgress.set(scope,{rounds:0,correctDecisions:0});return visitProgress.get(scope);}
+function sessionRecap(state=sessionBudgetGate?.getState()||{}){
+  const progress=currentVisitProgress(),next=getCareerMissions(game.profile).find(item=>item.section==='main'&&item.available&&!item.completed);
+  return {timeMs:Math.max(0,Number(state.usedMs)||0),activeTime:false,rounds:progress.rounds||null,correctDecisions:progress.correctDecisions||null,nextMission:next?tr(next.title):getLanguage()==='en'?'Choose your next dojo':'Wähle dein nächstes Dojo'};
+}
+function returnToHomepage(recap=sessionRecap()){
+  const next=getCareerMissions(game.profile).find(item=>item.section==='main'&&item.available&&!item.completed);publishSessionRecap({...recap,nextMission:next?.title||'Wähle dein nächstes Dojo'});game?.pause();introView?.pause();quickstartView?.pause();dojoExerciseView?.pause();nimCoachView?.hide();save();location.assign(getSiteLocation().homeURL);
+}
+function ensureNimCoach(){
+  if(nimCoach)return;
+  const host=document.createElement('div');host.id='nim-coach-host';document.body.append(host);
+  nimCoachView=createNimCoachView({container:host,getLanguage,portrait:ninjaPortrait()});
+  nimCoach=createNimCoach({getLanguage,onLine:line=>{if(running()&&!document.hidden)nimCoachView.show(line);}});
+}
+function updateNimCoach(){
+  ensureNimCoach();const state=game.state;
+  if(!running()||document.hidden){nimCoachView.hide();if(state.ended&&nimRound===state){nimCoach.endRound();nimRound=null;}return;}
+  if(nimRound!==state){nimRound=state;nimCoach.beginRound({context:state.context});}
 }
 function showNinjaIntro({force=false}={}){
-  if(introView||!game||!force&&!autoIntroEligible())return false;
+  if(introView||!game||!force&&!quickstartEligible())return false;
   game.pause();mentor?.clear();mentorResume=false;
   const host=document.createElement('div');host.id='ninja-intro-host';document.body.append(host);
   introView=createNinjaIntro({container:host,storage:reflectionStorage(),scope:reflectionScope(),skinId:game.profile.selectedSkin,audioPrefs:getPreferences,onDone:()=>{
@@ -215,26 +270,25 @@ function showNinjaIntro({force=false}={}){
   if(!introView.show({force})){introView.destroy();introView=null;host.remove();return false;}
   return true;
 }
-function maybeAutoIntro(){
-  if(!sessionTimeBlocked()&&ui==='home'&&!introView&&!mentor?.isOpen()&&!document.querySelector('#account-root [role="dialog"]')&&autoIntroEligible())showNinjaIntro();
-}
 function setupSessionBudget(onFirstChoice){
   const host=document.createElement('div');host.id='session-budget-host';document.body.append(host);
   let first=true;
-  sessionBudgetGate=createSessionBudgetGate({container:host,getLanguage,onLanguageChange:setLanguage,
+  sessionBudgetGate=createSessionBudgetGate({container:host,getLanguage,onLanguageChange:setLanguage,getRecap:sessionRecap,
     onBlock:blocked=>{
       if(blocked){
         const round=Boolean(game?.state.started&&!game.state.ended&&game.state.scene==='playing'&&!game.state.paused);
-        sessionBudgetFreeze={game,round,intro:introView,introPlaying:introView?.getState().playing===true};
-        if(round)game.pause();introView?.pause();const pointer=swipePointer;swipePointer=null;lastPoint=null;trail=[];if(pointer!==null&&$('world').hasPointerCapture?.(pointer))$('world').releasePointerCapture(pointer);save();
+        sessionBudgetFreeze={game,round,intro:introView,introPlaying:introView?.getState().playing===true,quickstart:quickstartView,quickstartPlaying:Boolean(quickstartView?.getState().active&&!quickstartView?.getState().paused),dojo:dojoExerciseView,dojoPlaying:Boolean(dojoExerciseView?.getState().active&&!dojoExerciseView?.getState().paused)};
+        if(round)game.pause();introView?.pause();quickstartView?.pause();dojoExerciseView?.pause();nimCoachView?.hide();const pointer=swipePointer;swipePointer=null;lastPoint=null;trail=[];if(pointer!==null&&$('world').hasPointerCapture?.(pointer))$('world').releasePointerCapture(pointer);save();
       }else{
         const frozen=sessionBudgetFreeze;sessionBudgetFreeze=null;
         if(frozen?.game===game&&frozen.round&&ui==='playing'&&!document.hidden)game.resume();
         if(frozen?.intro===introView&&frozen?.introPlaying&&!document.hidden)introView?.resume();
+        if(frozen?.quickstart===quickstartView&&frozen?.quickstartPlaying&&!document.hidden)quickstartView?.resume();
+        if(frozen?.dojo===dojoExerciseView&&frozen?.dojoPlaying&&!document.hidden)dojoExerciseView?.resume();
       }
     },
-    onChoose:()=>{if(first){first=false;onFirstChoice?.();}renderPlaytimeOverview();},
-    onHome:()=>{game?.pause();introView?.pause();save();location.assign(getSiteLocation().homeURL);}
+    onChoose:()=>{if(first){first=false;onFirstChoice?.();}maybeAutoQuickstart();renderPlaytimeOverview();},
+    onHome:recap=>returnToHomepage(recap)
   });
 }
 function ensurePlaytime(){
@@ -251,11 +305,11 @@ function renderPlaytimeOverview(){
 }
 function mountPlaytimeSettings(){
   ensurePlaytime();playtimePanel?.destroy();const container=$('overlay-root')?.querySelector('[data-playtime-panel-root]');
-  if(container)playtimePanel=createPlaytimePanel({container,tracker:playtimeTracker,onReplayIntro:()=>showNinjaIntro({force:true})}).show();
+  if(container)playtimePanel=createPlaytimePanel({container,tracker:playtimeTracker,onReplayIntro:()=>showNinjaIntro({force:true}),onQuickstart:()=>showNinjaQuickstart({force:true})}).show();
 }
 function clearCurrentExperienceData(scope=reflectionScope()){
   if(playtimeScope===scope){playtimePanel?.destroy();playtimePanel=null;playtimeReminder?.destroy();playtimeReminder=null;playtimeTracker?.destroy();playtimeTracker=null;playtimeScope=null;}
-  clearPlaytime(reflectionStorage(),scope);resetNinjaIntro(reflectionStorage(),scope);
+  clearPlaytime(reflectionStorage(),scope);resetNinjaIntro(reflectionStorage(),scope);resetNinjaQuickstart(reflectionStorage(),scope);
 }
 function transferStatus(state){
   let host=$('guest-transfer-note');if(!host){host=document.createElement('aside');host.id='guest-transfer-note';host.className='guest-transfer-note';document.body.append(host);}
@@ -326,7 +380,7 @@ function inspectIndieWorld(id){
   const learning=lesson?`<details class="indie-world-learning"><summary>Dojo-Tipps</summary><h3>${escape(lesson.subtitle)}</h3><p>${escape(lesson.story)}</p><h4>Hier lernst du:</h4><ul>${lesson.cues.map(cue=>`<li>${escape(cue)}</li>`).join('')}</ul><blockquote><strong>Sensei NIM</strong> <q>${escape(lesson.mentor)}</q></blockquote><button type="button" class="btn ghost" data-world-practice="${id}">Ohne Zeitdruck üben</button></details>`:'';
   const owned=(game.profile.unlockedWorlds||['study']).includes(id);
   const trial=id!=='master'?`<button class="btn ghost" data-quick-context="${id}">45 Sekunden testen</button>`:'';
-  dialog(world.name,`<div class="indie-world-hero" data-world="${world.id}" aria-hidden="true"><span class="indie-world-art"></span></div><p class="indie-world-description">${escape(world.description)}</p><p class="muted">${owned?'Wähle dein Tempo. Los geht’s.':'Im Basar mit Spielmünzen freischalten.'}</p><label class="indie-world-difficulty" for="indie-world-difficulty">Dein Tempo<select id="indie-world-difficulty"><option value="easy">Entspannt</option><option value="normal">Normal</option><option value="hard">Profi</option></select></label><div class="indie-world-actions">${worldAction(catalog)}${trial}</div>${learning}`, `<button class="btn ghost" data-game-route="play">Zurück zu Spielen</button>`,{label:'DEINE WELT · DEIN TEMPO',classes:'indie-world-detail-panel'});
+  dialog(world.name,`<div class="indie-world-hero" data-world="${world.id}" aria-hidden="true"><span class="indie-world-art"></span></div><p class="indie-world-description">${escape(world.description)}</p><p class="muted">${owned?'Wähle dein Tempo. Los geht’s.':'Im Basar mit Spielmünzen freischalten.'}</p><label class="indie-world-difficulty" for="indie-world-difficulty">Dein Tempo<select id="indie-world-difficulty"><option value="easy">Entspannt</option><option value="normal">Normal</option><option value="hard">Profi</option></select></label><div class="indie-world-actions">${worldAction(catalog)}${trial}</div>${id!=='master'?`<button type="button" class="btn ghost dojo-exercise-open" data-dojo-exercise="${id}">${tr('Dojo-Move üben')} <span aria-hidden="true">→</span></button>`:''}${learning}`, `<button class="btn ghost" data-game-route="play">Zurück zu Spielen</button>`,{label:'DEINE WELT · DEIN TEMPO',classes:'indie-world-detail-panel'});
   $('indie-world-difficulty').value=$('difficulty-select').value;$('quick-difficulty').value=$('difficulty-select').value;
 }
 let currentWorld='study';
@@ -379,7 +433,7 @@ const pendingGuides=new Set();
 let hubToken='';
 let selectedIndieWorld='study',selectedMissionId='study-01',weeklyMenuWeek='',reflectionChoice=null,reflectionReason=null,reflectionStep='choice',reflectionReward=null;
 let requestedQuickContext=(()=>{const value=new URLSearchParams(location.search).get('quick');return ['study','gaming','sleep'].includes(value)?value:null;})();
-const menuKinds=['sensei','codex','dressing','world-detail','modes','settings','career','weekly','help','skins','highscores','abilities','achievements','shop','profile','notifications','leaderboard','delete-profile'];
+const menuKinds=['dojo-exercise','sensei','codex','dressing','world-detail','modes','settings','career','weekly','help','skins','highscores','abilities','achievements','shop','profile','notifications','leaderboard','delete-profile'];
 const money=()=>game.profile?.coins??0;
 const adminTest=()=>accountActive()&&accountState?.account?.unlimitedCoins===true;
 const moneyText=()=>adminTest()?'∞':money();
@@ -428,7 +482,7 @@ function celebrateUnlock(type,ref){
 }
 function save(){game.save();verifiedRun?.flush();$('save-indicator').textContent=accountActive()?verifiedRun&&!lastVerified?'Konto · Run wird am Ende geprüft':'Konto · bestätigter Fortschritt':game.storageFailed?'Speicherung blockiert · Sitzung spielbar':'Lokal gespeichert'}
 function routeHash(kind){return '#'+({home:'overview',modes:'play','world-detail':'play',career:'campaign',shop:'bazaar',landing:'start',onboarding:'name'}[kind]||kind);}
-function captureView(){return {kind:ui,shopTab,selectedSkill,selectedMissionId,selectedIndieWorld,practice:practiceView?.getState()||null,practiceReturnTo,experienceContext:codexView?.getState()?.context||experienceContext,previewSkinId:dressingView?.getState()?.skinId||previewSkinId,scroll:$('overlay-root').querySelector('.panel')?.scrollTop??window.scrollY};}
+function captureView(){return {kind:ui,exerciseContext:dojoExerciseView?.getState().context||currentWorld,shopTab,selectedSkill,selectedMissionId,selectedIndieWorld,practice:practiceView?.getState()||null,practiceReturnTo,experienceContext:codexView?.getState()?.context||experienceContext,previewSkinId:dressingView?.getState()?.skinId||previewSkinId,scroll:$('overlay-root').querySelector('.panel')?.scrollTop??window.scrollY};}
 function saveNavigation(){if(restoringView)return;history.replaceState({ninjaNavigation:navSession,depth:navDepth,view:captureView()},'',routeHash(ui));}
 function resetNavigation(){accountNavigationRevision++;navDepth=0;navSession=String(Date.now())+Math.random().toString(36).slice(2);saveNavigation();}
 function pushNavigation(kind){if(restoringView||ui===kind)return;accountNavigationRevision++;saveNavigation();navDepth++;history.pushState({ninjaNavigation:navSession,depth:navDepth,view:{kind,shopTab,selectedSkill,selectedMissionId,scroll:0}},'',routeHash(kind));}
@@ -436,7 +490,7 @@ function restoreView(view){
   if(!localLoggedIn){showLanding();return;}
   restoringView=true;
   try{shopTab=view.shopTab||shopTab;selectedSkill=view.selectedSkill||selectedSkill;selectedMissionId=view.selectedMissionId||selectedMissionId;selectedIndieWorld=view.selectedIndieWorld||selectedIndieWorld;experienceContext=view.experienceContext||experienceContext;previewSkinId=view.previewSkinId||previewSkinId;
-    const routes={practice:()=>startAccessiblePractice(view.practice?.context||'study',{returnTo:view.practiceReturnTo,history:view.practice?.history||[]}),sensei:openSenseiPath,codex:()=>openNotificationCodex(experienceContext),dressing:()=>openDressingRoom(previewSkinId),dojos:modesMenu,world:()=>worldDetailsMenu(currentWorld),'world-detail':()=>inspectIndieWorld(selectedIndieWorld),modes:modesMenu,home:showHome,settings:settingsMenu,rest:showRest,career:careerMenu,weekly:weeklyMenu,profile:playerMenu,abilities,achievements:achievementMenu,notifications,shop:()=>shop(shopTab),skins,highscores,help,leaderboard:leaderboardMenu,'delete-profile':deleteProfileMenu,paused:pauseDialog,'sleep-choice':sleepChoice,playing:resume};
+    const routes={'dojo-exercise':()=>openDojoExercise(view.exerciseContext||'study'),practice:()=>startAccessiblePractice(view.practice?.context||'study',{returnTo:view.practiceReturnTo,history:view.practice?.history||[]}),sensei:openSenseiPath,codex:()=>openNotificationCodex(experienceContext),dressing:()=>openDressingRoom(previewSkinId),dojos:modesMenu,world:()=>worldDetailsMenu(currentWorld),'world-detail':()=>inspectIndieWorld(selectedIndieWorld),modes:modesMenu,home:showHome,settings:settingsMenu,rest:showRest,career:careerMenu,weekly:weeklyMenu,profile:playerMenu,abilities,achievements:achievementMenu,notifications,shop:()=>shop(shopTab),skins,highscores,help,leaderboard:leaderboardMenu,'delete-profile':deleteProfileMenu,paused:pauseDialog,'sleep-choice':sleepChoice,playing:resume};
     if(routes[view.kind])routes[view.kind]();else if(view.kind==='briefing'&&game.state.scene==='briefing')briefing();else if(view.kind==='results'&&game.state.ended)results();else showHome();
   }finally{restoringView=false;}
   requestAnimationFrame(()=>{const panel=$('overlay-root').querySelector('.panel');if(panel)panel.scrollTop=view.scroll||0;else window.scrollTo(0,view.scroll||0);});
@@ -665,17 +719,17 @@ function showRest(){
 function enterDojo(){
   if(!accountActive())accountStartup?.cancel({forget:true});
   const entered=game.enterGuest();if(!good(entered)){toast(why(entered));return;}localLoggedIn=true;setSignedIn(game.storage,true);showHome();resetNavigation();
-  if(requestedQuickContext){launchQuick(requestedQuickContext);return;}if(!autoIntroEligible())guideOnce('welcome',{title:'Dein Fokus-Abenteuer beginnt!',text:'Ich bin NIM. Wähle Lernen, Gaming oder Schlafen. Die erste Runde braucht keinen Namen. Im Training üben wir das Wischen und bewusste Durchlassen zusammen.',animation:'wave'});
+  if(requestedQuickContext){launchQuick(requestedQuickContext);return;}if(!quickstartEligible())guideOnce('welcome',{title:'Dein Fokus-Abenteuer beginnt!',text:'Ich bin NIM. Wähle Lernen, Gaming oder Schlafen. Die erste Runde braucht keinen Namen. Im Training üben wir das Wischen und bewusste Durchlassen zusammen.',animation:'wave'});
 }
 function exitGame(){
   const playingNow=Boolean(game?.state?.started)&&!game?.state?.ended;
   if(document.getElementById('exit-confirm'))return;
-  if(!playingNow){game?.pause();save();location.assign('./home.html');return;}
+  if(!playingNow){returnToHomepage();return;}
   game.pause();save();
   const overlay=document.createElement('div');overlay.id='exit-confirm';overlay.className='exit-confirm-backdrop';
   overlay.innerHTML=`<section class="exit-confirm-card" role="dialog" aria-modal="true" aria-labelledby="exit-title"><span aria-hidden="true">忍</span><h2 id="exit-title">Spiel wirklich verlassen?</h2><p>Deine laufende Runde wird nicht als abgeschlossen gewertet. Der bisher gesicherte Stand bleibt erhalten, soweit dein Spielmodus dies unterstützt.</p><div><button type="button" class="btn ghost" data-exit-choice="stay" autofocus>Im Spiel bleiben</button><button type="button" class="btn primary" data-exit-choice="leave">Zur Homepage</button></div></section>`;
   const previousFocus=document.activeElement;
-  const choose=choice=>{overlay.remove();if(choice==='leave'){save();location.assign('./home.html');}else{if(ui==='playing'&&!document.hidden)game.resume();if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});}};
+  const choose=choice=>{overlay.remove();if(choice==='leave'){returnToHomepage();}else{if(ui==='playing'&&!document.hidden)game.resume();if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});}};
   overlay.addEventListener('click',event=>{const choice=event.target.closest('[data-exit-choice]')?.dataset.exitChoice;if(choice)choose(choice);});
   overlay.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();choose('stay');}},true);
   document.body.append(overlay);overlay.querySelector('[autofocus]')?.focus();
@@ -743,7 +797,7 @@ function briefing(){
   const example=s.context==='gaming'?'Zum Beispiel: Ein Team-Signal darf bleiben. Den endlosen Video-Feed schneidest du weg.':s.context==='sleep'?'Zum Beispiel: Ein Kissen darf bleiben. Noch ein Video schneidest du weg.':'Zum Beispiel: Dein Lernheft darf bleiben. Autoplay schneidest du weg.';
   const summary=previous?`<span class="briefing-last">Letzter Abschnitt: ${Number(previous.score??previous.scoreArcade??0).toLocaleString(getLocale())} Punkte</span>`:'';
   const rule=s.mode==='daily'?`60 Sekunden, drei Herzen und gleiche Bedingungen. ${s.dailyChallenge?.practice?'Lokale Tagesübung · ungewertet':'Serverdatum (UTC)'}: ${s.dailyChallenge?.day||''}`:s.mode==='open'?'Kein Zeitlimit: Das Tempo steigt immer weiter, bis deine Herzen aufgebraucht sind. Für einen fairen Vergleich bleiben gekaufte Fähigkeiten und Supers in diesem Modus aus.':s.isTutorial?'Ziehe mit gedrückter Maustaste oder mit dem Finger durch Ablenkungen. Lass hilfreiche Dinge bis zum oberen Rand fliegen.':s.levelIndex===1?`Dein Zeitfenster: ${s.missionId?s.duration:s.gamingLimit} Sekunden. Am Ende entscheidest du, ob du bewusst aufhörst.`:s.levelIndex===2?'Eine bewusste Pause zählt. Du kannst die Nacht früh abschließen oder einmal den Bonus ausprobieren.':'Bleib bei deinem Ziel. Das Tempo nimmt während der Runde spürbar zu.';
-  dialog(s.isTutorial?'Dein erstes Ninja-Training':escape(levelName()),`<div class="room-briefing" data-briefing-world="${s.context}"><div class="briefing-scene">${previewCanvas(s.context,s.backgrounds?.[s.context],null)}<div class="briefing-player">${playerPortrait(s.skin)}</div><span class="briefing-room-badge">${escape(c.name)}</span></div><div class="briefing-copy"><p class="briefing-goal">${escape(s.mode==='open'?'Bleib im Fokus. Wie lange hältst du durch?':s.isTutorial?'Meister NIM zeigt dir deine ersten Wischer.':c.goal)}</p><p class="briefing-example">${escape(example)}</p><details class="briefing-how"><summary>Spielregeln</summary><p>${escape(rule)}</p></details>${s.mode==='open'?`<p class="open-ranking-note">${escape(accountActive()&&!adminTest()?'Dein geprüfter Open Run wird automatisch mit deinem Ninja-Namen eingetragen.':adminTest()?'Admin-Testkonto: ohne Ranglisteneintrag.':'Gastspiel: Für die gemeinsame Rangliste anmelden.')}</p>`:''}<div class="briefing-quickinfo"><span>♥ ${s.maxLives} Herzen</span><span>${getThrowerCount(s.difficulty)} ${getThrowerCount(s.difficulty)===1?'Ninja':'Ninjas'}</span><span>◷ ${s.mode==='open'?'Ohne Zeitlimit':`${s.duration} Sekunden`}</span><span>${s.isTutorial?'Training':escape(difficultyFor(s.difficulty).name)}</span></div>${summary}${s.missionId?`<div class="mission-briefing-goal"><strong>Dein Missionsziel</strong><p>${escape(getCareerMissions(game.profile).find(m=>m.id===s.missionId)?.description||'') }</p></div>`:''}</div></div>${s.isTutorial?examples(s.context):'<p class="briefing-rule">Falscher Schnitt oder verpasste Ablenkung: ein Herz weniger. Ein Schild fängt einen Fehler ab.</p>'}`,button(s.isTutorial?'Mit NIM trainieren →':'Los geht’s! →','next')+(s.isTutorial?button('Training überspringen','skip-tutorial','ghost'):''),{label:s.isTutorial?'MEISTER NIM · DEIN TRAINING':`RAUM ${s.levelIndex+1} · ${c.time}`,classes:'briefing-panel'});drawPreviews($('overlay-root'));save();if(s.quickRound)guideOnce('quick-round',{title:'Eine Situation. Ein klares Ziel.',text:'Lies dein Ziel und das Beispiel. Wische durch Ablenkungen. Hilfreiche Dinge lässt du hochfliegen. Du kannst jederzeit pausieren oder bewusst aufhören.',animation:'swipe'});
+  dialog(s.isTutorial?'Dein erstes Ninja-Training':escape(levelName()),`<div class="room-briefing" data-briefing-world="${s.context}"><div class="briefing-scene">${previewCanvas(s.context,s.backgrounds?.[s.context],null)}<div class="briefing-player">${playerPortrait(s.skin)}</div><span class="briefing-room-badge">${escape(c.name)}</span></div><div class="briefing-copy"><p class="briefing-goal">${escape(s.mode==='open'?'Bleib im Fokus. Wie lange hältst du durch?':s.isTutorial?'Meister NIM zeigt dir deine ersten Wischer.':c.goal)}</p><p class="briefing-example">${escape(example)}</p><details class="briefing-how"><summary>Spielregeln</summary><p>${escape(rule)}</p></details>${s.mode==='open'?`<p class="open-ranking-note">${escape(accountActive()&&!adminTest()?'Dein geprüfter Open Run wird automatisch mit deinem Ninja-Namen eingetragen.':adminTest()?'Admin-Testkonto: ohne Ranglisteneintrag.':'Gastspiel: Für die gemeinsame Rangliste anmelden.')}</p>`:''}<div class="briefing-quickinfo"><span>♥ ${s.maxLives} Herzen</span><span>${getThrowerCount(s.difficulty)} ${getThrowerCount(s.difficulty)===1?'Ninja':'Ninjas'}</span><span>◷ ${s.mode==='open'?'Ohne Zeitlimit':`${s.duration} Sekunden`}</span><span>${s.isTutorial?'Training':escape(difficultyFor(s.difficulty).name)}</span></div>${summary}${s.missionId?`<div class="mission-briefing-goal"><strong>Dein Missionsziel</strong><p>${escape(getCareerMissions(game.profile).find(m=>m.id===s.missionId)?.description||'') }</p></div>`:''}</div></div>${s.isTutorial?examples(s.context):'<p class="briefing-rule">Falscher Schnitt oder verpasste Ablenkung: ein Herz weniger. Ein Schild fängt einen Fehler ab.</p>'}`,button(s.isTutorial?'Mit NIM trainieren →':'Los geht’s! →','next')+(s.isTutorial?button('Training überspringen','skip-tutorial','ghost'):''),{label:s.isTutorial?'MEISTER NIM · DEIN TRAINING':`RAUM ${s.levelIndex+1} · ${c.time}`,classes:'briefing-panel'});drawPreviews($('overlay-root'));save();if(s.quickRound)guideOnce('quick-round',{title:'Eine Situation. Ein klares Ziel.',text:'Schneide Ablenkungen. Lass Hilfreiches hochfliegen. Pausen gehen immer.',animation:'swipe'});
 }
 function enterPlaying(){clear();scene('playing');if(mentor?.isOpen()){game.pause();mentorResume=!document.hidden;}else game.resume();renderHUD();save()}
 function sync(){
@@ -881,14 +935,15 @@ function announce(text){let el=$('context-announcement');if(!el){el=document.cre
 function handle(events,objects=new Map()){
   if(accountActive()&&!lastVerified)events=events.filter(event=>!['daily-completed','career-completed','weekly-completed','rank-unlocked','skin-unlocked','achievement-unlocked'].includes(event.type));
   if(!events.length)return;
+  updateNimCoach();nimCoach?.consume(events,{context:game.state.context,playing:running(),paused:game.state.paused});
+  const progress=currentVisitProgress();
   for(const e of events){
-    if(e.type==='level-started'&&!['boss','boss-rush','daily'].includes(game.state.mode)&&!game.state.quickRound){if(e.isTutorial){guideOnce('training-intro',{title:'Ich bin NIM. Wir üben zusammen!',text:'Hier zeigen dir kleine Hilfen, was sinnvoll ist. Außerhalb des Trainings entscheidest du selbst. Während ich spreche, pausiert das Spiel.',animation:'wave'});guideOnce('training-swipe',{title:'Ein Wisch, kein einzelner Tipp',text:'Halte die Maustaste gedrückt und ziehe durch eine Ablenkung. Am Handy: Finger aufsetzen und durchziehen. Folge der Wischspur!',animation:'swipe'});}else guideOnce(game.state.context,{title:contexts[game.state.context]?.name||'Dein nächster Raum',text:`${contexts[game.state.context]?.goal||''} Jetzt gibt es keine Lösungsschilder mehr. Erkenne selbst, was gerade zu deinem Ziel passt.`,animation:'wave'});}
-    if(e.type==='sliced'&&game.state.isTutorial)guideOnce('training-keep',{title:'Guter Schnitt! Jetzt bewusst behalten.',text:'Sinnvolle Dinge lässt du unberührt bis über den oberen Rand fliegen. Schneidest du sie oder verpasst eine Ablenkung, kostet das ein Herz. Im Training kannst du in Ruhe weiterüben.',animation:'keep'});
-    if(e.type==='tutorial-complete')guideOnce('training-complete',{title:'Bereit für dein Abenteuer!',text:'Du kannst wischen und bewusst durchlassen. Im echten Spiel verschwinden die WISCHEN-/BEHALTEN-Hilfen. Schau auf dein Ziel, sammle Münzen und wachse mit jeder Runde.',animation:'achievement'});
-    if(e.type==='coin-earned'&&!game.state.isTutorial&&!game.state.quickRound)guideOnce('first-coins',{title:'Deine ersten Rundenmünzen!',text:'Gute Entscheidungen, Kombos und goldene Münzen füllen deinen Rundenbeutel. Am Rundenende landen sie sicher im Dojo – auch wenn deine Herzen aufgebraucht sind.',animation:'coins'});
-    if(e.type==='powerup'&&!game.state.quickRound)guideOnce('first-powerup',{title:'Ein kleiner Bonus für dich!',text:'Goldene Power-ups darfst du schneiden: Sie geben Zeitlupe, einen Schild, doppelte Punkte oder Münzen. Deine aktive Wirkung siehst du direkt in der Spielanzeige.',animation:'super'});
-    if(e.type==='flow-started'&&!game.state.quickRound)guideOnce('first-flow',{title:'Du bist im Focus Flow!',text:'Fünf richtige Entscheidungen am Stück geben dir einen kurzen Flow. Deine Wischspur wird breiter und die Welt feiert mit dir. Bleib bei deinem Ziel!',animation:'super'});
-    if(e.type==='super-used')guideOnce('first-super-use',{title:'Super eingesetzt!',text:'Stark! Gute Entscheidungen laden deine Super erneut auf. Im Basar kannst du vor deiner nächsten neuen Runde eine andere Super ausrüsten.',animation:'super'});
+    if(e.type==='sliced'||e.type==='useful-passed')progress.correctDecisions++;
+    if(e.type==='ended'&&game.state.started&&!visitEndedRounds.has(game.state)){visitEndedRounds.add(game.state);progress.rounds++;}
+    if(e.type==='level-started'&&!['boss','boss-rush','daily'].includes(game.state.mode)&&!game.state.quickRound){if(e.isTutorial){guideOnce('training-intro',{title:'Ich bin NIM. Wir üben zusammen!',text:'Die Symbole helfen dir. Danach entscheidest du selbst.',animation:'wave'});guideOnce('training-swipe',{title:'Ein Wisch, kein einzelner Tipp',text:'Zieh mit Finger oder gedrückter Maus durch Ablenkungen.',animation:'swipe'});}}
+    if(e.type==='sliced'&&game.state.isTutorial)guideOnce('training-keep',{title:'Guter Schnitt! Jetzt bewusst behalten.',text:'Hilfreiches lässt du bis über den oberen Rand fliegen.',animation:'keep'});
+    if(e.type==='tutorial-complete')guideOnce('training-complete',{title:'Bereit für dein Abenteuer!',text:'Wischen oder behalten: Entscheide passend zu deinem Ziel.',animation:'achievement'});
+    if(e.type==='powerup'&&!game.state.quickRound)guideOnce('first-powerup',{title:'Ein kleiner Bonus für dich!',text:'Schneide goldene Power-ups. Ihre Wirkung siehst du im HUD.',animation:'super'});
     const fx={...e,object:e.object||objects.get(e.id)||game.state.objects.find(o=>o.id===e.id)};renderer.effect(fx);audio.play(e);comfortFeedback(e,{calmEffects:getPreferences().calmEffects});
     if(e.type==='sliced'||e.type==='useful-passed'){if(e.type==='sliced'&&e.combo>0&&e.combo%5===0){reward(`STARK! ${e.combo}er-COMBO`,'combo',1500);audio.play({type:'combo',combo:e.combo})}else reward(e.type==='useful-passed'?`Gut behalten! +${e.points??100}`:`Zack! +${e.points??100}`)}
     if(e.type==='flow-started'){reward('SUPER FLOW! ✦','bonus',1700);audio.play({type:'bonus'})}
@@ -917,6 +972,7 @@ function handle(events,objects=new Map()){
 function localPoint(e){const r=$('world').getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top,t:performance.now()/1000}}
 function movePointer(e){if(e.pointerId!==swipePointer||!running())return;const p=localPoint(e),before=new Map(game.state.objects.map(o=>[o.id,{...o}]));if(lastPoint)handle(game.swipe([lastPoint,p]),before);lastPoint=p;trail.push(p);if(trail.length>30)trail.shift();renderer.setTrail(trail)}
 function wire(){
+  document.addEventListener('click',event=>{const target=event.target.closest?.('[data-dojo-exercise]');if(!target||sessionTimeBlocked())return;event.preventDefault();openDojoExercise(target.dataset.dojoExercise);});
   document.addEventListener('click',handleAccountClick,true);
   document.addEventListener('click',event=>{const theme=event.target.closest('button[data-ninja-theme]');if(theme){setTheme(theme.dataset.ninjaTheme);return;}if(event.target.closest('[data-theme-cycle]')){cycleTheme();return;}},true);
   window.addEventListener('hashchange',()=>{accountNavigationRevision++;const route=location.hash.slice(1);if(route&&routeHash(ui)!==location.hash)navigateRoute(route);});
@@ -971,7 +1027,7 @@ function wire(){
     // route before resetting history, so legacy world/mode links keep working.
     restoringView=true;try{navigateRoute(targetRoute,{replace:true});}finally{restoringView=false;}resetNavigation();
   }else{if(localLoggedIn)showHome();else showLanding();resetNavigation();}});
-  window.addEventListener('keydown',e=>{if(sessionTimeBlocked()||e.defaultPrevented||mentor?.isOpen()||ui==='practice')return;if(e.target instanceof HTMLSelectElement||e.target instanceof HTMLInputElement)return;if(e.code==='Space'&&running()&&!e.repeat&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();activateSuper()}if(e.key==='Escape'){e.preventDefault();if(ui==='paused')resume();else if(running())pause();else if(menuKinds.includes(ui)||ui==='onboarding')navigateBack()}if(e.key.toLowerCase()==='m'&&!e.repeat)toggleSound()});
+  window.addEventListener('keydown',e=>{if(sessionTimeBlocked()||quickstartView?.getState().active||dojoExerciseView?.getState().active||e.defaultPrevented||mentor?.isOpen()||ui==='practice')return;if(e.target instanceof HTMLSelectElement||e.target instanceof HTMLInputElement)return;if(e.code==='Space'&&running()&&!e.repeat&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();activateSuper()}if(e.key==='Escape'){e.preventDefault();if(ui==='paused')resume();else if(running())pause();else if(menuKinds.includes(ui)||ui==='onboarding')navigateBack()}if(e.key.toLowerCase()==='m'&&!e.repeat)toggleSound()});
   window.addEventListener('blur',()=>{if(running())pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&running())pause()});window.addEventListener('pagehide',save);
   const resizeGame=()=>{renderer.resize();const size=renderer.getSize();game.resize(size.width,size.height)};if('ResizeObserver'in window)new ResizeObserver(resizeGame).observe($('arena'));else window.addEventListener('resize',resizeGame);
 }
@@ -979,7 +1035,7 @@ function frame(t){
   sessionBudgetGate?.model.tick();
   if(ui==='weekly'&&weeklyMenuWeek!==getWeekInfo(Date.now(),game.profile.accountCalendar).week)weeklyMenu();
   const dt=Math.min(.05,Math.max(0,(t-lastTime)/1000));lastTime=t;
-  ensurePlaytime();maybeAutoIntro();
+  ensurePlaytime();maybeAutoQuickstart();updateNimCoach();
   if(running()){playtimeTracker?.tick(game.state,dt,{hidden:document.hidden});const before=new Map(game.state.objects.map(o=>[o.id,{...o}]));handle(game.update(dt),before);sync();saveClock+=dt;if(saveClock>=2){saveClock=0;save()}
     const s=game.state,token=`${s.startedAt}:${s.stageIndex}`;if(!['boss','boss-rush','daily'].includes(s.mode)&&!s.quickRound&&s.context==='sleep'&&s.levelIndex===2&&s.stopAvailable&&(s.missionId!=='sleep-sanctuary'||(s.metrics?.correctDecisions||0)>=8)&&sleepOfferToken!==token){sleepOfferToken=token;sleepChoice()}
   }
@@ -990,8 +1046,8 @@ function frame(t){
 function loadingProgress(value,text){const progress=$('loading-progress');if(progress){progress.style.width=`${value*100}%`;progress.setAttribute('aria-valuenow',String(Math.round(value*100)));}$('loading-status').textContent=text;}
 const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>resolve()));
 async function boot(){applyTheme();
-  try{observeTranslations(document);applyComfort();applyDisplayPreferences();onLanguageChange(()=>{sessionBudgetGate?.setLanguage(getLanguage());updateLanguageControls();localizeDOM(document);document.title='Notification Ninja';mapToken='';overviewToken='';journeyToken='';if(ui==='home'&&game&&renderer)drawPreviews($('quick-play'));if(ui==='results'&&game)results();if(ui==='shop'&&game)shop(shopTab);if(ui==='profile'&&game)playerMenu();if(ui==='home'&&game)renderPlaytimeOverview();});loadingProgress(.12,'Dein Dojo wird vorbereitet …');if(document.querySelector('.experience-hub-fox'))document.querySelector('.experience-hub-fox').innerHTML=ninjaPortrait();$('landing-ninja').innerHTML=ninjaPortrait();if($('loading-ninja'))$('loading-ninja').innerHTML=ninjaPortrait();await paint();renderer=createRenderer($('world'));loadingProgress(.38,'Spielwelten und Ninja-Looks sind bereit.');await paint();audio=createAudio();try{const stored=JSON.parse(localStorage.getItem('notification-ninja:preferences:v1')||'{}');if(!Object.hasOwn(stored,'muted')&&localStorage.getItem('notification-ninja:music')==='false')updatePreferences({muted:true});}catch{}sound=!getPreferences().muted;audio.setEnabled(true);audio.setMix?.(getPreferences());updateSoundUI();const size=renderer.getSize();game=new NinjaGame({width:size.width,height:size.height});knownUnlocks=currentUnlocks();knownLevel=getPlayerProgress(game.profile).level;localLoggedIn=isSignedIn(game.storage,Boolean(game.profile.player.username));leaderboard=createLeaderboard({storage:game.storage});loadingProgress(.72,'Dein Spielstand ist bereit.');mentor=createMentor({root:$('mentor-root'),onOpen:()=>{mentorResume=ui==='playing'&&game.state.scene==='playing'&&!game.state.paused;game.pause();swipePointer=null;lastPoint=null;trail=[];renderer.setTrail(trail);},onClose:()=>{if(mentorResume&&ui==='playing'&&game.state.scene==='playing'){if(document.hidden)pauseDialog();else game.resume();}mentorResume=false;renderHUD();}});if(game.state.started){$('difficulty-select').value=game.state.difficulty||'easy';if(game.state.mode!=='boss')$('mode-select').value=game.state.mode;$('gaming-limit').value=String(game.state.gamingLimit||60)}fullscreen=createFullscreen({button:$('fullscreen-button'),onChange:()=>{renderer.resize();const size=renderer.getSize();game.resize(size.width,size.height);}});fullscreen.prepare();accounts=createAccounts();accounts.subscribe(renderAccountConnection);autoRanking=createAutoRankingPublisher({accounts,storage:reflectionStorage(),getIdentity:()=>({userId:accountUserId,authenticated:accountActive(),admin:adminTest()}),onStatus:status=>{if(!accountActive()||status.userId!==accountUserId)return;autoRankingStatus=status;if(status.status==='published'&&lastVerified?.id===status.runId)lastVerified.published=true;renderAccountRunStatus();if(status.status==='published'&&ui==='leaderboard')void leaderboardMenu();}});window.addEventListener('online',()=>void autoRanking.flush());document.addEventListener('visibilitychange',()=>{if(!document.hidden)void autoRanking.flush();});accountUI=createAccountUI({accounts,toast,onDismiss:dismissAccountRoute,onViewChange:accountRouteChanged,portrait:p=>playerPortrait(p.selectedSkin||'default'),onSignedIn:acceptAccount,onGuest:()=>{accountUI.close();if(accountActive())void leaveAccount().then(()=>enterDojo());else enterDojo();},onNavigate:route=>navigateFromAccount(route==='worlds'?'home':route),onDelete:()=>{autoRanking?.clearUser(accountUserId);clearReflectionSeals(reflectionStorage(),reflectionScope());clearLearningProgress(reflectionStorage(),reflectionScope());clearCurrentExperienceData();detachAccount();},onLogout:()=>detachAccount(),onRename:applyAccountState,onRefresh:refreshAccount,onImport:async()=>{const originUser=accountUserId;const result=await accounts.action('guest.import',null,{tutorialCompleted:guestGame?.profile.tutorialCompleted===true,settings:getPreferences()});applyAccountState(result,originUser);return result;}});installModalAccessibility(document);settingsUI=createSettingsUI({dialog,button,audio,onBack:navigateBack,onPreferencesChanged:prefs=>{sound=!prefs.muted;audio.setEnabled(true);audio.setMix?.(prefs);updateSoundUI();applyDisplayPreferences();if(accountActive())void accountAction('settings.update',null,prefs,{render:false});},onPractice:()=>startAccessiblePractice(),onTraining:launchTraining,onFullscreen:()=>fullscreen.toggle(),onHelp:help,onLogout:logout,onExit:exitGame});const initialRoute=location.hash.slice(1);wire();installGuestTransfer();accountStartup=createAccountStartup({accounts,capture:()=>captureAccountStartupContext(initialRoute),canApply:canApplyAccountStartup,apply:(result,context)=>acceptAccount(result,{startupContext:context})});if(localLoggedIn)showHome();else showLanding();resetNavigation();if(initialRoute)navigateRoute(initialRoute,{replace:true});if(initialRoute==='guest')accountStartup.cancel({forget:true});setupSessionBudget(()=>{void accountStartup.start({restore:initialRoute!=='guest'}).then(renderAccountConnection);});renderAccountConnection();if(localLoggedIn&&requestedQuickContext)launchQuick(requestedQuickContext,{requestFullscreen:false});if(localLoggedIn&&game.profile.player.username&&!game.profile.player.guest&&!autoIntroEligible())guideOnce('welcome',{title:`Willkommen, ${game.profile.player.username}!`,text:'Ich bin NIM. Im Training zeige ich dir das Wischen und bewusste Durchlassen. Dein Dojo sammelt Münzen, Level und neue Kräfte.',animation:'wave'});loadingProgress(1,'Bereit für deinen nächsten Wisch!');await paint();$('loading').hidden=true;requestAnimationFrame(frame);
-    window.__NOTIFICATION_NINJA__=Object.freeze({getSnapshot:()=>({experience:{sessionBudget:sessionBudgetGate?.getState()||null,intro:introView?.getState()||null,lastIntro:lastIntroState,playtime:playtimeTracker?.getSummary()||null,playtimeSettings:playtimeTracker?.getSettings()||null,playtimeReminder:playtimeReminder?.getState()||null,sensei:senseiView?.getState()||null,codex:codexView?.getState()||null,dressing:dressingView?.getState()||null,lastDressing:lastDressingState,career:careerView?.getState()||null,comfort:getComfort()},version:'3.14.0',language:getLanguage(),preferences:getPreferences(),translation:{...getTranslationCoverage(),missing:getMissingTranslations()},ui,fullscreen:fullscreen.getStats(),session:{signedIn:localLoggedIn,kind:accountActive()?'account':'guest',navigationDepth:navDepth},accounts:accounts.getStatus(),verifiedRun:verifiedRun?.getStatus()||null,lastVerified:lastVerified?{...lastVerified}:null,leaderboard:leaderboard.getStatus(),mentor:mentor.getStats(),playerProgress:getPlayerProgress(game.profile),state:JSON.parse(JSON.stringify(game.state)),profile:JSON.parse(JSON.stringify(game.profile)),renderer:renderer.getStats(),audio:audio.getStats(),musicEnabled:sound,storageFailed:game.storageFailed})});
+  try{observeTranslations(document);applyComfort();applyDisplayPreferences();onLanguageChange(()=>{sessionBudgetGate?.setLanguage(getLanguage());nimCoachView?.setLanguage(getLanguage());dojoExerciseView?.setLanguage(getLanguage());updateLanguageControls();localizeDOM(document);document.title='Notification Ninja';mapToken='';overviewToken='';journeyToken='';if(ui==='home'&&game&&renderer)drawPreviews($('quick-play'));if(ui==='results'&&game)results();if(ui==='shop'&&game)shop(shopTab);if(ui==='profile'&&game)playerMenu();if(ui==='home'&&game)renderPlaytimeOverview();});loadingProgress(.12,'Dein Dojo wird vorbereitet …');if(document.querySelector('.experience-hub-fox'))document.querySelector('.experience-hub-fox').innerHTML=ninjaPortrait();$('landing-ninja').innerHTML=ninjaPortrait();if($('loading-ninja'))$('loading-ninja').innerHTML=ninjaPortrait();await paint();renderer=createRenderer($('world'));loadingProgress(.38,'Spielwelten und Ninja-Looks sind bereit.');await paint();audio=createAudio();try{const stored=JSON.parse(localStorage.getItem('notification-ninja:preferences:v1')||'{}');if(!Object.hasOwn(stored,'muted')&&localStorage.getItem('notification-ninja:music')==='false')updatePreferences({muted:true});}catch{}sound=!getPreferences().muted;audio.setEnabled(true);audio.setMix?.(getPreferences());updateSoundUI();const size=renderer.getSize();game=new NinjaGame({width:size.width,height:size.height});knownUnlocks=currentUnlocks();knownLevel=getPlayerProgress(game.profile).level;localLoggedIn=isSignedIn(game.storage,Boolean(game.profile.player.username));leaderboard=createLeaderboard({storage:game.storage});loadingProgress(.72,'Dein Spielstand ist bereit.');mentor=createMentor({root:$('mentor-root'),onOpen:()=>{mentorResume=ui==='playing'&&game.state.scene==='playing'&&!game.state.paused;game.pause();swipePointer=null;lastPoint=null;trail=[];renderer.setTrail(trail);},onClose:()=>{if(mentorResume&&ui==='playing'&&game.state.scene==='playing'){if(document.hidden)pauseDialog();else game.resume();}mentorResume=false;renderHUD();}});if(game.state.started){$('difficulty-select').value=game.state.difficulty||'easy';if(game.state.mode!=='boss')$('mode-select').value=game.state.mode;$('gaming-limit').value=String(game.state.gamingLimit||60)}fullscreen=createFullscreen({button:$('fullscreen-button'),onChange:()=>{renderer.resize();const size=renderer.getSize();game.resize(size.width,size.height);}});fullscreen.prepare();accounts=createAccounts();accounts.subscribe(renderAccountConnection);autoRanking=createAutoRankingPublisher({accounts,storage:reflectionStorage(),getIdentity:()=>({userId:accountUserId,authenticated:accountActive(),admin:adminTest()}),onStatus:status=>{if(!accountActive()||status.userId!==accountUserId)return;autoRankingStatus=status;if(status.status==='published'&&lastVerified?.id===status.runId)lastVerified.published=true;renderAccountRunStatus();if(status.status==='published'&&ui==='leaderboard')void leaderboardMenu();}});window.addEventListener('online',()=>void autoRanking.flush());document.addEventListener('visibilitychange',()=>{if(!document.hidden)void autoRanking.flush();});accountUI=createAccountUI({accounts,toast,onDismiss:dismissAccountRoute,onViewChange:accountRouteChanged,portrait:p=>playerPortrait(p.selectedSkin||'default'),onSignedIn:acceptAccount,onGuest:()=>{accountUI.close();if(accountActive())void leaveAccount().then(()=>enterDojo());else enterDojo();},onNavigate:route=>navigateFromAccount(route==='worlds'?'home':route),onDelete:()=>{autoRanking?.clearUser(accountUserId);clearReflectionSeals(reflectionStorage(),reflectionScope());clearLearningProgress(reflectionStorage(),reflectionScope());clearCurrentExperienceData();detachAccount();},onLogout:()=>detachAccount(),onRename:applyAccountState,onRefresh:refreshAccount,onImport:async()=>{const originUser=accountUserId;const result=await accounts.action('guest.import',null,{tutorialCompleted:guestGame?.profile.tutorialCompleted===true,settings:getPreferences()});applyAccountState(result,originUser);return result;}});installModalAccessibility(document);settingsUI=createSettingsUI({dialog,button,audio,onBack:navigateBack,onPreferencesChanged:prefs=>{sound=!prefs.muted;audio.setEnabled(true);audio.setMix?.(prefs);updateSoundUI();applyDisplayPreferences();if(accountActive())void accountAction('settings.update',null,prefs,{render:false});},onPractice:()=>startAccessiblePractice(),onTraining:launchTraining,onFullscreen:()=>fullscreen.toggle(),onHelp:help,onLogout:logout,onExit:exitGame});const initialRoute=location.hash.slice(1);wire();installGuestTransfer();accountStartup=createAccountStartup({accounts,capture:()=>captureAccountStartupContext(initialRoute),canApply:canApplyAccountStartup,apply:(result,context)=>acceptAccount(result,{startupContext:context})});if(localLoggedIn)showHome();else showLanding();resetNavigation();if(initialRoute)navigateRoute(initialRoute,{replace:true});if(initialRoute==='guest')accountStartup.cancel({forget:true});setupSessionBudget(()=>{void accountStartup.start({restore:initialRoute!=='guest'}).then(renderAccountConnection);});renderAccountConnection();if(localLoggedIn&&requestedQuickContext)launchQuick(requestedQuickContext,{requestFullscreen:false});if(localLoggedIn&&game.profile.player.username&&!game.profile.player.guest&&!quickstartEligible())guideOnce('welcome',{title:`Willkommen, ${game.profile.player.username}!`,text:'Ich bin NIM. Im Training zeige ich dir das Wischen und bewusste Durchlassen. Dein Dojo sammelt Münzen, Level und neue Kräfte.',animation:'wave'});loadingProgress(1,'Bereit für deinen nächsten Wisch!');await paint();$('loading').hidden=true;requestAnimationFrame(frame);
+    window.__NOTIFICATION_NINJA__=Object.freeze({getSnapshot:()=>({experience:{quickstart:quickstartView?.getState()||null,quickstartPending:canStartQuickstart(),lastQuickstart:lastQuickstartState,dojoExercise:dojoExerciseView?.getState()||null,nimCoach:nimCoach?.getState()||null,sessionBudget:sessionBudgetGate?.getState()||null,intro:introView?.getState()||null,lastIntro:lastIntroState,playtime:playtimeTracker?.getSummary()||null,playtimeSettings:playtimeTracker?.getSettings()||null,playtimeReminder:playtimeReminder?.getState()||null,sensei:senseiView?.getState()||null,codex:codexView?.getState()||null,dressing:dressingView?.getState()||null,lastDressing:lastDressingState,career:careerView?.getState()||null,comfort:getComfort()},version:'3.15.0',language:getLanguage(),preferences:getPreferences(),translation:{...getTranslationCoverage(),missing:getMissingTranslations()},ui,fullscreen:fullscreen.getStats(),session:{signedIn:localLoggedIn,kind:accountActive()?'account':'guest',navigationDepth:navDepth},accounts:accounts.getStatus(),verifiedRun:verifiedRun?.getStatus()||null,lastVerified:lastVerified?{...lastVerified}:null,leaderboard:leaderboard.getStatus(),mentor:mentor.getStats(),playerProgress:getPlayerProgress(game.profile),state:JSON.parse(JSON.stringify(game.state)),profile:JSON.parse(JSON.stringify(game.profile)),renderer:renderer.getStats(),audio:audio.getStats(),musicEnabled:sound,storageFailed:game.storageFailed})});
     if(game.initialJourneyEvents?.length){handle(game.initialJourneyEvents);game.initialJourneyEvents=[];}
     if(location.protocol==='file:'){$('download').hidden=true;$('landing-download').hidden=true}
     if(location.protocol.startsWith('http')&&'serviceWorker'in navigator){const controlled=Boolean(navigator.serviceWorker.controller);let reloading=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled&&!reloading){reloading=true;save();location.reload()}});navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(registration=>registration.update()).catch(()=>{})}

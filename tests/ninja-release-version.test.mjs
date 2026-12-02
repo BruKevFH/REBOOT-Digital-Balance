@@ -1,11 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {SKILLS,SUPERS,ACHIEVEMENTS} from '../notification-ninja/src/progression.js';
 import {SKINS} from '../notification-ninja/src/skin-catalog.js';
 import {SKIN_RARITIES} from '../notification-ninja/src/skin-presentation.js';
 import {INTRO_DURATION} from '../notification-ninja/src/ninja-intro.js';
+import {QUICKSTART_STEPS,createNinjaQuickstartModel} from '../notification-ninja/src/ninja-quickstart.js';
+import {DOJO_EXERCISES,createDojoExerciseModel} from '../notification-ninja/src/dojo-exercises.js';
+import {NIM_COACH_LIMITS,createNimCoach} from '../notification-ninja/src/nim-coach.js';
+import {IMPACT_LIMITS,createImpactFeedback} from '../notification-ninja/src/impact-feedback.js';
+import {SKIN_MOTION,skinMotion} from '../notification-ninja/src/skin-motion.js';
+import {createSessionBudget} from '../notification-ninja/src/session-budget.js';
+import {normalizeSessionRecap,renderSessionRecap} from '../notification-ninja/src/session-outro.js';
 import {PODIUM_REWARDS} from '../server/ninja-competition.mjs';
 import {CANONICAL_SITE_ORIGIN} from '../notification-ninja/src/site-location.js';
 const root='notification-ninja/';
@@ -14,9 +21,9 @@ test('release version, homepage download links, SW cache and packaged filename a
   const sw=readFileSync(root+'sw.js','utf8');
   const index=readFileSync(root+'index.html','utf8');
   const script=readFileSync('scripts/package_ninja.py','utf8');
-  assert.equal(version,'3.14.0');
+  assert.equal(version,'3.15.0');
   assert(sw.includes('${PREFIX}'+version));
-  assert.equal((index.match(/downloads\/Notification-Ninja-3\.14\.0\.zip/g)||[]).length,2);
+  assert.equal((index.match(/downloads\/Notification-Ninja-3\.15\.0\.zip/g)||[]).length,2);
 
   assert(script.includes("NAME='Notification-Ninja-"+version+"'"));
 });
@@ -31,16 +38,49 @@ test('release metadata matches the expanded canonical catalogs and implemented o
   assert.equal(metadata.canonicalOrigin,CANONICAL_SITE_ORIGIN);assert.equal(metadata.adminTestAccounts,'server-only');
 });
 
+test('release experience metadata matches the actual isolated models and bounded presentation limits',()=>{
+  const metadata=JSON.parse(readFileSync(root+'dist/build.json','utf8'));
+  const quickstart=createNinjaQuickstartModel().getState();
+  assert.deepEqual(metadata.firstPlay,{kind:'playable-three-move-quickstart',steps:[...QUICKSTART_STEPS],after:'session-budget',profileScoped:true,skippable:true,ranked:quickstart.ranked,rewards:quickstart.rewards});
+  assert.deepEqual(QUICKSTART_STEPS,['slice','keep','combo']);assert.equal(metadata.storyOptional,true);
+  assert.deepEqual(metadata.dojoPractice.contexts,Object.keys(DOJO_EXERCISES));
+  assert.equal(metadata.dojoPractice.optional,true);assert.equal(metadata.dojoPractice.affectsCoreRules,false);
+  for(const context of metadata.dojoPractice.contexts){const state=createDojoExerciseModel(context).getState();assert.equal(state.context,context);assert.equal(metadata.dojoPractice.ranked,state.ranked);assert.equal(metadata.dojoPractice.rewards,state.rewards);}
+  assert.deepEqual(metadata.nimCoach,{source:'authored-context-lines',...createNimCoach().getState().limits,humanRecorded:false});
+  assert.deepEqual(createNimCoach().getState().limits,NIM_COACH_LIMITS);
+  assert.deepEqual(metadata.impactFeedback,{scope:'presentation-only',maxMarks:IMPACT_LIMITS.marks,markLifetimeSeconds:IMPACT_LIMITS.lifetime,debrisHoldSeconds:IMPACT_LIMITS.hold,maxDebrisHoldSeconds:IMPACT_LIMITS.comboHold,liveTargetsPaused:false});
+  assert.equal(createImpactFeedback().getState().presentationOnly,true);
+  assert.deepEqual(metadata.skinMotion,{outfits:Object.keys(SKIN_MOTION).length,sharedSilhouette:'canvas-svg',reducedMotion:true,cosmeticOnly:true});
+  assert.deepEqual(new Set(Object.keys(SKIN_MOTION)),new Set(SKINS.map(skin=>skin.id)));
+  for(const skin of SKINS){const zero=skinMotion(skin.id,{time:0,reducedMotion:true}),later=skinMotion(skin.id,{time:123,reducedMotion:true});assert.deepEqual(zero,later);assert.equal(zero.animated,false);}
+});
+
+test('release warning and recap metadata is supported by a real foreground countdown and factual rendering',()=>{
+  const metadata=JSON.parse(readFileSync(root+'dist/build.json','utf8'));let now=0,warnings=0;
+  const budget=createSessionBudget({now:()=>now,onWarning:()=>warnings++});budget.chooseMinutes(2);
+  now=59999;budget.tick();assert.equal(warnings,0);
+  now=60000;budget.tick();assert.equal(warnings,1);assert.equal(budget.getState().remainingMs,60000);assert.equal(budget.getState().blocked,false);
+  now=90000;budget.tick();assert.equal(warnings,1);now=120000;budget.tick();assert.equal(budget.getState().blocked,true);
+  assert.equal(metadata.sessionBudget.warningBeforeExpiry,true);assert.equal(metadata.sessionBudget.departureRecap,true);
+  const recap=normalizeSessionRecap({activeMs:83000,correctDecisions:11,nextMission:'A clear beginning'},budget.getState());
+  const html=renderSessionRecap(recap,{language:'en'});assert.match(html,/What you accomplished/);assert.match(html,/Next time, start here/);assert.match(html,/1:23/);assert.doesNotMatch(html,/coins|reward|score/i);budget.destroy();
+});
+
 test('release runtime dependencies are included in both offline manifests and trigger asset publication',()=>{
   const sw=readFileSync(root+'sw.js','utf8'),workflow=readFileSync('.github/workflows/notification-ninja-assets.yml','utf8');
   const files=JSON.parse(execFileSync('python3',['-c',`import ast,json
 tree=ast.parse(open('scripts/package_ninja.py').read())
 print(json.dumps(next(ast.literal_eval(node.value) for node in tree.body if isinstance(node,ast.Assign) and any(isinstance(target,ast.Name) and target.id=='FILES' for target in node.targets))))`],{encoding:'utf8'}));
-  const markup=readFileSync(root+'index.html','utf8')+readFileSync(root+'home.html','utf8');
-  for(const file of ['presentation-polish.css','intro-experience.css','playtime-experience.css','session-budget.css','theme-boot.js']){
+  const gameMarkup=readFileSync(root+'index.html','utf8'),homeMarkup=readFileSync(root+'home.html','utf8'),markup=gameMarkup+homeMarkup;
+  const newStyles=['quickstart.css','dojo-exercises.css','nim-coach.css','skin-motion.css'];
+  for(const file of ['presentation-polish.css','intro-experience.css','playtime-experience.css','session-budget.css','theme-boot.js',...newStyles]){
+    assert(existsSync(root+file),file+' exists as a real runtime asset');
     assert(markup.includes(`./${file}`),file+' is requested by the runtime');
     assert(sw.includes(`'./${file}'`),file+' has a service-worker fallback');
     assert(files.includes(file),file+' is available in the standalone guest archive');
     assert(workflow.includes(`'notification-ninja/${file}'`),file+' changes trigger asset publication');
   }
+  for(const file of newStyles)assert(gameMarkup.includes(`href="./${file}"`),file+' is loaded by the game document');
+  assert(homeMarkup.includes('href="./session-budget.css"'),'The homepage styles the one-use departure recap');
+  assert.equal(new Set(files).size,files.length,'Offline archive has no duplicate file entries');
 });
