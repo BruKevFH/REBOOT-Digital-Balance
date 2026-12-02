@@ -8,7 +8,7 @@ const moduleSource=fs.readFileSync(path.join(root,'notification-ninja/src/nim-co
 const css=fs.readFileSync(path.join(root,'notification-ninja/nim-coach.css'),'utf8');
 
 (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
+  const browser=await chromium.launch({executablePath:process.env.NINJA_CHROMIUM||process.env.CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),headless:true,args:['--no-sandbox']});
   let cases=0,minContrast=Infinity;
   try{
     for(const viewport of [{width:320,height:640},{width:768,height:1024},{width:1440,height:900},{width:720,height:360}]){

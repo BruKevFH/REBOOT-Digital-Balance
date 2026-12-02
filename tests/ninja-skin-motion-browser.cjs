@@ -1,6 +1,7 @@
 /* Local view-module checks. This is not a physical-device or teenage playtest. */
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
+const {existsSync}=require('node:fs');
 const path=require('node:path');
 const http=require('node:http');
 const os=require('node:os');
@@ -28,7 +29,7 @@ const contrast=(a,b)=>{const first=luminance(a),second=luminance(b);return (Math
    }catch{res.writeHead(404).end();}
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
- const origin=`http://127.0.0.1:${server.address().port}`,browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
+ const origin=`http://127.0.0.1:${server.address().port}`,browser=await chromium.launch({executablePath:process.env.NINJA_CHROMIUM||process.env.CHROMIUM_PATH||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),headless:true,args:['--no-sandbox']});
  const results=[],errors=[];
  try{
    for(const width of [320,1280]){
