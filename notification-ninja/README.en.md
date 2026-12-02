@@ -2,7 +2,7 @@
 
 **Current: 3.15.0**. Three playable first moves, optional story, distinct dojo practice, coordinated hit feedback, brief NIM coaching, individual skin poses and a mindful exit recap. [Changes, German](PATCH_3_15.md) · [Verification status](QA_3_15.json).
 
-For 3.15, 719 repository tests with real local PostgreSQL and SQLite and the isolated account/restart lifecycle passed. Native integration and publication evidence is recorded in QA_3_15.json.
+Version 3.15 is live at **https://notification-ninja.onrender.com/**. 719 repository tests, 1,232 UI states and the isolated two-account/restart lifecycle passed. [Public acceptance](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46785656666) verifies all 87 files, PostgreSQL/API access and 126 public browser states. All twelve [CI jobs](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46785786941) passed. Human voice recordings and playtests with actual teenagers and physical devices remain outstanding; ready-to-use briefs are in `docs/quality/`.
 
 Opening the homepage and starting a guest game require no API requests. Account readiness and saved-session restoration happen in the background; sign-in preserves fields and supports cancelling the read-only connection check. The account database and existing guest saves remain intact. Optional migration from old sites requires explicit consent and never transfers session tokens.
 

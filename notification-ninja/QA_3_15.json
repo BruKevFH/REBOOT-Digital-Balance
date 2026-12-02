@@ -1,7 +1,7 @@
 {
   "version": "3.15.0",
   "date": "2026-12-02",
-  "status": "locally-verified-awaiting-publication",
+  "status": "verified-live",
   "homepage": "https://notification-ninja.onrender.com/",
   "repositoryTests": {
     "passed": 719,
@@ -153,8 +153,90 @@
     }
   },
   "deployment": {
-    "status": "pending",
-    "newPaidResources": false
+    "status": "verified-live",
+    "runtimeRevision": "a7858226745b7377e9c0e274b9c5ed32852e2bfa",
+    "verificationRevision": "13430af844952d7c6a9996055aea86b76a6480eb",
+    "verificationFollowupScope": "portable test-browser path only; no runtime source or asset changes",
+    "newPaidResources": false,
+    "resources": [
+      {
+        "name": "notification-ninja",
+        "deployId": "dep-dc7n2468bjmc73854qr0",
+        "status": "live",
+        "reportedRevision": "a7858226745b7377e9c0e274b9c5ed32852e2bfa"
+      },
+      {
+        "name": "notification-ninja-accounts",
+        "deployId": "dep-dc7n2415efls73dvrddg",
+        "status": "live",
+        "reportedRevision": "a7858226745b7377e9c0e274b9c5ed32852e2bfa"
+      }
+    ],
+    "publicSmoke": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46785656666",
+    "buildAndDownload": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46785656822",
+    "fullChecks": {
+      "workflowRunId": "46785786941",
+      "passed": true,
+      "jobs": 12,
+      "browserSuites": 10,
+      "nativeComponentJob": true,
+      "actualPostgreSQLAndSQLiteJob": true,
+      "supersedesCancelledFeatureCommitChecks": true
+    },
+    "publicReadOnlySmoke": {
+      "passed": true,
+      "workflowRunId": "46785656666",
+      "expectedRuntimeRevision": "a7858226745b7377e9c0e274b9c5ed32852e2bfa",
+      "allPublicFilesHashed": 87,
+      "guestUiStates": 126,
+      "languages": [
+        "de",
+        "en"
+      ],
+      "themes": [
+        "relaxed",
+        "dark",
+        "noir"
+      ],
+      "viewports": [
+        360,
+        1280
+      ],
+      "accountApiVersion": 3,
+      "persistentPostgreSQLVerified": true,
+      "githubPagesAndStaticCorsVerified": true,
+      "productionMutations": 0,
+      "scope": "Live workflow success: source revision, every static SHA-256, API/CORS and native guest navigation; no production account creation or restart mutation"
+    },
+    "backendPlan": "free",
+    "frontendType": "static_site",
+    "ci": [
+      {
+        "workflow": "Notification Ninja build and publish generated assets",
+        "sha": "a7858226745b7377e9c0e274b9c5ed32852e2bfa",
+        "id": "46785656822",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46785656822",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "workflow": "Notification Ninja live account API smoke",
+        "sha": "a7858226745b7377e9c0e274b9c5ed32852e2bfa",
+        "id": "46785656666",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46785656666",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "workflow": "Notification Ninja checks",
+        "sha": "13430af844952d7c6a9996055aea86b76a6480eb",
+        "id": "46785786941",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46785786941",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "observedAt": "2026-12-02T01:28:50.872591+00:00"
   },
   "unperformed": [
     "Human actor voice recording",

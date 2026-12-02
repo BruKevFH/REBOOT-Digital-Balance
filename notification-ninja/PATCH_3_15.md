@@ -1,6 +1,6 @@
 # Notification Ninja 3.15.0 – Drei Moves. Dein Fokus.
 
-Stand: 2. Dezember 2026. Implementierung und lokale Prüfung abgeschlossen; Veröffentlichungsnachweise werden nach der Abnahme ergänzt.
+Stand: 2. Dezember 2026. Veröffentlicht unter **https://notification-ninja.onrender.com/**, Laufzeit-Revision `a7858226745b7377e9c0e274b9c5ed32852e2bfa`. [Öffentliche Abnahme](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46785656666) und [Build/Download](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46785656822) erfolgreich. Der anschließende Quellstand `13430af844952d7c6a9996055aea86b76a6480eb` ergänzt ausschließlich portable Browserpfade in zwei Prüfscripten; Laufzeit und Assets sind identisch.
 
 ## Schneller spielen
 
@@ -46,3 +46,11 @@ Deutsch und Englisch, schmale Hochformate und Querformate sowie Relaxed, Dark un
 - Spielstände, Backend-Geschäftsregeln, PostgreSQL-Schema, Preise und Freischaltungen werden nicht zurückgesetzt.
 
 **Noch ausständig:** Tests mit echten Jugendlichen und physischen Handys sowie menschliche Sprecheraufnahmen. Dafür liegen ein [konkreter Jugend-/Gerätetest](../docs/quality/real-device-youth-playtest.md) und ein [Sprecherbriefing DE/EN](../docs/quality/nim-human-voice-brief.md) bereit. Die acht vorhandenen Intro-Clips sind weiterhin synthetische Figurenstimmen. Browseremulation belegt weder Akkulaufzeit noch Verhalten jedes realen Geräts. Es wurden keine kostenpflichtigen Ressourcen oder Aufnahmen beauftragt.
+
+## Öffentliche Veröffentlichung
+
+Beide bestehenden Render-Dienste melden die oben genannte Laufzeit-Revision als aktiv. Die kostenlose Konto-API verwendet weiterhin die dauerhafte PostgreSQL-Datenbank. Es wurden keine neuen Ressourcen oder kostenpflichtigen Pläne angelegt.
+
+Die unabhängige öffentliche Abnahme hat alle **87 veröffentlichten Dateien per SHA-256** mit dem getesteten Build verglichen, einschließlich neuer Stylesheets und ZIP. Revision, API v3, dauerhaftes PostgreSQL, Rangliste und Freigabe der Homepage-Origin sind geprüft. **126 öffentliche Browserzustände** bei 360/1280 Pixeln, DE/EN und Relaxed/Dark/Noir bestanden ohne erkannte JavaScript-, Konsolen-, CSP- oder Übersetzungsfehler. Dieser reine Lesetest erstellt keine Produktivkonten und ersetzt nicht den gesondert dokumentierten lokalen Zwei-Konten-/Neustarttest.
+
+Alle zwölf Jobs der [gesamten CI-Prüfung](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46785786941) sind erfolgreich: zehn unabhängige Browser-Suiten, native Komponenten und Datenbank-/Build-/Offline-Prüfungen. Der zunächst gestartete Check des Feature-Commits wurde durch den vollständig geprüften Testpfad-Folgecommit ersetzt. [Maschinenlesbarer Prüfstand](QA_3_15.json).

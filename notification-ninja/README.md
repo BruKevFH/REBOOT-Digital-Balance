@@ -2,7 +2,7 @@
 
 **Aktuell: 3.15.0**. Drei spielbare Moves statt Pflicht-Story, eigene Dojo-Übungen, abgestimmtes Trefferfeedback, kurze NIM-Sprüche, individuelle Skin-Posen und ein bewusster Abschluss. [Änderungen](PATCH_3_15.md) · [Prüfstatus](QA_3_15.json).
 
-Für 3.15 sind 719 Repositorytests mit echtem lokalem PostgreSQL und SQLite sowie der isolierte Konten-/Neustart-Lebenszyklus bestanden. Native Integrations- und Veröffentlichungsnachweise werden in QA_3_15.json ergänzt.
+Version 3.15 ist unter **https://notification-ninja.onrender.com/** veröffentlicht. 719 Repositorytests, 1.232 UI-Zustände und der isolierte Zwei-Konten-/Neustarttest sind bestanden. Die [öffentliche Abnahme](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46785656666) bestätigt alle 87 Dateien, PostgreSQL/API-Zugriff und 126 öffentliche Browserzustände. Alle zwölf [CI-Jobs](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46785786941) sind erfolgreich. Menschliche Sprecheraufnahmen sowie Tests mit echten Jugendlichen und physischen Geräten sind noch ausständig; Vorlagen liegen in `docs/quality/`.
 
 Die Anmeldung wartet innerhalb des Spiels auf die Bereitschaft des getrennten Kontodiensts. Unangemeldete Besucher können Homepage und Gastspiel ohne API-Anfrage öffnen. Bestehende Konten, Datenbank und Gastspielstände werden erhalten. Ein Gastprofil kann nach ausdrücklicher Zustimmung vom alten Webauftritt übernommen werden; Zugangsdaten werden dabei nicht übertragen.
 
