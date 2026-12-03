@@ -1,36 +1,38 @@
 /** Short, authored encouragement. This observer never writes to a run or player profile. */
-export const NIM_COACH_LIMITS=Object.freeze({cooldownMs:18000,maxPerRound:4,maxPerVisit:12,durationMs:3200});
+import {getThrowerLayout} from './throwers.js';
+
+export const NIM_COACH_LIMITS=Object.freeze({cooldownMs:30000,maxPerRound:2,maxPerVisit:6,durationMs:3200});
 
 const COPY=Object.freeze({
   de:Object.freeze({
-    'world-study':'Dein Ziel zuerst. Dann die Ablenkung.',
-    'world-gaming':'Team-Signale behalten. Ablenkungen weg.',
-    'world-sleep':'Ruhig bleiben. Nur Ablenkungen schneiden.',
-    cut:'Zack. Ablenkung weg!',
-    keep:'Gut erkannt. Das darf bleiben.',
-    combo:'Starker Flow. Bleib bei deinem Ziel.',
-    'useful-mistake':'Das war hilfreich. Lass es durch.',
-    'distraction-missed':'Nächster Versuch. Ein gezielter Schnitt.',
-    shield:'Dein Schild hilft. Schau aufs Ziel.',
-    steady:'Ruhige Hand. Klare Entscheidungen.',
-    'steady-sleep':'So ruhig wie ein Mondsee.',
-    'steady-gaming':'Team im Blick. Du bleibst fokussiert.',
-    'steady-study':'Prioritäten klar. Genau dein Ninja-Weg.'
+    'world-study':'Lernziel zuerst. Ablenkungen weg.',
+    'world-gaming':'Team-Signale behalten.',
+    'world-sleep':'Ruhe schützen. Ablenkungen weg.',
+    cut:'Ablenkung weg.',
+    keep:'Gut erkannt. Das bleibt.',
+    combo:'Guter Flow.',
+    'useful-mistake':'Hilfreich: bitte durchlassen.',
+    'distraction-missed':'Nächster Versuch. Gezielt wischen.',
+    shield:'Schild hilft. Ziel im Blick.',
+    steady:'Ruhig und klar.',
+    'steady-sleep':'Ruhig wie ein Mondsee.',
+    'steady-gaming':'Team im Blick.',
+    'steady-study':'Lernziel im Blick.'
   }),
   en:Object.freeze({
-    'world-study':'Your goal first. Then the distraction.',
-    'world-gaming':'Keep team signals. Slice distractions.',
-    'world-sleep':'Stay calm. Slice only distractions.',
-    cut:'Whoosh. Distraction gone!',
-    keep:'Good call. That one stays.',
-    combo:'Great flow. Stick to your goal.',
-    'useful-mistake':'That was useful. Let it through.',
-    'distraction-missed':'Next try. One precise slice.',
-    shield:'Your shield helps. Check your goal.',
-    steady:'Steady hands. Clear decisions.',
-    'steady-sleep':'As calm as a moonlit lake.',
-    'steady-gaming':'Team in sight. You stay focused.',
-    'steady-study':'Clear priorities. That’s your ninja way.'
+    'world-study':'Study first. Slice distractions.',
+    'world-gaming':'Keep team signals.',
+    'world-sleep':'Protect rest. Slice distractions.',
+    cut:'Distraction gone.',
+    keep:'Good call. That stays.',
+    combo:'Great flow.',
+    'useful-mistake':'Useful: let it through.',
+    'distraction-missed':'Next try. One clear slice.',
+    shield:'Shield helps. Stay focused.',
+    steady:'Calm and clear.',
+    'steady-sleep':'Calm as a moonlit lake.',
+    'steady-gaming':'Team in sight.',
+    'steady-study':'Study goal in sight.'
   })
 });
 const contextOf=value=>['study','gaming','sleep'].includes(value)?value:'study';
@@ -101,7 +103,7 @@ export function createNimCoach({now=()=>globalThis.performance?.now?.()??Date.no
  * Hide it when a pause, time gate, guide, or menu opens; show only while playing.
  * Voice playback deliberately remains separate and opt-in.
  */
-export function createNimCoachView({container,getLanguage=()=> 'de',portrait='',setTimer=setTimeout,clearTimer=clearTimeout}={}){
+export function createNimCoachView({container,getLanguage=()=> 'de',getActors=()=>[],portrait='',setTimer=setTimeout,clearTimer=clearTimeout}={}){
   if(!container?.ownerDocument||typeof container.replaceChildren!=='function')throw new TypeError('NIM coach needs a DOM container.');
   const doc=container.ownerDocument,node=doc.createElement('aside'),icon=doc.createElement('span'),text=doc.createElement('span');
   let current=null,timer=null,disposed=false;
@@ -111,18 +113,57 @@ export function createNimCoachView({container,getLanguage=()=> 'de',portrait='',
   // Portrait is the caller's own trusted SVG, never account or server content.
   if(portrait)icon.innerHTML=portrait;else icon.textContent='✦';
   text.className='nim-coach-line';node.append(icon,text);container.replaceChildren(node);
-  function hide(){clearTimer(timer);timer=null;current=null;node.hidden=true;text.textContent='';}
+  function hide(){if(timer!==null)clearTimer(timer);timer=null;current=null;if(!node.hidden)node.hidden=true;if(text.textContent)text.textContent='';}
+  function place(){
+    if(disposed||node.hidden)return false;
+    node.style.removeProperty('left');node.style.removeProperty('top');node.style.removeProperty('bottom');node.dataset.placement='lower-left';
+    const canvas=doc.getElementById('world'),arena=canvas?.getBoundingClientRect();
+    if(!arena?.width||!arena.height)return true;
+    const caption=node.getBoundingClientRect(),gap=8;
+    const source=getActors(),count=Array.isArray(source)?source.length:0;
+    // The full authored silhouette, including headwear, scarf, raised gloves and
+    // planted feet throughout throwing/celebration. Reserve every difficulty if
+    // the renderer has not painted the new round yet. Coordinates never alter it.
+    const difficulties=count===1?['easy']:count===2?['normal']:count===3?['hard']:['easy','normal','hard'];
+    const actors=difficulties.flatMap(difficulty=>getThrowerLayout(canvas.clientWidth||arena.width,canvas.clientHeight||arena.height,difficulty));
+    const occupied=actors.map(actor=>({left:arena.left+actor.x-(actor.facing===1?220:145)*actor.scale,right:arena.left+actor.x+(actor.facing===1?145:220)*actor.scale,top:arena.top+actor.y-335*actor.scale,bottom:arena.top+actor.y+15*actor.scale}));
+    for(const element of doc.querySelectorAll('.hud-top,.hud-sidebar,#stop-button,.effect-chips,.super-dock,.super-ready-hint,#boss-hud,.boss-cue,.context-announcement.visible,.combo-pop.visible,.toast-root.visible')){
+      if(element.checkVisibility?.({checkVisibilityCSS:true,checkOpacity:true})===false)continue;
+      const rect=element.getBoundingClientRect();if(rect.width&&rect.height)occupied.push(rect);
+    }
+    const safe={left:Math.max(gap,arena.left),right:Math.min(doc.documentElement.clientWidth-gap,arena.right),top:Math.max(gap,arena.top+gap),bottom:Math.min(doc.documentElement.clientHeight-gap,arena.bottom-gap)};
+    const clear=(left,top)=>left>=safe.left&&left+caption.width<=safe.right&&top>=safe.top&&top+caption.height<=safe.bottom&&!occupied.some(rect=>left<rect.right+gap&&left+caption.width>rect.left-gap&&top<rect.bottom+gap&&top+caption.height>rect.top-gap);
+    if(clear(caption.left,caption.top))return true;
+    // Try the upper-left edge first, then the opposite edge. Visible wave cues
+    // and controls move the candidate below themselves; no cue is covered.
+    const rows=[safe.top,...occupied.map(rect=>rect.bottom+gap)].sort((a,b)=>a-b);
+    for(const [side,left] of [['upper-left',safe.left+gap],['upper-right',safe.right-caption.width-gap]])for(const top of rows){
+      if(!clear(left,top))continue;
+      node.style.left=`${left}px`;node.style.top=`${top}px`;node.style.bottom='auto';node.dataset.placement=side;return true;
+    }
+    return false;
+  }
+  function reposition(){if(current&&!node.hidden&&!place())hide();}
+  const win=doc.defaultView,resize=win?.ResizeObserver?new win.ResizeObserver(reposition):null,changes=win?.MutationObserver?new win.MutationObserver(reposition):null;
+  if(resize&&doc.getElementById('world'))resize.observe(doc.getElementById('world'));
+  if(changes){
+    for(const target of [doc.getElementById('hud'),doc.getElementById('arena')||doc.getElementById('world')?.parentElement])if(target)changes.observe(target,{attributes:true,childList:true,subtree:true,attributeFilter:['class','hidden','open']});
+    if(doc.body)changes.observe(doc.body,{attributes:true,attributeFilter:['class','style','data-comfort-hand']});
+  }
+  win?.addEventListener('resize',reposition,{passive:true});
   function show(line){
     if(disposed||!line)return false;
     const translated=getNimCoachLine(line.id,{context:line.context,language:getLanguage()});if(!translated)return false;
     hide();current=translated;text.textContent=`NIM: ${translated.text}`;node.lang=translated.language;node.dataset.nimCoach=translated.id;node.hidden=false;
+    if(!place()){hide();return false;}
     timer=setTimer(hide,NIM_COACH_LIMITS.durationMs);return true;
   }
   function setLanguage(){
     if(!current||disposed)return;
     const translated=getNimCoachLine(current.id,{context:current.context,language:getLanguage()});
     current=translated;text.textContent=`NIM: ${translated.text}`;node.lang=translated.language;
+    reposition();
   }
-  function destroy(){if(disposed)return;hide();disposed=true;node.remove();}
+  function destroy(){if(disposed)return;hide();disposed=true;resize?.disconnect();changes?.disconnect();win?.removeEventListener('resize',reposition);node.remove();}
   return Object.freeze({show,hide,setLanguage,destroy,getState:()=>({visible:!node.hidden&&!disposed,line:current?{...current}:null})});
 }

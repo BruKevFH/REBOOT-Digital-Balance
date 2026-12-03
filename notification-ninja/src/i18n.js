@@ -12,9 +12,11 @@ import {EN_LEGEND,LEGEND_PATTERNS} from './locales/en-legend.js';
 import {EN_REFLECTION} from './locales/en-reflection.js';
 import {EN_ARCADE} from './locales/en-arcade.js';
 import {EN_V2} from './locales/en-v2.js';
+import {EN_PLAYFLOW} from './locales/en-playflow.js';
 
 const normalize=text=>String(text).replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\s+/gu,' ').trim();
 const EN_ADDITIONAL_UI={
+  "Spiel-Design":"Game theme",
   "Dojo-Move üben":"Practise a dojo move",
   "Wähle dein nächstes Dojo":"Choose your next dojo",
   "Die Symbole helfen dir. Danach entscheidest du selbst.":"The symbols help you. After that, you decide.",
@@ -57,7 +59,7 @@ const EN_ADDITIONAL_UI={
   'Stark! Gute Entscheidungen laden deine Super erneut auf. Im Basar kannst du vor deiner nächsten neuen Runde eine andere Super ausrüsten.':'Great! Good decisions recharge your Super. You can equip a different Super in the bazaar before your next new round.',
   '60 oder 180 richtige Entscheidungen – dein neuer Ninja-Look wartet im Profil.':'60 or 180 correct decisions — your new ninja look is waiting in your profile.'
 };
-const dictionary=new Map(Object.entries({...EN_GAME,...EN_EXPANSION,...EN_UI,...EN_PORTAL,...EN_HOME,...EN_PDF,...EN_ACCOUNTS,...EN_SETTINGS,...EN_CAMPAIGN,...EN_LEGEND,...EN_REFLECTION,...EN_ARCADE,...EN_V2,...EN_ADDITIONAL_UI}).map(([de,en])=>[normalize(de),en]));
+const dictionary=new Map(Object.entries({...EN_GAME,...EN_EXPANSION,...EN_UI,...EN_PORTAL,...EN_HOME,...EN_PDF,...EN_ACCOUNTS,...EN_SETTINGS,...EN_CAMPAIGN,...EN_LEGEND,...EN_REFLECTION,...EN_ARCADE,...EN_V2,...EN_PLAYFLOW,...EN_ADDITIONAL_UI}).map(([de,en])=>[normalize(de),en]));
 const patterns=[...PORTAL_PATTERNS,...LEGEND_PATTERNS,...CAMPAIGN_PATTERNS,...ACCOUNT_PATTERNS,...SETTINGS_PATTERNS,...PDF_PATTERNS,...UI_PATTERNS,...GAME_PATTERNS,...HOME_PATTERNS];
 const missing=new Set(),cache=new Map(),roots=new Set(),subscribers=new Set();
 const textSources=new WeakMap(),attributeSources=new WeakMap();
@@ -109,28 +111,50 @@ function updateText(node){
   if(!node.parentElement||node.parentElement.closest(ignored))return;
   const current=node.nodeValue;if(!current?.trim())return;
   let item=textSources.get(node);
+  if(item&&current===item.rendered&&(item.literal||item.language===language))return;
   if(!item||current!==item.rendered)item={source:current,rendered:current};
   const rendered=tr(item.source);if(rendered!==current)node.nodeValue=rendered;
-  item.rendered=rendered;textSources.set(node,item);
+  item.rendered=rendered;item.language=language;textSources.set(node,item);
 }
-function updateAttributes(element){
+/** Write plain authored copy directly in the active language, retaining its source. */
+export function setLocalizedText(element,source,{literal=false}={}){
+  if(!element)return;
+  source=String(source??'');
+  const excluded=element.closest?.(ignored),rendered=literal||excluded?source:tr(source);
+  let node=element.firstChild;
+  if(node?.nodeType===3&&element.childNodes.length===1){if(node.nodeValue!==rendered)node.nodeValue=rendered;}
+  else{if(element.textContent!==rendered||element.childNodes.length>0)element.textContent=rendered;node=element.firstChild;}
+  if(node?.nodeType===3&&element.childNodes.length===1)textSources.set(node,{source,rendered,language:excluded?null:language,literal});
+}
+/** Write canonical authored copy once, directly in the active language. */
+export function setLocalizedAttribute(element,name,source){
+  if(!element)return;
+  let records=attributeSources.get(element);if(!records){records=new Map();attributeSources.set(element,records);}
+  source=String(source??'');
+  const excluded=element.closest?.(ignored),rendered=excluded?source:tr(source);
+  if(element.getAttribute(name)!==rendered)element.setAttribute(name,rendered);
+  records.set(name,{source,rendered,language:excluded?null:language});
+}
+function updateAttributes(element,names=attributes){
   if(element.closest?.(ignored))return;
   let records=attributeSources.get(element);if(!records){records=new Map();attributeSources.set(element,records);}
-  for(const name of attributes){
-    const current=element.getAttribute(name);if(current===null)continue;
+  for(const name of names){
+    if(name==='content')continue;
+    const current=element.getAttribute(name);if(current===null){records.delete(name);continue;}
     let item=records.get(name);if(!item||current!==item.rendered)item={source:current,rendered:current};
+    if(current===item.rendered&&item.language===language)continue;
     const rendered=tr(item.source);if(rendered!==current)element.setAttribute(name,rendered);
-    item.rendered=rendered;records.set(name,item);
+    item.rendered=rendered;item.language=language;records.set(name,item);
   }
   if(element.tagName==='META'&&element.name==='description'){
     const current=element.content;let item=records.get('content');if(!item||current!==item.rendered)item={source:current,rendered:current};
-    element.content=tr(item.source);item.rendered=element.content;records.set('content',item);
+    const rendered=tr(item.source);if(current!==rendered)element.content=rendered;item.rendered=rendered;item.language=language;records.set('content',item);
   }
 }
 export function localizeDOM(root=globalThis.document){
   if(!root)return;
   const document=root.ownerDocument||root;
-  if(document.documentElement)document.documentElement.lang=language;
+  if(document.documentElement&&document.documentElement.lang!==language)document.documentElement.lang=language;
   if(root.nodeType===3){updateText(root);return;}
   if(root.nodeType===1){if(root.closest?.(ignored))return;updateAttributes(root);}
   for(const element of root.querySelectorAll?.('[title],[aria-label],[aria-description],[placeholder],[alt],meta[name="description"]')||[])updateAttributes(element);
@@ -140,23 +164,40 @@ export function localizeDOM(root=globalThis.document){
 }
 export function observeTranslations(root=globalThis.document){
   if(!root||typeof MutationObserver==='undefined')return()=>{};
-  localizeDOM(root);const pending=new Set();let queued=false;
+  localizeDOM(root);const pending=new Set(),pendingAttributes=new Map();let queued=false,active=true;
   const observer=new MutationObserver(records=>{
     for(const record of records){
       if(record.type==='childList'){for(const added of record.addedNodes)pending.add(added);}
-      else pending.add(record.target);
+      else if(record.type==='characterData'){
+        // A translation's own nodeValue write already has its canonical source.
+        if(textSources.get(record.target)?.rendered!==record.target.nodeValue)pending.add(record.target);
+      }else{
+        const element=record.target,name=record.attributeName,source=attributeSources.get(element);
+        const current=element.getAttribute(name);
+        if(current===null){source?.delete(name);continue;}
+        if(source?.get(name)?.rendered===current)continue;
+        if(!pendingAttributes.has(element))pendingAttributes.set(element,new Set());
+        pendingAttributes.get(element).add(name);
+      }
     }
-    if(queued||!pending.size)return;queued=true;
-    queueMicrotask(()=>{queued=false;for(const node of pending){if(node.isConnected)localizeDOM(node);}pending.clear();});
+    if(queued||(!pending.size&&!pendingAttributes.size))return;queued=true;
+    queueMicrotask(()=>{
+      queued=false;if(!active)return;
+      // An added subtree already covers all of its added descendants and attributes.
+      const covered=node=>{for(let parent=node.parentNode;parent;parent=parent.parentNode)if(pending.has(parent))return true;return false;};
+      for(const node of pending)if(node.isConnected&&!covered(node))localizeDOM(node);
+      for(const [element,names]of pendingAttributes)if(element.isConnected&&!pending.has(element)&&!covered(element))updateAttributes(element,names);
+      pending.clear();pendingAttributes.clear();
+    });
   });
-  observer.observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attributes});
+  observer.observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:[...attributes,'content']});
   const registration={root,observer};roots.add(registration);
-  return()=>{observer.disconnect();roots.delete(registration);};
+  return()=>{active=false;observer.disconnect();pending.clear();pendingAttributes.clear();roots.delete(registration);};
 }
 function changeLanguage(next){
   if(next===language)return;language=next;cache.clear();missing.clear();
   for(const {root}of roots)localizeDOM(root);
-  if(typeof document!=='undefined')document.documentElement.lang=language;
+  if(typeof document!=='undefined'&&document.documentElement.lang!==language)document.documentElement.lang=language;
   for(const subscriber of subscribers)subscriber(language);
 }
 export function setLanguage(next){if(next!=='de'&&next!=='en')return false;changeLanguage(next);updatePreferences({language:next});return true;}

@@ -24,6 +24,11 @@ export function updatePreferences(patch,{storage=defaultStorage()}={}){
   for(const field of ['calmEffects','muted','screenShake'])if(typeof patch?.[field]==='boolean')safe[field]=patch[field];
   for(const field of ['musicVolume','effectsVolume'])if(typeof patch?.[field]==='number'&&Number.isFinite(patch[field]))safe[field]=patch[field];
   const next=normalizePreferences({...previous,...safe});
+  if(Object.keys(PREFERENCE_DEFAULTS).every(field=>next[field]===previous[field])){
+    // Migrate old/unsafe stored shapes once, without broadcasting a false change.
+    try{const raw=storage?.getItem(PREFERENCES_KEY),serialized=JSON.stringify(next);if(raw!==null&&raw!==undefined&&raw!==serialized)storage.setItem(PREFERENCES_KEY,serialized);}catch{}
+    return {...previous};
+  }
   try{if(!storage)throw new Error('unavailable');storage.setItem(PREFERENCES_KEY,JSON.stringify(next));if(storage===fallbackStorage){fallback=null;fallbackStorage=null;}}catch{fallback={...next};fallbackStorage=storage;}
   for(const listener of listeners)listener({...next});
   return {...next};

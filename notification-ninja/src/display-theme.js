@@ -1,4 +1,5 @@
 /** Device-only interface palette; never part of account gameplay or wallet state. */
+import {setLocalizedAttribute} from './i18n.js';
 export const THEME_KEY='notification-ninja:ui-theme:v1';
 export const THEMES=Object.freeze(['relaxed','dark','noir']);
 const titles=Object.freeze({relaxed:'Relaxed',dark:'Dark',noir:'Noir'});
@@ -12,23 +13,23 @@ export function applyTheme(theme=getTheme()){
  current=safe(theme);
  const doc=globalThis.document;
  if(!doc?.documentElement)return current;
- doc.documentElement.dataset.ninjaTheme=current;
+ if(doc.documentElement.dataset.ninjaTheme!==current)doc.documentElement.dataset.ninjaTheme=current;
  for(const b of doc.querySelectorAll('button[data-ninja-theme]')){
    const selected=b.dataset.ninjaTheme===current;
-   b.setAttribute('aria-pressed',String(selected));
-   b.classList.toggle('is-chosen',selected);
+   if(b.getAttribute('aria-pressed')!==String(selected))b.setAttribute('aria-pressed',String(selected));
+   if(b.classList.contains('is-chosen')!==selected)b.classList.toggle('is-chosen',selected);
  }
  for(const b of doc.querySelectorAll('[data-theme-cycle]')){
-   b.setAttribute('aria-label','Design wechseln: '+titles[current]+'. Nächstes Design');
-   b.title='Design: '+titles[current]+' · wechseln';
-   const text=b.querySelector('[data-theme-label]');if(text)text.textContent=titles[current];
+   setLocalizedAttribute(b,'aria-label','Design wechseln: '+titles[current]+'. Nächstes Design');
+   setLocalizedAttribute(b,'title','Design: '+titles[current]+' · wechseln');
+   const text=b.querySelector('[data-theme-label]');if(text&&text.textContent!==titles[current])text.textContent=titles[current];
  }
  return current;
 }
 export function setTheme(theme,store=storage()){
  if(!THEMES.includes(theme))return false;
  current=theme;
- try{store?.setItem(THEME_KEY,theme);}catch{}
+ try{if(store?.getItem(THEME_KEY)!==theme)store?.setItem(THEME_KEY,theme);}catch{}
  applyTheme(theme);
  return true;
 }

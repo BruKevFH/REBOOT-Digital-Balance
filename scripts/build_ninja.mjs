@@ -1,4 +1,4 @@
-/* Release 3.15.0: bundle the playable entry and record bounded presentation features. */
+/* Release 3.16.0: bundle the playable entry and record bounded presentation features. */
 import {build} from 'esbuild';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
@@ -7,6 +7,7 @@ import {SKILLS,SUPERS,ACHIEVEMENTS,WORLDS,BACKGROUNDS,DIFFICULTIES} from '../not
 import {SKINS} from '../notification-ninja/src/skin-catalog.js';
 import {SKIN_RARITIES} from '../notification-ninja/src/skin-presentation.js';
 import {SKIN_MOTION} from '../notification-ninja/src/skin-motion.js';
+import {NINJA_SOLE_Y} from '../notification-ninja/src/ninja-grounding.js';
 import {INTRO_DURATION} from '../notification-ninja/src/ninja-intro.js';
 import {QUICKSTART_STEPS} from '../notification-ninja/src/ninja-quickstart.js';
 import {DOJO_EXERCISES} from '../notification-ninja/src/dojo-exercises.js';
@@ -31,7 +32,7 @@ await mkdir('notification-ninja/dist',{recursive:true});
 await build({entryPoints:['notification-ninja/src/home.js'],bundle:true,format:'iife',target:['es2020'],outfile:'notification-ninja/dist/home.js',minify:true,legalComments:'eof',sourcemap:false,logLevel:'info'});
 await build({entryPoints:['notification-ninja/src/main.js'],bundle:true,format:'iife',target:['es2020'],outfile:'notification-ninja/dist/ninja.js',minify:true,legalComments:'eof',sourcemap:false,logLevel:'info'});
 await writeFile('notification-ninja/dist/build.json',JSON.stringify({
-  name:'Notification Ninja',version:'3.15.0',engine:'Canvas 2D / Web Audio',style:'Sakura indie dojo',
+  name:'Notification Ninja',version:'3.16.0',engine:'Canvas 2D / Web Audio',style:'Sakura indie dojo',
   sharedPlayMenu:true,illustrationAtlas:true,illustratedScenes:true,senseiScenarios:12,notificationCodex:true,
   dressingRoom:true,missionDetailsSheet:true,deviceHandedness:true,roundCoaching:true,illustratedRoomArt:true,
   villageMap:true,logo:'assets/indie-wordmark.png',languages:['de','en'],guestPlay:true,
@@ -52,6 +53,8 @@ await writeFile('notification-ninja/dist/build.json',JSON.stringify({
   dojoPractice:{contexts:Object.keys(DOJO_EXERCISES),optional:true,ranked:false,rewards:false,affectsCoreRules:false},
   nimCoach:{source:'authored-context-lines',...NIM_COACH_LIMITS,humanRecorded:false},
   impactFeedback:{scope:'presentation-only',maxMarks:IMPACT_LIMITS.marks,markLifetimeSeconds:IMPACT_LIMITS.lifetime,debrisHoldSeconds:IMPACT_LIMITS.hold,maxDebrisHoldSeconds:IMPACT_LIMITS.comboHold,liveTargetsPaused:false},
+  grounding:{scope:'presentation-only',fixedSoles:true,soleOffset:NINJA_SOLE_Y,throwPhysicsChanged:false,masterForecourt:true},
+  languageUpdates:'in-place-dom-patch',hudUpdates:'localized-changes-only',activeRoundGuides:'nonblocking',briefing:'visual-example-pair',
   skinMotion:{outfits:Object.keys(SKIN_MOTION).length,sharedSilhouette:'canvas-svg',reducedMotion:true,cosmeticOnly:true},
   devicePlaytime:true,playtimeReminders:{available:false,replacedBy:'session-budget'},
   sessionBudget:{requiredOnEntry:true,minMinutes:1,maxMinutes:SESSION_BUDGET_MAX_MINUTES,presets:[...SESSION_BUDGET_MINUTES],expires:'blocking-choice',counts:'foreground-including-menus',storedAcrossEntries:false,warningBeforeExpiry:true,departureRecap:true},

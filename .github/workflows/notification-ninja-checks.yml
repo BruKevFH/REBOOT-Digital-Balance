@@ -21,6 +21,8 @@ on:
       - 'scripts/check_ninja_account_audit.mjs'
       - 'scripts/check_ninja_313.cjs'
       - 'scripts/check_ninja_315.cjs'
+      - 'scripts/check_ninja_ui_switch.cjs'
+      - 'scripts/check_ninja_playflow.cjs'
       - 'scripts/check_nim_coach.cjs'
       - 'scripts/ninja_browser_session.cjs'
       - 'scripts/check_ninja_auto_ranking.cjs'
@@ -52,6 +54,8 @@ on:
       - 'scripts/check_ninja_account_audit.mjs'
       - 'scripts/check_ninja_313.cjs'
       - 'scripts/check_ninja_315.cjs'
+      - 'scripts/check_ninja_ui_switch.cjs'
+      - 'scripts/check_ninja_playflow.cjs'
       - 'scripts/check_nim_coach.cjs'
       - 'scripts/ninja_browser_session.cjs'
       - 'scripts/check_ninja_auto_ranking.cjs'
@@ -187,7 +191,7 @@ jobs:
       contents: read
     strategy:
       fail-fast: false
-      max-parallel: 10
+      max-parallel: 12
       matrix:
         suite:
           - check_ninja_portal
@@ -198,6 +202,8 @@ jobs:
           - check_ninja_all_pages
           - check_ninja_313
           - check_ninja_315
+          - check_ninja_ui_switch
+          - check_ninja_playflow
           - check_ninja_auto_ranking
           - check_ninja_compact
     env:
@@ -270,3 +276,8 @@ jobs:
         run: node scripts/check_nim_coach.cjs
       - name: Time warnings, blocking expiry and real recap contract
         run: node tests/ninja-session-budget-browser.cjs
+
+      - name: Grounded boots, shadows and unchanged throws
+        run: node tests/ninja-grounding-browser.cjs
+      - name: Language patches retain live controls, drafts and disclosure state
+        run: node tests/ninja-view-patch-browser.cjs

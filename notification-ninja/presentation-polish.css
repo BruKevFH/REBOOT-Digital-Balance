@@ -218,3 +218,10 @@ html:is([data-ninja-theme=dark],[data-ninja-theme=noir]) body .panel .nn-career-
 .account-connection-note{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:16px 0;padding:14px 16px;border:2px solid var(--iv-stroke);border-radius:14px;background:var(--nn-card-alt);color:var(--nn-text)}
 .account-connection-note>span{flex:1 1 180px;font-weight:800}
 .account-connection-note>.btn{min-height:44px}
+
+/* A glanceable example pair replaces repeated briefing paragraphs. */
+.briefing-decision-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.briefing-decision-pair>div{display:grid;grid-template-columns:28px minmax(0,1fr);align-content:start;gap:3px 7px;padding:12px;border:2px solid currentColor;border-radius:14px;background:var(--nn-paper,#fff7e5)}
+.briefing-decision-pair>div>span{grid-row:span 2;font-size:23px;font-weight:900}.briefing-decision-pair small{font-weight:900}.briefing-decision-pair strong{font-size:clamp(12px,1.3vw,16px);line-height:1.35;overflow-wrap:anywhere}
+html[data-ninja-theme=dark] .briefing-decision-pair>div{background:#173b40;color:#fff4d6}html[data-ninja-theme=noir] .briefing-decision-pair>div{background:#202326;color:#fff9e8}
+@media(max-width:380px){.briefing-decision-pair{gap:7px}.briefing-decision-pair>div{padding:9px;grid-template-columns:22px minmax(0,1fr);gap:3px 5px}}

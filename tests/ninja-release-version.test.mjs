@@ -5,6 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {SKILLS,SUPERS,ACHIEVEMENTS} from '../notification-ninja/src/progression.js';
 import {SKINS} from '../notification-ninja/src/skin-catalog.js';
 import {SKIN_RARITIES} from '../notification-ninja/src/skin-presentation.js';
+import {NINJA_SOLE_Y} from '../notification-ninja/src/ninja-grounding.js';
 import {INTRO_DURATION} from '../notification-ninja/src/ninja-intro.js';
 import {QUICKSTART_STEPS,createNinjaQuickstartModel} from '../notification-ninja/src/ninja-quickstart.js';
 import {DOJO_EXERCISES,createDojoExerciseModel} from '../notification-ninja/src/dojo-exercises.js';
@@ -21,9 +22,9 @@ test('release version, homepage download links, SW cache and packaged filename a
   const sw=readFileSync(root+'sw.js','utf8');
   const index=readFileSync(root+'index.html','utf8');
   const script=readFileSync('scripts/package_ninja.py','utf8');
-  assert.equal(version,'3.15.0');
+  assert.equal(version,'3.16.0');
   assert(sw.includes('${PREFIX}'+version));
-  assert.equal((index.match(/downloads\/Notification-Ninja-3\.15\.0\.zip/g)||[]).length,2);
+  assert.equal((index.match(/downloads\/Notification-Ninja-3\.16\.0\.zip/g)||[]).length,2);
 
   assert(script.includes("NAME='Notification-Ninja-"+version+"'"));
 });
@@ -31,6 +32,8 @@ test('release version, homepage download links, SW cache and packaged filename a
 test('release metadata matches the expanded canonical catalogs and implemented online/device features',()=>{
   const metadata=JSON.parse(readFileSync(root+'dist/build.json','utf8'));
   assert.deepEqual([metadata.skills,metadata.supers,metadata.achievements,metadata.skins],[SKILLS.length,SUPERS.length,ACHIEVEMENTS.length,SKINS.length]);
+  assert.deepEqual(metadata.grounding,{scope:'presentation-only',fixedSoles:true,soleOffset:NINJA_SOLE_Y,throwPhysicsChanged:false,masterForecourt:true});
+  assert.equal(metadata.languageUpdates,'in-place-dom-patch');assert.equal(metadata.activeRoundGuides,'nonblocking');
   assert.equal(metadata.skinRarities,Object.keys(SKIN_RARITIES).length);assert.deepEqual(metadata.rarityTiers,Object.keys(SKIN_RARITIES));
   assert.equal(metadata.skillTree,'bazaar-abilities');assert.equal(metadata.intro,'original-canvas-cinematic');assert.equal(metadata.introDurationSeconds,INTRO_DURATION);
   assert.equal(metadata.devicePlaytime,true);assert.deepEqual(metadata.playtimeReminders,{available:false,replacedBy:'session-budget'});assert.equal(metadata.sessionBudget.requiredOnEntry,true);assert.equal(metadata.sessionBudget.expires,'blocking-choice');assert.equal(metadata.sessionBudget.storedAcrossEntries,false);assert.equal(metadata.narration,'bundled-character-audio-de-en');

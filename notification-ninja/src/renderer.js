@@ -3,6 +3,7 @@ import { CONTENT } from './game.js';
 import {skinPresentation} from './skin-presentation.js';
 import {skinMotion,skinSilhouetteSVG,drawSkinSilhouette,SKIN_MOTION} from './skin-motion.js';
 import {createImpactFeedback} from './impact-feedback.js';
+import {ninjaGrounding,NINJA_SOLE_Y} from './ninja-grounding.js';
 import { tr } from './i18n.js';
 import { getThrowerLayout, getThrowerPose, getThrowScale, isThrowReady, THROW_RECOVERY } from './throwers.js';
 const CONTENT_LOOKUP=new Map(CONTENT.map(content=>[content.id,content]));
@@ -264,24 +265,36 @@ export function createRenderer(canvas){
     for(const [x,y,s]of[[.16,.42,.21],[.81,.53,.21],[.48,.84,.35]]){cloud(c,width*x,height*y,width*s,'#e9dce0');oval(c,width*x,height*(y-.02),width*s*.72,height*.035,'#c3c1ce');polygon(c,[[width*(x-s*.42),height*(y+.015)],[width*(x+s*.37),height*(y+.015)],[width*(x+s*.12),height*(y+.18)],[width*(x-s*.18),height*(y+.135)]],'#b4a4c2');cloud(c,width*x,height*(y+.035),width*s*.8,'#e6d9df');}
     const ax=width*.22,bx=width*.65,y=height*.62;line(c,[[ax,y+height*.15],[ax,y-height*.14]],'#ae8a98',5);line(c,[[bx,y+height*.15],[bx,y-height*.13]],'#ae8a98',5);c.beginPath();c.moveTo(ax,y-height*.1);c.quadraticCurveTo(width*.43,y+height*.24,bx,y-height*.1);c.quadraticCurveTo(width*.42,y+height*.14,ax,y-height*.1);c.fillStyle='#d6b6bd';c.fill();c.strokeStyle='#a889a4';c.lineWidth=2;c.stroke();c.save();c.translate(width*.44,y+height*.065);c.scale(Math.min(width,height)*.001,Math.min(width,height)*.001);c.rotate(.14);illustration(c,'teddy','#dfb78c',{});c.restore();for(let i=0;i<5;i++)cloud(c,width*(.08+i*.24),height*(.95+(i%2)*.025),width*.08,'#e8dbe0');
   }
+  function drawNinjaGround(ground,state){
+    const mode=state.mode==='master'||state.levelIndex===3?'master':modeOf(state);
+    const ink={study:'#3b3028',gaming:'#071429',sleep:'#10192c',master:'#16372f'}[mode];
+    ctx.save();ctx.translate(ground.x,ground.groundY);ctx.scale(ground.scale*ground.facing,ground.scale);
+    // The soft cast shadow belongs to the room, never to the animated torso.
+    // Tight contact patches meet the boot outlines; no elevated disks or podiums.
+    oval(ctx,-5,2.3,65,8,rgba(ink,.13));oval(ctx,-2,1.3,52,5.1,rgba(ink,.13));
+    oval(ctx,-28.5,0,20.5,3.2,rgba(ink,.48));oval(ctx,29.5,0,20.5,3.2,rgba(ink,.48));
+    ctx.restore();
+  }
   function ninja(time,state={},actor=null,pose=null){
     const id=playerSkin(typeof state.skin==='string'?state.skin:state.skin?.id),palette=PLAYER_PALETTES[id],arena=Boolean(actor);
     const acting=skinMotion(id,{time,reducedMotion,calmEffects:state.calmEffects===true});
     const celebration=arena?comboBursts.at(-1):null,celebrate=celebration?(reducedMotion?.65:Math.sin(clamp((1-celebration.life/celebration.total)*1.6,0,1)*Math.PI)):0;
     if(reducedMotion)time=0;
     const scale=arena?actor.scale:state.previewStudio?Math.min(width*.78,height*.64)/310:state.shopPreview?Math.min(width*.78,height*.86)/310:Math.min(width*.33,height*.72)/310,x=arena?actor.x:state.shopPreview?width*.5:width<600?width*.83:width*.79,y=arena?actor.y:state.previewStudio?height*.84:state.shopPreview?height*.94:height*.81;
-    ctx.save();ctx.translate(x,y+(arena?pose.crouch*scale:0));ctx.scale(scale*(arena?actor.facing:1),scale);ctx.lineJoin='round';ctx.lineCap='round';ctx.lineWidth=5;
+    const ground=ninjaGrounding({x,y,scale,facing:arena?actor.facing:1},arena?pose.crouch:0),feet=ground.feetOffset;
+    drawNinjaGround(ground,state);
+    ctx.save();ctx.translate(x,y+ground.bodyOffset*scale);ctx.scale(scale*(arena?actor.facing:1),scale);ctx.lineJoin='round';ctx.lineCap='round';ctx.lineWidth=5;
     if(celebration){
       ctx.save();ctx.globalAlpha=.12+celebrate*.18;const aura=celebration.milestone===50?GOLD:celebration.milestone===25?'#84bdb3':CORAL;
       for(let i=0;i<(celebration.milestone===50?8:5);i++){const angle=i*TAU/(celebration.milestone===50?8:5)+(reducedMotion?0:time*.35),rx=85+celebrate*18,ry=116+celebrate*12;star(ctx,Math.cos(angle)*rx,-157+Math.sin(angle)*ry,9+celebrate*5,aura,4,angle);}ctx.restore();
     }
-    oval(ctx,0,12,65,12,rgba(INK,.17));oval(ctx,0,11,43,6,rgba(INK,.12));
     // Authored backpieces and acting are identical in the wardrobe and the arena.
     drawSkinSilhouette(ctx,id,palette,{time,reducedMotion,calmEffects:state.calmEffects===true});
     // Compact cloth trousers and soft boots keep the large hood unmistakably chibi.
-    ctx.beginPath();ctx.moveTo(-31,-91);ctx.quadraticCurveTo(-45,-65,-45,-27);ctx.quadraticCurveTo(-42,-10,-22,-14);ctx.lineTo(-3,-62);ctx.lineTo(14,-17);ctx.quadraticCurveTo(37,-9,42,-28);ctx.lineTo(28,-92);ctx.closePath();ctx.fillStyle=palette.dark;ctx.fill();ctx.strokeStyle=INK;ctx.stroke();
-    line(ctx,[[-30,-73],[-33,-39]],rgba(palette.arm,.7),5);line(ctx,[[21,-70],[29,-40]],rgba(palette.arm,.7),5);
-    rect(ctx,-49,-28,41,30,palette.dark,INK,12);rect(ctx,9,-28,41,30,palette.dark,INK,12);line(ctx,[[-40,-16],[-19,-16]],palette.light,4);line(ctx,[[19,-16],[40,-16]],palette.light,4);
+    // Hips keep the shared throwing pose; flexible knees meet stationary boots.
+    ctx.beginPath();ctx.moveTo(-31,-91);ctx.quadraticCurveTo(-45,-65+feet*.4,-45,-27+feet);ctx.quadraticCurveTo(-42,-10+feet,-22,-14+feet);ctx.lineTo(-3,-62);ctx.lineTo(14,-17+feet);ctx.quadraticCurveTo(37,-9+feet,42,-28+feet);ctx.lineTo(28,-92);ctx.closePath();ctx.fillStyle=palette.dark;ctx.fill();ctx.strokeStyle=INK;ctx.stroke();
+    line(ctx,[[-30,-73],[-33,-39+feet]],rgba(palette.arm,.7),5);line(ctx,[[21,-70],[29,-40+feet]],rgba(palette.arm,.7),5);
+    rect(ctx,-49,ground.bootTop,41,ground.bootHeight,palette.dark,INK,12);rect(ctx,9,ground.bootTop,41,ground.bootHeight,palette.dark,INK,12);line(ctx,[[-40,-18+feet],[-19,-18+feet]],palette.light,4);line(ctx,[[19,-18+feet],[40,-18+feet]],palette.light,4);
     const cloth=ctx.createLinearGradient(-32,-171,32,-77);cloth.addColorStop(0,palette.arm);cloth.addColorStop(.55,palette.body);cloth.addColorStop(1,palette.hood);
     ctx.beginPath();ctx.moveTo(-34,-167);ctx.quadraticCurveTo(-56,-139,-45,-86);ctx.quadraticCurveTo(-1,-55,44,-86);ctx.quadraticCurveTo(53,-139,31,-167);ctx.closePath();ctx.fillStyle=cloth;ctx.fill();ctx.strokeStyle=INK;ctx.stroke();
     canvasTailoring(ctx,id);
@@ -359,7 +372,7 @@ export function createRenderer(canvas){
       polygon(ctx,[[0,-169],[11,-151],[0,-139],[-11,-151]],'#acd4d5',INK);
       for(const side of[-1,1]){ctx.beginPath();ctx.arc(side*25,-119,11,Math.PI*.12,Math.PI*1.1);ctx.strokeStyle='#d0e3d7';ctx.lineWidth=3;ctx.stroke();}
     }
-    ctx.restore();
+    ctx.restore();return ground;
   }
   function rememberThrow(object){
     if(!object?.launch||!Number.isInteger(object.launch.throwerIndex)||typeof object.id!=='string')return;
@@ -396,7 +409,7 @@ export function createRenderer(canvas){
   function drawSquad(state){
     const time=finite(state.elapsed);
     for(const player of players){
-      ninja(time,state,player.actor,player.pose);
+      player.ground=ninja(time,state,player.actor,player.pose);
       if(player.pose.phase==='release'&&!reducedMotion){
         const record=poseRecords.get(player.objectId);if(!record)continue;
         const before=getThrowerPose(player.actor,Math.max(record.launch.windup,record.age-.07),record.launch.windup),p=PLAYER_PALETTES[player.skin];
@@ -589,6 +602,16 @@ export function createRenderer(canvas){
     shade.addColorStop(0,rgba('#322e43',0));shade.addColorStop(1,rgba('#322e43',mode==='sleep'?.12:.07));
     c.fillStyle=shade;c.fillRect(0,height*.6,width,height*.4);c.restore();
   }
+  function drawMasterForecourt(c){
+    // The atlas ends in water. A continuous stone terrace at the frame edge
+    // provides the same fixed standing plane as the three indoor floors.
+    const top=height*.845,floor=c.createLinearGradient(0,top,0,height);
+    floor.addColorStop(0,'#366257');floor.addColorStop(1,'#153e39');
+    c.beginPath();c.moveTo(0,top+height*.012);c.quadraticCurveTo(width*.24,top-height*.008,width*.5,top);c.quadraticCurveTo(width*.78,top+height*.009,width,top-height*.005);c.lineTo(width,height);c.lineTo(0,height);c.closePath();c.fillStyle=floor;c.fill();
+    c.strokeStyle=rgba('#9bb98e',.38);c.lineWidth=Math.max(1,height*.003);c.beginPath();c.moveTo(0,top+height*.012);c.quadraticCurveTo(width*.24,top-height*.008,width*.5,top);c.quadraticCurveTo(width*.78,top+height*.009,width,top-height*.005);c.stroke();
+    for(let i=0;i<7;i++){const bottom=width*(i/6);line(c,[[width*.5+(bottom-width*.5)*.8,top+height*.011],[bottom,height]],rgba('#0b2d2b',.4),Math.max(1,height*.0025));}
+    for(const row of [.902,.973])line(c,[[0,height*row],[width,height*row]],rgba('#9bb98e',.13),1);
+  }
   function background(state,time){
     const home=state.isHome||state.scene==='home'||state.phase==='home';
     const mode=home?'home':modeOf(state),theme=THEMES[mode];
@@ -599,7 +622,8 @@ export function createRenderer(canvas){
     // A load/error changes the key, invalidating a cached fallback on the next
     // frame without an animation loop, delayed screenshot or layout change.
     const balance=state.mode==='master'||state.levelIndex===3;
-    const cacheKey=`${mode}:${scene}:${asset?.status||'vector'}:${asset?.revision||0}:${balance?'balance':'world'}`;
+    const forecourt=balance&&!home&&!state.previewStudio;
+    const cacheKey=`${mode}:${scene}:${asset?.status||'vector'}:${asset?.revision||0}:${balance?'balance':'world'}:${forecourt?'forecourt':'scene'}`;
     currentMode=mode;currentBackground=scene;backgroundArt=illustrated?'illustrated-dojo':'vector-fallback';
     let image=caches.get(cacheKey);
     if(!image){
@@ -614,6 +638,7 @@ export function createRenderer(canvas){
       else if(scene==='pixel-cove')pixelCove(c);
       else if(scene==='moon-isles')moonIsles(c);
       else{roomShell(c,mode);if(mode==='study')classroom(c);else if(mode==='gaming')gameRoom(c);else bedroom(c);roomDetails(c,mode);}
+      if(forecourt)drawMasterForecourt(c);
       caches.set(cacheKey,image);
     }
     ctx.drawImage(image,0,0,width,height);
@@ -811,5 +836,5 @@ export function createRenderer(canvas){
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,width,height);ctx.save();ctx.translate(cameraOffset.x,cameraOffset.y);background(lastState,time);drawBoss(lastState);drawSuperEffects(time);lastObjectStyles=[];for(const o of Array.isArray(lastState.objects)?lastState.objects:[])drawObject(o,lastState,time);drawEffects(lastState);impact.forEachMark(drawImpactMark);drawComboCelebration();drawTrail(lastState,time);ctx.restore();frames++;drawMilliseconds=performance.now()-began;
   }
   function dispose(){disposed=true;caches.clear();clearTransientEffects();}
-  resize();return{resize,getSize:()=>({width,height}),render,setTrail,effect,dispose,getStats:()=>({renderedFrames:frames,width,height,dpr,canvas2d:true,artDirection:'illustrated-cartoon',context:currentMode,backgroundId:currentBackground,backgroundArt,roomAssets:Object.fromEntries([...roomAssets].map(([id,asset])=>[id,{status:asset.status,width:asset.image.naturalWidth||0,height:asset.image.naturalHeight||0}])),skin:typeof lastState.skin==='string'?lastState.skin:lastState.skin?.id||'default',trailPattern:THROW_STYLES[playerSkin(typeof lastState.skin==='string'?lastState.skin:lastState.skin?.id)],skinPose:skinMotion(playerSkin(typeof lastState.skin==='string'?lastState.skin:lastState.skin?.id)).pose,skinMotionReduced:reducedMotion,trainingActions:lastState.isTutorial===true,playerVisible:lastState.scene==='playing'&&!lastState.isHome&&lastState.started!==false,playerSkin:playerSkin(typeof lastState.skin==='string'?lastState.skin:lastState.skin?.id),worldStage,worldStageName:['Morgenruhe','Wolken ziehen auf','Tempel am Horizont','Tempellichter','Blütenwind'][worldStage],comboCelebrations,boss:bossVisual?{...bossVisual}:null,bossEvents,lastBossEvent,bossHits,bossEffects:bossBursts.length,bossParticles:particles.filter(particle=>particle.bossEffect).length,cameraShake:shake,cameraOffset:{...cameraOffset},hitstop:Math.max(stopRemaining,impact.getDebrisHold()),impact:impact.getState(),effectsResets,activeMilestone:comboBursts.at(-1)?.milestone||null,comboEffects:comboBursts.length,reducedMotion,calmEffects:reducedMotion,roomStyle:'sakura-indie-dojo',throwStyle:THROW_STYLES[playerSkin(typeof lastState.skin==='string'?lastState.skin:lastState.skin?.id)],throwAnimations,throwPose:players.find(player=>player.pose.phase!=='idle')?.pose.phase||'idle',throwRemaining:Math.max(0,...[...poseRecords.values()].map(record=>record.launch.windup+THROW_RECOVERY-record.age)),launches:activeThrows.filter(object=>!object.ready).length,playerCount:players.length,players:players.map(player=>({index:player.actor.index,x:player.actor.x,y:player.actor.y,height:player.actor.height,skin:player.skin,phase:player.pose.phase,handX:player.pose.handX,handY:player.pose.handY,objectId:player.objectId})),activeThrows:activeThrows.map(object=>({...object})),activeObjects:lastObjectStyles.length,particles:particles.length,fragments:fragments.length,rings:rings.length,captions:captions.length,coinBursts:coinBursts.length,superBursts:superBursts.length,bonusPhase:typeof lastState.bonusPhase==='string'?lastState.bonusPhase:lastState.bonusPhase?.id||null,trailPoints:trail.length,drawMilliseconds,objectStyles:lastObjectStyles.map(style=>({...style}))})};
+  resize();return{resize,getSize:()=>({width,height}),render,setTrail,effect,dispose,getStats:()=>({renderedFrames:frames,width,height,dpr,canvas2d:true,artDirection:'illustrated-cartoon',context:currentMode,backgroundId:currentBackground,backgroundArt,roomAssets:Object.fromEntries([...roomAssets].map(([id,asset])=>[id,{status:asset.status,width:asset.image.naturalWidth||0,height:asset.image.naturalHeight||0}])),skin:typeof lastState.skin==='string'?lastState.skin:lastState.skin?.id||'default',trailPattern:THROW_STYLES[playerSkin(typeof lastState.skin==='string'?lastState.skin:lastState.skin?.id)],skinPose:skinMotion(playerSkin(typeof lastState.skin==='string'?lastState.skin:lastState.skin?.id)).pose,skinMotionReduced:reducedMotion,trainingActions:lastState.isTutorial===true,playerVisible:lastState.scene==='playing'&&!lastState.isHome&&lastState.started!==false,playerSkin:playerSkin(typeof lastState.skin==='string'?lastState.skin:lastState.skin?.id),worldStage,worldStageName:['Morgenruhe','Wolken ziehen auf','Tempel am Horizont','Tempellichter','Blütenwind'][worldStage],comboCelebrations,boss:bossVisual?{...bossVisual}:null,bossEvents,lastBossEvent,bossHits,bossEffects:bossBursts.length,bossParticles:particles.filter(particle=>particle.bossEffect).length,cameraShake:shake,cameraOffset:{...cameraOffset},hitstop:Math.max(stopRemaining,impact.getDebrisHold()),impact:impact.getState(),effectsResets,activeMilestone:comboBursts.at(-1)?.milestone||null,comboEffects:comboBursts.length,reducedMotion,calmEffects:reducedMotion,roomStyle:'sakura-indie-dojo',throwStyle:THROW_STYLES[playerSkin(typeof lastState.skin==='string'?lastState.skin:lastState.skin?.id)],throwAnimations,throwPose:players.find(player=>player.pose.phase!=='idle')?.pose.phase||'idle',throwRemaining:Math.max(0,...[...poseRecords.values()].map(record=>record.launch.windup+THROW_RECOVERY-record.age)),launches:activeThrows.filter(object=>!object.ready).length,playerCount:players.length,players:players.map(player=>({index:player.actor.index,x:player.actor.x,y:player.actor.y,height:player.actor.height,skin:player.skin,phase:player.pose.phase,handX:player.pose.handX,handY:player.pose.handY,groundY:player.ground?.groundY,soleY:player.actor.y+(player.ground.bodyOffset+player.ground.bootTop+player.ground.bootHeight+NINJA_SOLE_Y)*player.actor.scale,grounded:true,objectId:player.objectId})),activeThrows:activeThrows.map(object=>({...object})),activeObjects:lastObjectStyles.length,particles:particles.length,fragments:fragments.length,rings:rings.length,captions:captions.length,coinBursts:coinBursts.length,superBursts:superBursts.length,bonusPhase:typeof lastState.bonusPhase==='string'?lastState.bonusPhase:lastState.bonusPhase?.id||null,trailPoints:trail.length,drawMilliseconds,objectStyles:lastObjectStyles.map(style=>({...style}))})};
 }

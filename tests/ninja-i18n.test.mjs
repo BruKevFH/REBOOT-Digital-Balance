@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {getPreferences,normalizePreferences,updatePreferences,PREFERENCES_KEY} from '../notification-ninja/src/preferences.js';
+import {getPreferences,normalizePreferences,updatePreferences,onPreferencesChange,PREFERENCES_KEY} from '../notification-ninja/src/preferences.js';
 import {tr,setLanguage,getLanguage,getLocale,getMissingTranslations} from '../notification-ninja/src/i18n.js';
 import {CONTENT} from '../notification-ninja/src/game.js';
 import {SKILLS,ACHIEVEMENTS} from '../notification-ninja/src/progression.js';
@@ -21,6 +21,33 @@ test('unknown languages and malformed preference data are bounded to supported v
   const storage=store();storage.setItem(PREFERENCES_KEY,'not JSON');assert.equal(getPreferences(storage).language,'de');
   updatePreferences({language:'en',calmEffects:false},{storage});
   updatePreferences({language:'invalid',calmEffects:'yes'},{storage});assert.deepEqual(getPreferences(storage),{language:'en',calmEffects:false,musicVolume:.4,effectsVolume:.5,muted:false,screenShake:true});
+});
+
+test('unchanged normalized preferences neither write storage nor notify subscribers',()=>{
+  const storage=store(),changes=[];let writes=0;
+  const write=storage.setItem;storage.setItem=(key,value)=>{writes++;write(key,value);};
+  const stop=onPreferencesChange(value=>changes.push(value));
+  try{
+    updatePreferences({language:'en',musicVolume:1},{storage});
+    assert.equal(writes,1);assert.equal(changes.length,1);
+    const same=updatePreferences({language:'en',musicVolume:2,coins:900},{storage});
+    updatePreferences({language:'invalid',screenShake:'yes'},{storage});
+    assert.equal(writes,1);assert.equal(changes.length,1);
+    same.language='de';assert.equal(getPreferences(storage).language,'en');
+    updatePreferences({effectsVolume:.2},{storage});
+    assert.equal(writes,2);assert.equal(changes.length,2);
+  }finally{stop();}
+});
+
+test('an unchanged patch still migrates an old stored shape without notifying listeners',()=>{
+  const storage=store(),changes=[];storage.setItem(PREFERENCES_KEY,JSON.stringify({language:'en',calmEffects:false,username:'Discard me'}));
+  const stop=onPreferencesChange(value=>changes.push(value));
+  try{
+    const result=updatePreferences({language:'en'},{storage});
+    assert.deepEqual(JSON.parse(storage.getItem(PREFERENCES_KEY)),result);
+    assert.equal('username'in JSON.parse(storage.getItem(PREFERENCES_KEY)),false);
+    assert.deepEqual(changes,[]);
+  }finally{stop();}
 });
 
 test('blocked storage still allows a calm English session without losing the preference immediately',()=>{

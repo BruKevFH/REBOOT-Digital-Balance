@@ -46,6 +46,13 @@ test('Relaxed/Dark/Noir remain device-only and never pollute account or game pre
  assert(themePicker().includes('data-ninja-theme="noir"'));
  assert(!JSON.stringify(getPreferences(storage)).includes('theme'));
 });
+test('selecting the stored theme again does not rewrite device storage',()=>{
+ const storage=mockStorage(),write=storage.setItem;let writes=0;
+ storage.setItem=(key,value)=>{writes++;write(key,value);};
+ setTheme('dark',storage);setTheme('dark',storage);assert.equal(writes,1);
+ setTheme('noir',storage);setTheme('noir',storage);assert.equal(writes,2);
+ assert.equal(setTheme('invalid',storage),false);assert.equal(writes,2);
+});
 test('Overview stays distinct from the unified modes and worlds screen',()=>{
  const index=read('index.html'),main=read('src/main.js');
  assert(index.includes('href="#overview" data-game-route="home"'));

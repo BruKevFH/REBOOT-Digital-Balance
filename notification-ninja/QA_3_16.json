@@ -1,0 +1,195 @@
+{
+  "version": "3.16.0",
+  "date": "2026-12-03",
+  "status": "locally-verified-awaiting-publication",
+  "homepage": "https://notification-ninja.onrender.com/",
+  "repositoryTests": {
+    "passed": 727,
+    "failed": 0,
+    "skipped": 0,
+    "postgresql": "actual isolated PostgreSQL 17",
+    "sqlite": true
+  },
+  "grounding": {
+    "scope": "presentation only; no thrower, game or server rule changes",
+    "relatedNodeTests": 25,
+    "nativeCanvasStates": 756,
+    "screenshots": 12,
+    "sizes": [
+      [
+        320,
+        568
+      ],
+      [
+        844,
+        390
+      ],
+      [
+        1280,
+        720
+      ]
+    ],
+    "worlds": [
+      "study",
+      "gaming",
+      "sleep",
+      "master"
+    ],
+    "actorCounts": [
+      1,
+      2,
+      3
+    ],
+    "throwPhases": 7,
+    "actualBootPixelsStable": true,
+    "throwingHandCoordinatesPreserved": true,
+    "report": "test-results/ninja-grounding/report.json"
+  },
+  "coach": {
+    "modelTests": 12,
+    "nativeStates": 144,
+    "captionChecks": 2032,
+    "maxPerRound": 2,
+    "maxPerVisit": 6,
+    "cooldownMs": 30000,
+    "maxWords": 5,
+    "maxWidthPixels": 180,
+    "minimumTextContrast": 11.057,
+    "wholeFigureAndControlClearance": true,
+    "report": "test-results/nim-coach/report.json"
+  },
+  "viewPatch": {
+    "nativeCases": 10,
+    "passed": 10,
+    "identityAndDraftPreservation": true,
+    "detailsAndScrollPreservation": true,
+    "svgNamespaces": true,
+    "report": "test-results/ninja-view-patch/report.json"
+  },
+  "integration": {
+    "mandatoryBudgetCases": 20,
+    "actualDojoCompletions": 6,
+    "nativeGuestTrials": {
+      "cases": 2,
+      "worldsPerCase": 3,
+      "passed": true,
+      "report": "test-results/ninja-316-playflow-final/report.json"
+    },
+    "allPages": {
+      "passed": true,
+      "nativeUiStates": 1232,
+      "viewports": [
+        {
+          "width": 360,
+          "language": "de",
+          "states": 308,
+          "ok": true,
+          "cleanedAccounts": 1,
+          "errors": 0
+        },
+        {
+          "width": 360,
+          "language": "en",
+          "states": 308,
+          "ok": true,
+          "cleanedAccounts": 1,
+          "errors": 0
+        },
+        {
+          "width": 1280,
+          "language": "de",
+          "states": 308,
+          "ok": true,
+          "cleanedAccounts": 1,
+          "errors": 0
+        },
+        {
+          "width": 1280,
+          "language": "en",
+          "states": 308,
+          "ok": true,
+          "cleanedAccounts": 1,
+          "errors": 0
+        }
+      ],
+      "remainingRows": {
+        "users": 0,
+        "sessions": 0,
+        "wallets": 0,
+        "profiles": 0,
+        "ninja_runs": 0,
+        "ninja_verified_scores": 0
+      },
+      "serviceStopped": true,
+      "temporaryDataRemoved": true,
+      "immutableBuildDuringRun": true,
+      "scope": "3.16 broad local build before final identical-subtree/no-op-hide optimizations; targeted native patch/coach/switching tests cover those; final CI repeats full matrix.",
+      "report": "test-results/ninja-316-all-pages-independent/report.json"
+    }
+  },
+  "deployment": {
+    "status": "pending",
+    "newPaidResources": false
+  },
+  "limits": [
+    "Browser emulation is not a physical device test",
+    "Timing and layout measurements depend on test load and hardware; no universal no-jank or FPS guarantee",
+    "No new human voice recordings or teen participant testing"
+  ],
+  "switching": {
+    "passed": true,
+    "nativeChecks": 446,
+    "baseline": "frozen 3.15.0; expected failures recorded as a baseline",
+    "sourceBrowserRegression": true,
+    "comparison": [
+      {
+        "width": 320,
+        "before": {
+          "mutations": 15803,
+          "actionMedianMs": 22.9,
+          "actionMaxMs": 62.2,
+          "maxFrameGapMs": 83.3,
+          "longTasks": 6,
+          "steadyHudTextWrites": 120
+        },
+        "after": {
+          "mutations": 7232,
+          "actionMedianMs": 25.5,
+          "actionMaxMs": 85.5,
+          "maxFrameGapMs": 83.3,
+          "longTasks": 7,
+          "steadyHudTextWrites": 0
+        }
+      },
+      {
+        "width": 1280,
+        "before": {
+          "mutations": 15855,
+          "actionMedianMs": 24.05,
+          "actionMaxMs": 87.4,
+          "maxFrameGapMs": 100,
+          "longTasks": 12,
+          "steadyHudTextWrites": 130
+        },
+        "after": {
+          "mutations": 7232,
+          "actionMedianMs": 25.75,
+          "actionMaxMs": 64,
+          "maxFrameGapMs": 83.4,
+          "longTasks": 8,
+          "steadyHudTextWrites": 0
+        }
+      }
+    ],
+    "report": "test-results/ninja-316-switch-release/report.json",
+    "baselineReport": "test-results/ninja-316-switch-baseline-quiet/report.json",
+    "measurementScope": "Sequential isolated Chromium UI probes on this environment; DOM click preserves draft focus. Not physical-device measurements or field Core Web Vitals CLS."
+  },
+  "releaseArtifact": {
+    "filename": "Notification-Ninja-3.16.0.zip",
+    "bytes": 24566874,
+    "sha256": "c439174230a58d02f2f60481db42b6a36e26847d461a3fe9ace6b8b004b465e7",
+    "staticPublicFiles": 87,
+    "historical315ArchivePreserved": true
+  }
+}

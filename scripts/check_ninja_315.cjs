@@ -4,6 +4,7 @@ const {chromium}=require('playwright');
 const {chooseSessionBudget}=require('./ninja_browser_session.cjs');
 const root=path.resolve(__dirname,'..'),staticRoot=path.join(root,'dist/notification-ninja-site');
 const out=path.resolve(process.env.NINJA_TEST_OUTPUT||'test-results/ninja-315');
+const version=JSON.parse(fs.readFileSync(path.join(root,'notification-ninja/dist/build.json'),'utf8')).version;
 const snapshot=p=>p.evaluate(()=>window.__NOTIFICATION_NINJA__.getSnapshot());
 const economy=s=>Object.fromEntries(['coins','xp','totalRuns','stats','adventure','unlockedSkills','selectedSuper','unlockedWorlds','unlockedSkins','selectedSkin','achievements','claimedAchievements'].map(k=>[k,s.profile[k]]));
 function preview(){return http.createServer((req,res)=>{
@@ -22,13 +23,13 @@ async function run(){
  assert(['127.0.0.1','localhost','[::1]'].includes(new URL(base).hostname),'Never mutate a production environment');
  const own=Boolean(server),game=new URL(own?'play.html':'index.html',base).href;
  const browser=await chromium.launch({executablePath:process.env.NINJA_CHROMIUM||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),args:['--no-sandbox']});
- const report={version:'3.15.0',kind:'Native real game, no profile grants, visible dojo controls',cases:[],issues:[]};
+ const report={version,kind:'Native real game, no profile grants, visible dojo controls',cases:[],issues:[]};
  try{for(const cfg of [{width:320,height:844,language:'de',theme:'dark',touch:true},{width:1280,height:960,language:'en',theme:'noir',touch:false}]){
   const context=await browser.newContext({viewport:{width:cfg.width,height:cfg.height},hasTouch:cfg.touch,serviceWorkers:'block'}),p=await context.newPage(),entry={...cfg,exercises:[],errors:[],externalRequests:[]};report.cases.push(entry);p.setDefaultTimeout(15000);
   p.on('pageerror',e=>entry.errors.push(e.message));await context.route('**/*',route=>{if(new URL(route.request().url()).origin!==new URL(base).origin){entry.externalRequests.push(route.request().url());return route.abort();}return route.continue();});
   await context.addInitScript(c=>{localStorage.setItem('notification-ninja:preferences:v1',JSON.stringify({language:c.language,muted:true,calmEffects:false,screenShake:false}));localStorage.setItem('notification-ninja:ui-theme:v1',c.theme);},cfg);
   try{
-   await p.clock.install();await p.goto(game+'#guest');await p.waitForFunction(()=>window.__NOTIFICATION_NINJA__?.getSnapshot().version==='3.15.0');await chooseSessionBudget(p);
+   await p.clock.install();await p.goto(game+'#guest');await p.waitForFunction(v=>window.__NOTIFICATION_NINJA__?.getSnapshot().version===v,version);await chooseSessionBudget(p);
    assert.equal((await snapshot(p)).experience.lastQuickstart.completed,true,'First entry really learns three moves');assert.equal((await snapshot(p)).experience.intro,null,'Long story is optional');const before=economy(await snapshot(p));
    for(const world of ['study','gaming','sleep']){
     await press(p,'#indie-bottom-nav [data-game-route=play]',cfg.touch);await press(p,`[data-world-inspect=${world}]`,cfg.touch);await press(p,`[data-dojo-exercise=${world}]`,cfg.touch);
@@ -59,4 +60,4 @@ async function run(){
  }}finally{await browser.close();if(server){server.closeAllConnections?.();await new Promise(r=>server.close(r));}}
  assert.deepEqual(report.issues,[]);console.log(JSON.stringify({version:report.version,cases:report.cases.length,exercises:report.cases.reduce((n,c)=>n+c.exercises.length,0),issues:report.issues}));
 }
-if(require.main===module)run().catch(e=>{console.error(e.stack);process.exitCode=1;});module.exports={run};
+if(require.main===module)run().catch(e=>{console.error(e.stack);process.exitCode=1;});module.exports={run,createStaticTestServer:preview};
