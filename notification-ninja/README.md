@@ -1,8 +1,8 @@
 # Notification Ninja
 
-**Aktuell: 3.15.0**. Drei spielbare Moves statt Pflicht-Story, eigene Dojo-Übungen, abgestimmtes Trefferfeedback, kurze NIM-Sprüche, individuelle Skin-Posen und ein bewusster Abschluss. [Änderungen](PATCH_3_15.md) · [Prüfstatus](QA_3_15.json).
+**Aktuell: 3.16.0**. Ninjas mit festem Bodenkontakt, weniger Texteinblendungen während der Runde und Sprach-/Designwechsel mit erhaltenen Eingaben und weniger DOM-Arbeit. [Änderungen](PATCH_3_16.md) · [Prüfstatus](QA_3_16.json).
 
-Version 3.15 ist unter **https://notification-ninja.onrender.com/** veröffentlicht. 719 Repositorytests, 1.232 UI-Zustände und der isolierte Zwei-Konten-/Neustarttest sind bestanden. Die [öffentliche Abnahme](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46785656666) bestätigt alle 87 Dateien, PostgreSQL/API-Zugriff und 126 öffentliche Browserzustände. Alle zwölf [CI-Jobs](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/46785786941) sind erfolgreich. Menschliche Sprecheraufnahmen sowie Tests mit echten Jugendlichen und physischen Geräten sind noch ausständig; Vorlagen liegen in `docs/quality/`.
+Version 3.16 ist unter **https://notification-ninja.onrender.com/** veröffentlicht. 727 Repositorytests, 1.232 UI-Zustände und sechs tatsächlich gespielte Dojo-Trials sind bestanden. Alle vierzehn [CI-Jobs](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47102178709) sowie die [öffentliche Abnahme](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47102178719) sind erfolgreich. Physische Geräte-/Bildratenmessungen, Jugendtests und neue menschliche Sprachaufnahmen bleiben ausständig.
 
 Die Anmeldung wartet innerhalb des Spiels auf die Bereitschaft des getrennten Kontodiensts. Unangemeldete Besucher können Homepage und Gastspiel ohne API-Anfrage öffnen. Bestehende Konten, Datenbank und Gastspielstände werden erhalten. Ein Gastprofil kann nach ausdrücklicher Zustimmung vom alten Webauftritt übernommen werden; Zugangsdaten werden dabei nicht übertragen.
 

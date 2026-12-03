@@ -1,6 +1,6 @@
 # Notification Ninja 3.16.0 – Fester Stand und ruhigeres Spielen
 
-Stand: 3. Dezember 2026. Lokale Implementierung und Prüfungen; die öffentliche Abnahme wird nach der Veröffentlichung ergänzt.
+Stand: 3. Dezember 2026. Veröffentlicht unter **https://notification-ninja.onrender.com/**, Laufzeit-Revision `f89961fef9a49a11543bf107da02b1f68dc78288`. [Öffentliche Abnahme](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47102178719), [Build/Download](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47102178512) und alle vierzehn [CI-Jobs](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47102178709) erfolgreich.
 
 ## Ninjas stehen auf dem Boden
 
@@ -29,3 +29,12 @@ Im ungefähr 1,3 Sekunden langen Abschnitt einer aktiven englischen Runde sank d
 Die endgültigen Zahlen, Build-Hashes und Veröffentlichungsnachweise stehen in [QA_3_16.json](QA_3_16.json). Die vorherige 3.15-ZIP bleibt erhalten. Bestehende Konten, Münzen, Inventar und Spielstände werden nicht zurückgesetzt. Es werden keine neuen kostenpflichtigen Ressourcen eingerichtet.
 
 Die Prüfungen verwenden Chromium und emulierte Bildschirmgrößen. Echte Jugendtests, physische Handy-/Tablet-Messungen und menschliche Sprachaufnahmen wurden weiterhin nicht durchgeführt. Die vorhandenen Test- und Sprecherbriefings bleiben verfügbar.
+
+## Abschließende Abnahme
+
+- 727 Repositorytests bestanden, keine Fehler oder übersprungenen Tests, mit tatsächlichem lokalem PostgreSQL 17 und SQLite.
+- 1.232 UI-Zustände bestanden; alle vier synthetischen Konten und ihre Daten wurden entfernt. Die vollständige CI prüft die endgültige Revision zusätzlich mit zwölf unabhängigen Browser-Suiten, nativen Komponenten und Datenbank-/Build-/Offline-Prüfungen.
+- Sechs tatsächlich gespielte kurze Dojo-Runden bei 390/1280 Pixeln, DE/EN, bestanden mit echten Schnitten, geerdeten Figuren, ununterbrochenem Spiel und ohne Erfolgs-Popups über der Arena.
+- 20 native Zeitwahl-/Ablauffälle und sechs abgeschlossene Dojo-Übungen bestanden. Weitere 46 gezielte Modell-/Release-/Offline-Prüfungen sind grün.
+- Die öffentliche reine Leseprüfung bestätigt die exakte Revision, alle **87 veröffentlichten Dateien per SHA-256**, API v3 mit dauerhaftem PostgreSQL und CORS sowie **126 öffentliche Browserzustände** ohne erkannte JavaScript-/Konsolen-/CSP- oder Übersetzungsfehler. Es wurden keine Produktivkonten angelegt.
+- Die neue ZIP hat SHA-256 `c439174230a58d02f2f60481db42b6a36e26847d461a3fe9ace6b8b004b465e7`; frühere ZIP-Versionen bleiben erhalten.
