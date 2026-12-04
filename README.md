@@ -1,8 +1,8 @@
 # Notification Ninja
 
-**3.17.0 in Prüfung:** Eigene Animationen für zwölf Skins und fünf Seltenheiten, kurze Freischaltungseffekte, sichtbare Bodenschatten und stabilere DE/EN-Geometrie der Homepage. [Änderungen](notification-ninja/PATCH_3_17.md) · [Aktueller Prüfstatus](notification-ninja/QA_3_17.json).
+**3.17.0 veröffentlicht:** Eigene Animationen für zwölf Skins und fünf Seltenheiten, kurze Freischaltungseffekte, sichtbare Bodenschatten und stabilere DE/EN-Geometrie der Homepage. [Änderungen](notification-ninja/PATCH_3_17.md) · [Aktueller Prüfstatus](notification-ninja/QA_3_17.json).
 
-740 Repositorytests mit tatsächlichem PostgreSQL 17 und SQLite sowie die nativen Figuren- und Freischaltungsprüfungen sind bestanden. 32 Homepage-Fälle mit 364 Sprachwechseln sind bestanden. CI und öffentliche Auslieferungsprüfung von 3.17 sind noch offen. Die letzte bestätigte öffentliche Version ist [3.16](notification-ninja/PATCH_3_16.md).
+740 Repositorytests mit tatsächlichem PostgreSQL 17 und SQLite sowie die nativen Figuren- und Freischaltungsprüfungen sind bestanden. 32 Homepage-Fälle mit 364 Sprachwechseln sind bestanden. Alle 15 [CI-Jobs](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47337512754) und die [öffentliche Auslieferungsprüfung](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47337512673) sind bestanden; 88 veröffentlichte Dateien stimmen per SHA-256 mit der geprüften Revision überein.
 
 Eigenständiges Wischspiel über digitale Alltagsentscheidungen, auf **Deutsch und Englisch**, mit illustrierten Lern-, Gaming- und Schlaf-Dojos. Kostenloser Gaststart, optionale Konten, 18 Hauptmissionen, acht zusätzliche Herausforderungen und eine serverseitig nachgespielte Open-Run-Rangliste. Bestehende Konten und Gastspielstände bleiben erhalten.
 

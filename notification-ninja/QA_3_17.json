@@ -1,9 +1,9 @@
 {
   "version": "3.17.0",
   "date": "2026-12-04",
-  "status": "pending-public-verification",
+  "status": "verified-live",
   "homepage": "https://notification-ninja.onrender.com/",
-  "evidenceScope": "Final built local runtime and offline artifact verified; CI and public release evidence pending.",
+  "evidenceScope": "Final local built runtime, immutable offline archive, all fifteen exact-revision CI jobs, and genuine public read-only browser/asset checks.",
   "repositoryTests": {
     "passed": 740,
     "failed": 0,
@@ -139,24 +139,165 @@
     }
   },
   "integration": {
-    "status": "passed-local-targeted-acceptance-ci-pending",
+    "status": "passed-local-and-complete-ci",
     "languageAndThemeChecks": 446,
     "switchingIssues": 0,
     "nativeGuestTrials": 6,
     "staticRuntimeFiles": 88,
-    "finalRevisionFullMatrixPassed": null,
+    "finalRevisionFullMatrixPassed": true,
     "sessionBudgetCases": 20,
     "staticBackendOutageCases": 12,
-    "packageAndReleaseNodeTests": 12
+    "packageAndReleaseNodeTests": 12,
+    "ciJobs": 15,
+    "allPagesCI": true
   },
   "deployment": {
-    "status": "pending-verification",
-    "runtimeRevision": null,
+    "status": "verified-live",
+    "runtimeRevision": "35bfa50878fc82f868c27c2cd8658a54a594159e",
     "newPaidResources": false,
     "publicReadOnlySmoke": {
-      "passed": null
+      "passed": true,
+      "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47337512673",
+      "sourceRevision": "35bfa50878fc82f868c27c2cd8658a54a594159e",
+      "sha256VerifiedPublicFiles": 88,
+      "browserStates": 126,
+      "widths": [
+        360,
+        1280
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "themes": [
+        "relaxed",
+        "dark",
+        "noir"
+      ],
+      "apiVersion": 3,
+      "durablePostgreSQL": true,
+      "corsVerified": true,
+      "productionDataMutations": false,
+      "evidence": "Successful exact-revision public workflow: locally regenerated file inventory, every file SHA-256, native guest matrix and read-only API/CORS assertions."
     },
-    "ci": []
+    "ci": [
+      {
+        "workflow": "Notification Ninja checks",
+        "runId": "47337512754",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47337512754",
+        "conclusion": "success",
+        "revision": "35bfa50878fc82f868c27c2cd8658a54a594159e"
+      },
+      {
+        "workflow": "Notification Ninja build and publish generated assets",
+        "runId": "47337512568",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47337512568",
+        "conclusion": "success",
+        "revision": "35bfa50878fc82f868c27c2cd8658a54a594159e"
+      },
+      {
+        "workflow": "Notification Ninja live account API smoke",
+        "runId": "47337512673",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47337512673",
+        "conclusion": "success",
+        "revision": "35bfa50878fc82f868c27c2cd8658a54a594159e"
+      }
+    ],
+    "services": [
+      {
+        "serviceId": "srv-dc4rbhff3r2c73cfgje0",
+        "name": "notification-ninja",
+        "deployId": "dep-dc9bcpec6qcc738eks7g",
+        "requestedRevision": "35bfa50878fc82f868c27c2cd8658a54a594159e",
+        "status": "live",
+        "reportedRevision": "35bfa50878fc82f868c27c2cd8658a54a594159e"
+      },
+      {
+        "serviceId": "srv-dbnhfprrjlhs738r1ko0",
+        "name": "notification-ninja-accounts",
+        "deployId": "dep-dc9bcplg1s2s73aun760",
+        "requestedRevision": "35bfa50878fc82f868c27c2cd8658a54a594159e",
+        "status": "live",
+        "reportedRevision": "35bfa50878fc82f868c27c2cd8658a54a594159e"
+      }
+    ],
+    "ciJobs": [
+      {
+        "name": "test-and-build",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47337512754/job/145056556513"
+      },
+      {
+        "name": "experience-components",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47337512754/job/145056557049"
+      },
+      {
+        "name": "Browser / check_ninja_313",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47337512754/job/145056557471"
+      },
+      {
+        "name": "Browser / check_ninja_315",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47337512754/job/145056557575"
+      },
+      {
+        "name": "Browser / check_ninja_all_pages",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47337512754/job/145056557413"
+      },
+      {
+        "name": "Browser / check_ninja_auto_ranking",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47337512754/job/145056557662"
+      },
+      {
+        "name": "Browser / check_ninja_browser",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47337512754/job/145056557374"
+      },
+      {
+        "name": "Browser / check_ninja_compact",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47337512754/job/145056557558"
+      },
+      {
+        "name": "Browser / check_ninja_crossflows",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47337512754/job/145056557148"
+      },
+      {
+        "name": "Browser / check_ninja_experience",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47337512754/job/145056557660"
+      },
+      {
+        "name": "Browser / check_ninja_home_language_layout",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47337512754/job/145056557505"
+      },
+      {
+        "name": "Browser / check_ninja_indie",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47337512754/job/145056558073"
+      },
+      {
+        "name": "Browser / check_ninja_playflow",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47337512754/job/145056557579"
+      },
+      {
+        "name": "Browser / check_ninja_portal",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47337512754/job/145056557564"
+      },
+      {
+        "name": "Browser / check_ninja_ui_switch",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47337512754/job/145056557709"
+      }
+    ]
   },
   "releaseArtifact": {
     "filename": "Notification-Ninja-3.17.0.zip",

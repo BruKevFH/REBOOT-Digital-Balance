@@ -1,6 +1,6 @@
 # Notification Ninja 3.17.0 – Lebendige Ninjas und eine ruhige Homepage
 
-Stand: 4. Dezember 2026. **Lokal gebaut und geprüft; vollständige CI und öffentliche Veröffentlichung noch in Prüfung.** Die nachstehenden bestandenen Prüfungen sind lokale Nachweise. Sie bestätigen noch keine öffentliche Auslieferung von 3.17. Der jeweils aktualisierte Status steht in [QA_3_17.json](QA_3_17.json).
+Stand: 4. Dezember 2026. **Veröffentlicht unter https://notification-ninja.onrender.com/**, Laufzeitrevision `35bfa50878fc82f868c27c2cd8658a54a594159e`. Alle fünfzehn [CI-Jobs](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47337512754), [Build und Download](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47337512568) sowie die [öffentliche Auslieferungsprüfung](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47337512673) sind erfolgreich. Die vollständigen Nachweise stehen in [QA_3_17.json](QA_3_17.json).
 
 ## Eigene Bewegung für alle zwölf Looks
 
@@ -36,7 +36,13 @@ Die offene Datenschutzansicht und eine auf 200 % gesetzte Root-Schriftgröße si
 
 - 740 Repositorytests bestanden, keine Fehler und keine übersprungenen Tests, mit tatsächlichem lokalem PostgreSQL 17 und SQLite.
 - Die oben genannten nativen Figuren- und Freischaltungsprüfungen sind bestanden. 20 Zeitwahl-/Ablauffälle, zwölf Fälle mit gesperrtem oder fehlerhaftem Backend sowie zwölf gezielte Paket-/Release-/Integrationsprüfungen sind ebenfalls grün.
-- Gesamtbuild, Offline-Paket und statische Website sind erzeugt; das statische Paket enthält 88 Laufzeitdateien. Vollständige CI und öffentliche Auslieferungsprüfung sind noch offen. Die ZIP hat SHA-256 `9e9673639d72fb63a0e9674756aed52b5dcb1193ca2f3f6238367bdd8390ecf5`; die Laufzeitrevision wird nach der Auslieferungsprüfung eingetragen.
+- Gesamtbuild, Offline-Paket und statische Website sind erzeugt; das statische Paket enthält 88 Laufzeitdateien. Alle fünfzehn CI-Jobs einschließlich des vollständigen Seitendurchgangs und die öffentliche Auslieferungsprüfung sind bestanden. Die ZIP hat SHA-256 `9e9673639d72fb63a0e9674756aed52b5dcb1193ca2f3f6238367bdd8390ecf5`; die geprüfte Laufzeitrevision ist `35bfa50878fc82f868c27c2cd8658a54a594159e`.
 - Die bisherige 3.16-ZIP bleibt unverändert erhalten. Konten, Inventar, Münzen, Gastspielstände und die bestehende Datenbank werden nicht zurückgesetzt. Es werden keine neuen kostenpflichtigen Ressourcen eingerichtet.
 
 Chromium mit emulierten Bildschirmgrößen ersetzt keine Prüfung auf echten Handys oder Tablets. Jugendtests und neue menschliche Sprachaufnahmen wurden nicht durchgeführt. Es wird keine geräteübergreifende Garantie vollständiger Ruckelfreiheit behauptet.
+
+## Öffentliche Abnahme
+
+Die öffentliche Prüfung bestätigt API v3 mit dauerhaftem PostgreSQL, CORS für den eigenständigen Webauftritt und 88 veröffentlichte Dateien per SHA-256 gegen den aus genau dieser Revision erzeugten Build. Dazu gehören HTML, CSS, Spielcode, Grafiken, Audiodateien und die ZIP. 126 öffentliche Gastansichten bei 360/1280 Pixeln, DE/EN und allen drei Designs sind ohne erkannte JavaScript-, Konsolen-, CSP- oder Übersetzungsfehler bestanden. Diese Prüfung verwendet ausschließlich Lesezugriffe und erzeugt keine Produktivkonten. Der vorhandene Render-Webdienst bleibt im Free-Tarif; es wurden keine Ressourcen oder Tarife neu angelegt.
+
+Die abschließende Dokumentationsrevision kann nach der genannten Laufzeitrevision liegen. Die veröffentlichten Programmdateien bleiben die oben exakt geprüfte Revision.
