@@ -22,6 +22,7 @@ on:
       - 'scripts/check_ninja_313.cjs'
       - 'scripts/check_ninja_315.cjs'
       - 'scripts/check_ninja_ui_switch.cjs'
+      - 'scripts/check_ninja_home_language_layout.cjs'
       - 'scripts/check_ninja_playflow.cjs'
       - 'scripts/check_nim_coach.cjs'
       - 'scripts/ninja_browser_session.cjs'
@@ -55,6 +56,7 @@ on:
       - 'scripts/check_ninja_313.cjs'
       - 'scripts/check_ninja_315.cjs'
       - 'scripts/check_ninja_ui_switch.cjs'
+      - 'scripts/check_ninja_home_language_layout.cjs'
       - 'scripts/check_ninja_playflow.cjs'
       - 'scripts/check_nim_coach.cjs'
       - 'scripts/ninja_browser_session.cjs'
@@ -203,6 +205,7 @@ jobs:
           - check_ninja_313
           - check_ninja_315
           - check_ninja_ui_switch
+          - check_ninja_home_language_layout
           - check_ninja_playflow
           - check_ninja_auto_ranking
           - check_ninja_compact
@@ -272,6 +275,10 @@ jobs:
         run: node tests/ninja-dojo-exercises-browser.cjs
       - name: Individual skin silhouettes and quiet motion
         run: node tests/ninja-skin-motion-browser.cjs
+      - name: Visible acting for all twelve skins in Canvas and actual wardrobe SVG
+        run: node tests/ninja-skin-liveliness-browser.cjs
+      - name: Nonblocking unlock effects, rarity finishes and reduced motion
+        run: node tests/ninja-unlock-effects-browser.cjs
       - name: Brief, nonmodal NIM captions
         run: node scripts/check_nim_coach.cjs
       - name: Time warnings, blocking expiry and real recap contract

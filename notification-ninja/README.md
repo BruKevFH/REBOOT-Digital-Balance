@@ -1,8 +1,8 @@
 # Notification Ninja
 
-**Aktuell: 3.16.0**. Ninjas mit festem Bodenkontakt, weniger Texteinblendungen während der Runde und Sprach-/Designwechsel mit erhaltenen Eingaben und weniger DOM-Arbeit. [Änderungen](PATCH_3_16.md) · [Prüfstatus](QA_3_16.json).
+**In Prüfung: 3.17.0**. Eigene sichtbare Animationen für alle zwölf Skins, Seltenheitseffekte, kurze Freischaltungsanimationen, stärkere Bodenschatten und eine Homepage mit reserviertem Platz für beide Sprachen. [Änderungen](PATCH_3_17.md) · [Prüfstatus](QA_3_17.json).
 
-Version 3.16 ist unter **https://notification-ninja.onrender.com/** veröffentlicht. 727 Repositorytests, 1.232 UI-Zustände und sechs tatsächlich gespielte Dojo-Trials sind bestanden. Alle vierzehn [CI-Jobs](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47102178709) sowie die [öffentliche Abnahme](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47102178719) sind erfolgreich. Physische Geräte-/Bildratenmessungen, Jugendtests und neue menschliche Sprachaufnahmen bleiben ausständig.
+740 Repositorytests mit PostgreSQL 17 und SQLite sowie die nativen Figuren- und Freischaltungsprüfungen sind bestanden. 32 Homepage-Fälle mit 364 Sprachwechseln, 32 zusätzliche dynamische Ansichten, 446 Menüwechselprüfungen und sechs native Dojo-Runden sind bestanden. CI und öffentliche Auslieferungsprüfung von 3.17 sind noch offen. Die letzte bestätigte öffentliche Version bleibt bis zum neuen Nachweis [3.16](PATCH_3_16.md) unter **https://notification-ninja.onrender.com/**. Physische Geräte-/Bildratenmessungen, Jugendtests und neue menschliche Sprachaufnahmen bleiben ausständig.
 
 Die Anmeldung wartet innerhalb des Spiels auf die Bereitschaft des getrennten Kontodiensts. Unangemeldete Besucher können Homepage und Gastspiel ohne API-Anfrage öffnen. Bestehende Konten, Datenbank und Gastspielstände werden erhalten. Ein Gastprofil kann nach ausdrücklicher Zustimmung vom alten Webauftritt übernommen werden; Zugangsdaten werden dabei nicht übertragen.
 

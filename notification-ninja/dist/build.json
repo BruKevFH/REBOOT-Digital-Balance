@@ -1,6 +1,6 @@
 {
   "name": "Notification Ninja",
-  "version": "3.16.0",
+  "version": "3.17.0",
   "engine": "Canvas 2D / Web Audio",
   "style": "Sakura indie dojo",
   "sharedPlayMenu": true,
@@ -154,6 +154,21 @@
     "reducedMotion": true,
     "cosmeticOnly": true
   },
+  "skinActing": {
+    "outfits": 12,
+    "rarityFinishes": 5,
+    "plantedFeet": true,
+    "throwingHandUnchanged": true
+  },
+  "unlockEffects": {
+    "scope": "presentation-only",
+    "durationMs": 2600,
+    "maxQueue": 3,
+    "maxRemembered": 256,
+    "nonblocking": true,
+    "reducedMotion": true
+  },
+  "homepageLanguageLayout": "intrinsic-bilingual-grid",
   "devicePlaytime": true,
   "playtimeReminders": {
     "available": false,

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {getPreferences,normalizePreferences,updatePreferences,onPreferencesChange,PREFERENCES_KEY} from '../notification-ninja/src/preferences.js';
-import {tr,setLanguage,getLanguage,getLocale,getMissingTranslations} from '../notification-ninja/src/i18n.js';
+import {tr,translateForLanguage,setLanguage,getLanguage,getLocale,getMissingTranslations} from '../notification-ninja/src/i18n.js';
 import {CONTENT} from '../notification-ninja/src/game.js';
 import {SKILLS,ACHIEVEMENTS} from '../notification-ninja/src/progression.js';
 
@@ -222,4 +222,13 @@ test('the separate static game description translates when English is selected',
   setLanguage('en');
   assert.equal(tr('Dein persönliches Notification-Ninja-Dojo: Spiele als Gast oder mit deinem Konto.'),'Your personal Notification Ninja dojo: play as a guest or with your account.');
   setLanguage('de');
+});
+
+// Layout may prepare another locale without changing a player's language.
+test('intrinsic bilingual layout translation never changes preferences or active language',()=>{
+ setLanguage('de');const before=getLanguage();
+ assert.equal(translateForLanguage('Konto erstellen','en'),'Create account');
+ assert.equal(translateForLanguage('Konto erstellen','de'),'Konto erstellen');
+ assert.equal(getLanguage(),before);assert.equal(tr('Konto erstellen'),'Konto erstellen');
+ setLanguage('en');assert.equal(translateForLanguage('Konto erstellen','de'),'Konto erstellen');assert.equal(getLanguage(),'en');setLanguage('de');
 });

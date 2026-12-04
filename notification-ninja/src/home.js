@@ -1,11 +1,16 @@
 import {canonicalGameURL,getSiteLocation} from './site-location.js';
 import {createGuestTransferSender} from './guest-transfer.js';
 import {STORAGE_KEY} from './game.js';
-import {tr,getLanguage,setLanguage,observeTranslations,localizeDOM,onLanguageChange} from './i18n.js';
+import {tr,translateForLanguage,getLanguage,setLanguage,observeTranslations,localizeDOM,onLanguageChange} from './i18n.js';
 import {getPreferences} from './preferences.js';
 import {applyTheme,cycleTheme} from './display-theme.js';
 import {createAccounts} from './accounts.js';
 import {readSessionRecap,renderSessionRecap} from './session-outro.js';
+
+import {reserveHomeLanguageLayout,reserveHomeCopy} from './home-language-layout.js';
+
+// Capture canonical authored copy before the translation observer touches it.
+reserveHomeLanguageLayout();
 
 const DESCRIPTION='Notification Ninja: kurze Spielrunden über Lernen, Gaming und Schlaf. Erkenne Ablenkungen, entscheide bewusst und finde deinen Fokus. Kostenlos auf Deutsch und Englisch.';
 const TITLE='Notification Ninja';
@@ -23,7 +28,12 @@ function renderHomeRecap(){
   }
   const language=getLanguage();
   host.lang=language;host.setAttribute('aria-label',language==='en'?'Your dojo recap':'Dein Dojo-Rückblick');
-  host.innerHTML=renderSessionRecap({...recentSessionRecap,nextMission:tr(recentSessionRecap.nextMission)},{language,compact:true});
+  const variants=Object.fromEntries(['de','en'].map(locale=>[locale,renderSessionRecap({...recentSessionRecap,nextMission:translateForLanguage(recentSessionRecap.nextMission,locale)},{language:locale,compact:true})]));
+  host.innerHTML=variants[language];
+  const templates=Object.fromEntries(['de','en'].map(locale=>{const template=document.createElement('template');template.innerHTML=variants[locale];return [locale,template.content];}));
+  const selector='.session-recap-heading,.session-recap-stat>strong,.session-recap-stat>span,.session-recap-next h3,.session-recap-next p';
+  const localized=Object.fromEntries(['de','en'].map(locale=>[locale,[...templates[locale].querySelectorAll(selector)]]));
+  [...host.querySelectorAll(selector)].forEach((element,index)=>reserveHomeCopy(element,{variants:Object.fromEntries(['de','en'].map(locale=>[locale,localized[locale][index].innerHTML]))}));
 }
 
 function refreshLanguage(){
@@ -94,8 +104,9 @@ async function revealSignedInLanding(){
     access.replaceChildren(entry,logout,note);
     for(const link of document.querySelectorAll('a[href$="#login"],a[href$="#register"],a[href$="#guest"]')){
       if(access.contains(link))continue;
-      link.href=homeGameURL('overview');link.textContent='Zum persönlichen Dojo';
+      link.href=homeGameURL('overview');link.textContent='Zum persönlichen Dojo';reserveHomeLanguageLayout(link);
     }
+    reserveHomeLanguageLayout(access);localizeDOM(access);
     logout.addEventListener('click',async()=>{
       logout.disabled=true;
       try{await client.logout();note.textContent='✓ Abgemeldet.';setTimeout(()=>location.reload(),700);}

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {SKINS} from '../notification-ninja/src/skin-catalog.js';
-import {SKIN_MOTION,skinMotion,skinPoseLabel,skinSilhouette,skinSilhouetteSVG,drawSkinSilhouette} from '../notification-ninja/src/skin-motion.js';
+import {SKIN_MOTION,SKIN_ACTING,SKIN_FINISHES,skinMotion,skinPoseLabel,skinSilhouette,skinSilhouetteSVG,drawSkinSilhouette,skinFinish,skinFinishFrame} from '../notification-ninja/src/skin-motion.js';
 import {skinPresentation} from '../notification-ninja/src/skin-presentation.js';
 import {playerPortrait} from '../notification-ninja/src/renderer.js';
 import {createDressingModel} from '../notification-ninja/src/dressing-room.js';
@@ -25,8 +25,8 @@ test('all twelve existing outfits have distinct colour-independent backpiece out
 
 test('portrait and arena use the same authored geometry without exposing raw input in markup',()=>{
   for(const skin of SKINS){
-    const shapes=skinSilhouette(skin.id),svg=skinSilhouetteSVG(skin.id,palette),portrait=playerPortrait(skin.id),drawing=recorder();
-    drawSkinSilhouette(drawing.ctx,skin.id,palette,{reducedMotion:true});
+    const shapes=skinSilhouette(skin.id),svg=skinSilhouetteSVG(skin.id,palette,{ornaments:false}),portrait=playerPortrait(skin.id),drawing=recorder();
+    drawSkinSilhouette(drawing.ctx,skin.id,palette,{reducedMotion:true,ornaments:false});
     assert.equal((svg.match(/<polygon\b/g)||[]).length,shapes.filter(shape=>shape.type==='poly').length);
     assert.equal((svg.match(/<ellipse\b/g)||[]).length,drawing.calls.filter(call=>call[0]==='ellipse').length);
     const expected=shapes.filter(shape=>shape.points).flatMap(shape=>shape.points.map((point,index)=>[index?'lineTo':'moveTo',...point]));
@@ -45,11 +45,45 @@ test('reduced motion and calm effects stop every temporal pose and backpiece tra
       const a=recorder(),b=recorder();drawSkinSilhouette(a.ctx,skin.id,palette,{time:0,...preference});drawSkinSilhouette(b.ctx,skin.id,palette,{time:1000,...preference});assert.deepEqual(a.calls,b.calls);
     }
     const still=skinMotion(skin.id,{time:0}),moving=skinMotion(skin.id,{time:1});
-    assert.notEqual(still.capeTurn,moving.capeTurn);assert(Math.abs(moving.capeTurn)<.04);assert(Math.abs(moving.supportLift-still.supportLift)<=2);assert(moving.scarfAmplitude<=9);
+    assert.notEqual(still.capeTurn,moving.capeTurn);assert(Math.abs(moving.capeTurn)<.15);assert(Math.abs(moving.supportLift-still.supportLift)<=18);assert(moving.scarfAmplitude<=23);
+    assert.equal(skinMotion(skin.id,{reducedMotion:true}).eyeOpen,1);
     assert.deepEqual(skinMotion(skin.id,{time:Infinity}),still);
   }
   const css=readFileSync('notification-ninja/skin-motion.css','utf8');
   assert(css.includes('prefers-reduced-motion:reduce'));assert(css.includes('body.calm-view'));assert(css.includes('data-ninja-session-budget-blocked=true'));
+});
+
+test('all twelve outfits have visible, bounded free-arm acting and distinct rarity finish tracks',()=>{
+  assert.deepEqual(new Set(Object.keys(SKIN_ACTING)),new Set(SKINS.map(skin=>skin.id)));
+  assert.deepEqual(new Set(Object.keys(SKIN_FINISHES)),new Set(SKINS.map(skin=>skin.id)));
+  const gestures=new Set(),finishes=new Set(),tracks=new Set();
+  for(const skin of SKINS){
+    const direction=SKIN_MOTION[skin.id],finish=skinFinish(skin.id),frames=Array.from({length:65},(_,i)=>skinMotion(skin.id,{time:direction.period*i/64}));
+    gestures.add(frames[0].gesture);finishes.add(finish.finish);tracks.add(JSON.stringify(finish.pieces));
+    assert.equal(finish.rarity,skinPresentation(skin.id).rarity);
+    const lifts=frames.map(frame=>frame.supportLift),spreads=frames.map(frame=>frame.supportSpread);
+    assert(Math.max(...lifts)-Math.min(...lifts)>=8,`${skin.id}: its free hand visibly moves`);
+    assert(Math.max(...spreads)-Math.min(...spreads)>=6,`${skin.id}: its free arm opens`);
+    assert(frames.every(frame=>frame.eyeOpen>=.12-1e-8&&frame.eyeOpen<=1));
+    assert(finish.pieces.length>=1&&finish.pieces.length<=3,'A finish remains a bounded authored accessory, without particle emitters');
+    const svg=skinSilhouetteSVG(skin.id,palette);
+    assert(svg.includes(`data-skin-finish="${finish.finish}"`));assert(svg.includes(`data-skin-finish-rarity="${finish.rarity}"`));
+    for(const item of finish.pieces){
+      assert.equal(item.track.length,4);assert(item.period>=3.5);
+      assert.notDeepEqual(skinFinishFrame(item),skinFinishFrame(item,{time:item.period*.25}));
+      assert.deepEqual(skinFinishFrame(item,{time:item.period}),skinFinishFrame(item));
+      for(const quiet of [{calmEffects:true},{reducedMotion:true}])assert.deepEqual(skinFinishFrame(item,{time:0,...quiet}),skinFinishFrame(item,{time:999,...quiet}));
+      item.track.forEach((frame,index)=>{
+        assert(Object.values(frame).every(Number.isFinite));assert(frame.opacity>=.7&&frame.opacity<=1,'No flashing or additive glow');
+        assert(Math.abs(frame.x)<=120&&frame.y>=-310&&frame.y<=-30,'Accessories stay around the ninja');
+        assert(svg.includes(`--finish-${index}:translate(${frame.x}px,${frame.y}px) rotate(${frame.angle}deg) scale(${frame.scale})`),'Canvas and SVG use the same authored transform track');
+      });
+    }
+  }
+  assert.equal(gestures.size,12);assert.equal(finishes.size,12);assert.equal(tracks.size,12);
+  const css=readFileSync('notification-ninja/skin-motion.css','utf8');
+  assert(css.includes('.player-avatar-body{transform:none;animation:none}'),'The old whole-body bounce must not lift portrait feet or the throwing glove');
+  assert(!css.includes('skin-breathe'));
 });
 
 test('wardrobe presentation preserves a frozen real profile, inventory and existing five rarities',()=>{

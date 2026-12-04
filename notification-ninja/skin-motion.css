@@ -1,13 +1,54 @@
-/* Character acting stays small, predictable and entirely cosmetic. */
-.player-ninja-avatar .player-avatar-body{transform-origin:90px 180px;animation:skin-breathe var(--skin-period,4s) ease-in-out infinite}
+/* Acting lives in the loose cloth, free hand, eyes and authored ornaments.
+   The body, soles and throwing glove stay in exactly the same place. */
+.player-ninja-avatar .player-avatar-body{transform:none;animation:none}
 .player-ninja-avatar .player-avatar-scarf{transform-origin:128px 104px;animation:skin-scarf var(--skin-period,4s) ease-in-out infinite}
-.player-ninja-avatar .player-avatar-eyes{transform-origin:90px 77px;animation:skin-blink 6.8s ease-in-out infinite}
+.player-ninja-avatar .player-avatar-eyes{transform-origin:90px 81px;animation:skin-blink calc(var(--skin-period,4s)*.83) linear infinite}
 .player-ninja-avatar .player-avatar-silhouette{transform-origin:0 -140px;animation:skin-cape var(--skin-period,4s) ease-in-out infinite}
-@keyframes skin-breathe{50%{transform:translateY(-1.5px)}}
-@keyframes skin-scarf{50%{transform:rotate(var(--skin-sway,-3deg))}}
-@keyframes skin-cape{50%{transform:rotate(var(--skin-cape,1deg))}}
-@keyframes skin-blink{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.18)}}
-/* No glow loops, extra particle emitters or rarity-dependent frame loops. */
+.player-ninja-avatar .player-avatar-support-arm{transform-origin:63px 114px;animation:skin-arm-flick var(--skin-period,4s) ease-in-out infinite}
+.player-ninja-avatar .player-avatar-finish-piece{animation:skin-finish-track var(--finish-duration,4s) linear infinite;transform:var(--finish-0);opacity:var(--finish-alpha-0,1);transform-origin:0 0}
+.player-ninja--default{--cape-a:7deg;--cape-x:1.1;--cape-y:1;--arm-base:0deg;--arm-a:-8deg;--scarf-a:-14deg}
+.player-ninja--solar{--cape-a:3deg;--cape-x:1.13;--cape-y:1.025;--arm-base:3.15deg;--arm-a:9deg;--scarf-a:-10deg}
+.player-ninja--mint{--cape-a:3.2deg;--cape-x:1.06;--cape-y:1.025;--arm-base:1.05deg;--arm-a:-11deg;--scarf-a:-9deg}
+.player-ninja--neon{--cape-a:6deg;--cape-x:1.1;--cape-y:1.04;--arm-base:5.25deg;--arm-a:13deg;--scarf-a:-17deg}
+.player-ninja--dawn{--cape-a:8deg;--cape-x:1.1;--cape-y:1.035;--arm-base:7deg;--arm-a:-18deg;--scarf-a:-13deg}
+.player-ninja--shadow{--cape-a:5deg;--cape-x:1.07;--cape-y:1.025;--arm-base:-1.4deg;--arm-a:11deg;--scarf-a:-11deg}
+.player-ninja--grandmaster{--cape-a:4deg;--cape-x:1.055;--cape-y:1.025;--arm-base:4.2deg;--arm-a:-9deg;--scarf-a:-10deg}
+.player-ninja--focus-fox{--cape-a:5deg;--cape-x:1.09;--cape-y:1;--arm-base:2.1deg;--arm-a:-13deg;--scarf-a:-16deg}
+.player-ninja--night-guardian{--cape-a:4deg;--cape-x:1.08;--cape-y:1.025;--arm-base:-2.45deg;--arm-a:11deg;--scarf-a:-12deg}
+.player-ninja--lotus{--cape-a:5deg;--cape-x:1.12;--cape-y:1.025;--arm-base:5.95deg;--arm-a:-15deg;--scarf-a:-13deg}
+.player-ninja--ember{--cape-a:7deg;--cape-x:1.12;--cape-y:1.04;--arm-base:-3.5deg;--arm-a:15deg;--scarf-a:-18deg}
+.player-ninja--tide{--cape-a:6deg;--cape-x:1.1;--cape-y:1.03;--arm-base:1.4deg;--arm-a:-13deg;--scarf-a:-17deg}
+.player-ninja--default .player-avatar-support-arm{animation-name:skin-arm-flick}
+.player-ninja--solar .player-avatar-support-arm{animation-name:skin-arm-brace}
+.player-ninja--dawn .player-avatar-support-arm{animation-name:skin-arm-salute}
+.player-ninja--mint .player-avatar-support-arm{animation-name:skin-arm-check}
+.player-ninja--neon .player-avatar-support-arm{animation-name:skin-arm-pulse}
+.player-ninja--shadow .player-avatar-support-arm{animation-name:skin-arm-feather}
+.player-ninja--focus-fox .player-avatar-support-arm{animation-name:skin-arm-listen}
+.player-ninja--night-guardian .player-avatar-support-arm{animation-name:skin-arm-watch}
+.player-ninja--grandmaster .player-avatar-support-arm{animation-name:skin-arm-bow}
+.player-ninja--lotus .player-avatar-support-arm{animation-name:skin-arm-bloom}
+.player-ninja--ember .player-avatar-support-arm{animation-name:skin-arm-ember}
+.player-ninja--tide .player-avatar-support-arm{animation-name:skin-arm-tide}
+.player-ninja--neon .player-avatar-finish-piece{animation-name:skin-finish-prism}
+@keyframes skin-scarf{0%,50%,100%{transform:rotate(0)}25%{transform:rotate(var(--scarf-a,-12deg)) scaleX(1.06)}75%{transform:rotate(calc(var(--scarf-a,-12deg)*-.6)) scaleX(.95)}}
+@keyframes skin-cape{0%,50%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(var(--cape-a,5deg)) scale(var(--cape-x,1.08),var(--cape-y,1.025))}75%{transform:rotate(calc(var(--cape-a,5deg)*-1)) scale(calc(2 - var(--cape-x,1.08)),calc(2 - var(--cape-y,1.025)))}}
+@keyframes skin-arm-flick{0%,40%,52%,90%,100%{transform:rotate(var(--arm-base))}23%{transform:rotate(var(--arm-a))}73%{transform:rotate(calc(var(--arm-a)*-.8))}}
+@keyframes skin-arm-brace{0%,100%{transform:rotate(var(--arm-base))}23%,33%{transform:rotate(calc(var(--arm-base) + var(--arm-a)*.8))}50%{transform:rotate(calc(var(--arm-base) + var(--arm-a)))}68%,78%{transform:rotate(calc(var(--arm-base) + var(--arm-a)*.8))}}
+@keyframes skin-arm-salute{0%,100%{transform:rotate(var(--arm-base))}45%,55%{transform:rotate(calc(var(--arm-base) + var(--arm-a)))}}
+@keyframes skin-arm-check{0%,50%,100%{transform:rotate(var(--arm-base))}24%,30%{transform:rotate(calc(var(--arm-base) + var(--arm-a)))}74%,80%{transform:rotate(calc(var(--arm-base) - var(--arm-a)))}}
+@keyframes skin-arm-pulse{0%,45%,100%{transform:rotate(var(--arm-base))}16%,34%{transform:rotate(calc(var(--arm-base) + var(--arm-a)))}25%{transform:rotate(calc(var(--arm-base) + var(--arm-a)*.4))}68%,84%{transform:rotate(calc(var(--arm-base) - var(--arm-a)))}76%{transform:rotate(calc(var(--arm-base) - var(--arm-a)*.4))}}
+@keyframes skin-arm-feather{0%,50%,100%{transform:rotate(var(--arm-base))}18%{transform:rotate(calc(var(--arm-base) + var(--arm-a)))}34%{transform:rotate(calc(var(--arm-base) + var(--arm-a)*.55))}68%{transform:rotate(calc(var(--arm-base) - var(--arm-a)))}84%{transform:rotate(calc(var(--arm-base) - var(--arm-a)*.55))}}
+@keyframes skin-arm-listen{0%,50%,100%{transform:rotate(var(--arm-base))}18%,28%{transform:rotate(calc(var(--arm-base) + var(--arm-a)))}73%{transform:rotate(calc(var(--arm-base) - var(--arm-a)*.75))}}
+@keyframes skin-arm-watch{0%,50%,100%{transform:rotate(var(--arm-base))}28%{transform:rotate(calc(var(--arm-base) + var(--arm-a)*.6))}72%{transform:rotate(calc(var(--arm-base) - var(--arm-a)))}}
+@keyframes skin-arm-bow{0%,50%,100%{transform:rotate(var(--arm-base))}27%{transform:rotate(calc(var(--arm-base) + var(--arm-a)))}73%{transform:rotate(calc(var(--arm-base) - var(--arm-a)*.4))}}
+@keyframes skin-arm-bloom{0%,100%{transform:rotate(var(--arm-base))}20%,80%{transform:rotate(calc(var(--arm-base) + var(--arm-a)*.45))}45%,55%{transform:rotate(calc(var(--arm-base) + var(--arm-a)))}}
+@keyframes skin-arm-ember{0%,50%,100%{transform:rotate(var(--arm-base))}13%,37%{transform:rotate(calc(var(--arm-base) + var(--arm-a)))}25%{transform:rotate(calc(var(--arm-base) + var(--arm-a)*.3))}63%,87%{transform:rotate(calc(var(--arm-base) - var(--arm-a)))}75%{transform:rotate(calc(var(--arm-base) - var(--arm-a)*.3))}}
+@keyframes skin-arm-tide{0%,100%{transform:rotate(var(--arm-base))}25%{transform:rotate(calc(var(--arm-base) + var(--arm-a)))}50%{transform:rotate(calc(var(--arm-base) + var(--arm-a)*.3))}75%{transform:rotate(calc(var(--arm-base) - var(--arm-a)*.65))}}
+@keyframes skin-blink{0%,56.5%,63.5%,100%{transform:scaleY(1)}60%{transform:scaleY(.12)}}
+@keyframes skin-finish-track{0%,100%{transform:var(--finish-0);opacity:var(--finish-alpha-0,1)}25%{transform:var(--finish-1);opacity:var(--finish-alpha-1,1)}50%{transform:var(--finish-2);opacity:var(--finish-alpha-2,1)}75%{transform:var(--finish-3);opacity:var(--finish-alpha-3,1)}}
+/* The prism changes its silk tint gently over a full loop, without a flash. */
+@keyframes skin-finish-prism{0%,100%{transform:var(--finish-0);opacity:var(--finish-alpha-0,1);filter:hue-rotate(0deg)}25%{transform:var(--finish-1);opacity:var(--finish-alpha-1,1);filter:hue-rotate(28deg)}50%{transform:var(--finish-2);opacity:var(--finish-alpha-2,1);filter:hue-rotate(0deg)}75%{transform:var(--finish-3);opacity:var(--finish-alpha-3,1);filter:hue-rotate(-22deg)}}
 body.calm-view .player-ninja-avatar *,html[data-ninja-session-budget-blocked=true] .player-ninja-avatar *,.player-ninja-avatar[data-skin-motion=still] *{animation:none!important;transition:none!important}
 .dressing-room-pose{display:flex;align-items:center;gap:8px;margin:12px 0 0;color:#315b4c;font:850 12px/1.45 var(--indie-font,system-ui)}
 .dressing-room-pose:before{content:"";flex:none;width:7px;height:7px;border:2px solid currentColor;transform:rotate(45deg)}

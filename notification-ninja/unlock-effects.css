@@ -1,0 +1,44 @@
+/* One short reveal at a clear arena edge. No control, hit target or screen shade. */
+.unlock-effect{--unlock-accent:#69cfa6;--unlock-ink:#103c31;--unlock-paper:#fff8e9;--unlock-text:#173e43;--unlock-border:#335c52;box-sizing:border-box;position:fixed;left:8px;top:8px;z-index:36;display:flex;align-items:center;gap:8px;width:210px;max-width:calc(100vw - 16px);min-height:62px;padding:6px 10px 6px 6px;border:2px solid var(--unlock-border);border-radius:16px;background:var(--unlock-paper);color:var(--unlock-text);box-shadow:0 3px 0 #315b4a,0 6px 14px #102e2826,inset 0 0 0 2px #ffffff65;font-family:var(--indie-font,ui-rounded,system-ui,sans-serif);line-height:1.2;isolation:isolate;animation:unlock-effect-arrive 380ms ease-out both;pointer-events:none!important;user-select:none}
+.unlock-effect *,.unlock-effect::before,.unlock-effect::after,.unlock-effect *::before,.unlock-effect *::after{box-sizing:border-box;pointer-events:none!important}
+.unlock-effect[hidden]{display:none!important}
+.unlock-effect__seal{position:relative;display:block;flex:0 0 44px;width:44px;height:46px;color:var(--unlock-accent)}
+.unlock-effect__medal{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1px 0 #224c4466);animation:unlock-effect-seal 620ms cubic-bezier(.2,.8,.2,1) both}
+.unlock-effect__tails{fill:var(--unlock-accent);stroke:var(--unlock-ink);stroke-width:1.6;stroke-linejoin:round}
+.unlock-effect__rim{fill:var(--unlock-accent);stroke:var(--unlock-ink);stroke-width:1.7;stroke-linejoin:round}
+.unlock-effect__face{fill:#fff4d8;stroke:var(--unlock-ink);stroke-width:1.4}
+.unlock-effect__glyph{fill:var(--unlock-accent);stroke:var(--unlock-ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.unlock-effect__glyph .unlock-effect__ivory{fill:none}
+.unlock-effect__glyph .unlock-effect__ribbon{fill:var(--unlock-ink)}
+.unlock-effect__shine{fill:none;stroke:#fffdf0;stroke-width:3;stroke-linecap:round;opacity:0;animation:unlock-effect-glint 720ms 160ms ease-out both}
+.unlock-effect__copy{display:grid;min-width:0;gap:3px;flex:1}
+.unlock-effect__label{font-size:9px;font-weight:850;letter-spacing:.25px}
+.unlock-effect__title{display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;font-size:12px;font-weight:900;line-height:1.25}
+.unlock-effect__rarity{font-size:9px;font-weight:850}
+.unlock-effect__rarity:empty{display:none}
+.unlock-effect__short{display:none}
+.unlock-effect__announcement{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.unlock-effect__spark{position:absolute;display:block;color:var(--unlock-ink);font:900 13px/1 system-ui,sans-serif;opacity:0;animation:unlock-effect-spark 680ms ease-out both}
+.unlock-effect__spark.s-one{--spark-x:-6px;--spark-y:-6px;left:0;top:0;animation-delay:80ms}
+.unlock-effect__spark.s-two{--spark-x:6px;--spark-y:-5px;right:-1px;top:2px;animation-delay:160ms}
+.unlock-effect__spark.s-three{--spark-x:-5px;--spark-y:5px;left:-2px;bottom:2px;animation-delay:200ms}
+.unlock-effect__spark.s-four{--spark-x:6px;--spark-y:5px;right:-2px;bottom:4px;animation-delay:260ms}
+.unlock-effect[data-rarity=common] .unlock-effect__spark:nth-of-type(n+3),.unlock-effect[data-rarity=uncommon] .unlock-effect__spark:nth-of-type(n+3){display:none}
+.unlock-effect[data-rarity=rare] .unlock-effect__face{stroke-width:2}
+.unlock-effect[data-rarity=epic] .unlock-effect__face{stroke-dasharray:3 2;stroke-width:2}
+.unlock-effect[data-rarity=legendary] .unlock-effect__face{stroke-width:3;stroke-dasharray:1 2.4}
+.unlock-effect[data-density=compact]{width:44px;min-height:44px;height:44px;padding:1px;border-radius:13px;gap:0;box-shadow:0 2px 0 #315b4a,0 4px 10px #102e2826}
+.unlock-effect[data-density=compact] .unlock-effect__seal{flex-basis:38px;width:38px;height:38px}
+.unlock-effect[data-density=compact] .unlock-effect__copy{display:none}
+.unlock-effect[data-density=compact] .unlock-effect__short{position:absolute;right:-3px;bottom:-4px;display:block;padding:2px 3px;border:1px solid var(--unlock-border);border-radius:5px;background:var(--unlock-paper);color:var(--unlock-text);font-size:7px;line-height:1;font-weight:1000;letter-spacing:.3px}
+html:is([data-ninja-theme=dark],[data-ninja-theme=noir]) .unlock-effect{--unlock-paper:#18383d;--unlock-text:#fff4dc;--unlock-border:#b3dcc1;box-shadow:0 3px 0 #091e26,0 6px 14px #0005,inset 0 0 0 2px #c5e0bb14}
+html[data-ninja-theme=noir] .unlock-effect{--unlock-paper:#171f22;--unlock-text:#fff8e6;--unlock-border:#dbe8d5}
+html:is([data-ninja-theme=dark],[data-ninja-theme=noir]) .unlock-effect__spark{color:var(--unlock-accent)}
+@keyframes unlock-effect-arrive{from{opacity:.86;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes unlock-effect-seal{0%{transform:scale(.88) rotate(-8deg)}60%{transform:scale(1.025) rotate(2deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes unlock-effect-glint{0%,100%{opacity:0}30%{opacity:.7}65%{opacity:.18}}
+@keyframes unlock-effect-spark{0%{opacity:0;transform:translate(0,0) scale(.5)}22%{opacity:.85}100%{opacity:0;transform:translate(var(--spark-x),var(--spark-y)) scale(.9)}}
+.unlock-effect[data-calm=true],.unlock-effect[data-calm=true] *,.unlock-effect[data-calm=true]::before,.unlock-effect[data-calm=true]::after,body.calm-view .unlock-effect,body.calm-view .unlock-effect *,html[data-ninja-session-budget-blocked=true] .unlock-effect,html[data-ninja-session-budget-blocked=true] .unlock-effect *{animation:none!important;transition:none!important;transform:none!important}
+.unlock-effect[data-calm=true] .unlock-effect__spark,body.calm-view .unlock-effect__spark,html[data-ninja-session-budget-blocked=true] .unlock-effect__spark{display:none}
+@media(prefers-reduced-motion:reduce){.unlock-effect,.unlock-effect *,.unlock-effect::before,.unlock-effect::after{animation:none!important;transition:none!important;transform:none!important}.unlock-effect__spark{display:none}}
+@media(forced-colors:active){.unlock-effect{border-color:CanvasText;background:Canvas;color:CanvasText}.unlock-effect__short{border-color:CanvasText;background:Canvas;color:CanvasText}.unlock-effect__medal{filter:none;forced-color-adjust:auto}.unlock-effect__spark{display:none}}

@@ -1,8 +1,8 @@
 # Notification Ninja
 
-**Current: 3.16.0**. Grounded throwing poses, fewer mid-round text overlays, and language/theme changes that retain inputs and reduce DOM work. [Changes, German](PATCH_3_16.md) · [Evidence](QA_3_16.json).
+**Under verification: 3.17.0**. Distinct visible acting for all twelve skins, rarity finishes, brief unlock animations, stronger ground shadows, and a homepage that reserves space for both languages. [Changes, German](PATCH_3_17.md) · [Evidence](QA_3_17.json).
 
-Version 3.16 is live at **https://notification-ninja.onrender.com/**. 727 repository tests, 1,232 UI states and six genuinely played dojo trials passed. All fourteen [CI jobs](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47102178709) and [public acceptance](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/47102178719) passed. Physical device/frame-rate measurements, actual youth playtests and new human voice recordings remain outstanding.
+740 repository tests with PostgreSQL 17 and SQLite, plus native character and unlock checks, passed. 32 homepage cases with 364 language flips, 32 additional dynamic views, 446 menu-switch checks and six native dojo trials passed. CI and public delivery verification for 3.17 remain pending. The latest confirmed public release is still [3.16](PATCH_3_16.md) at **https://notification-ninja.onrender.com/** until new evidence is recorded. Physical device/frame-rate measurements, actual youth playtests and new human voice recordings remain outstanding.
 
 Opening the homepage and starting a guest game require no API requests. Account readiness and saved-session restoration happen in the background; sign-in preserves fields and supports cancelling the read-only connection check. The account database and existing guest saves remain intact. Optional migration from old sites requires explicit consent and never transfers session tokens.
 

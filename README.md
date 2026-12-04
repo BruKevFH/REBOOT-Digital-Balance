@@ -1,12 +1,12 @@
 # Notification Ninja
 
-> **Bildwelt-Update 3.11.0:** Die bestätigte Spielen-Seite gibt nun auch Hub, Homepage, Kontenportal, Basar, Karriere und die eigentliche Spieloberfläche vor: neue gemalte Szenen, kompakte Spielanzeigen und ausdrucksstärkere Ninjas. Funktionen und Spielstände bleiben erhalten. [Umsetzung und Abnahme](notification-ninja/ADVENTURE_DESIGN.md) · [Designvorgabe](notification-ninja/DESIGN_MASTERPROMPT.md).
+**3.17.0 in Prüfung:** Eigene Animationen für zwölf Skins und fünf Seltenheiten, kurze Freischaltungseffekte, sichtbare Bodenschatten und stabilere DE/EN-Geometrie der Homepage. [Änderungen](notification-ninja/PATCH_3_17.md) · [Aktueller Prüfstatus](notification-ninja/QA_3_17.json).
 
-> **Entwicklungsstand 3.1.0 (07.11.2026):** PostgreSQL-/SQLite-Accountdienst, neues Registrierungsportal und Ninja-Hub, Boss Rush, UTC-Tages-Challenge und unterschiedliche Bossmechaniken. Die öffentliche Account-Anbindung bleibt bis zur tatsächlichen Render-/Neon-Abnahme deaktiviert. Nachweise und offene Deployment-Blocker: [ULTIMATE_STATUS.md](notification-ninja/ULTIMATE_STATUS.md). Lokaler Betrieb: [Backendanleitung](server/README_NINJA_APP.md).
+740 Repositorytests mit tatsächlichem PostgreSQL 17 und SQLite sowie die nativen Figuren- und Freischaltungsprüfungen sind bestanden. 32 Homepage-Fälle mit 364 Sprachwechseln sind bestanden. CI und öffentliche Auslieferungsprüfung von 3.17 sind noch offen. Die letzte bestätigte öffentliche Version ist [3.16](notification-ninja/PATCH_3_16.md).
 
-Eigenständiges Wischspiel über digitale Alltagsentscheidungen, auf **Deutsch und Englisch**, mit eigenen illustrierten Dojos. Kostenfreier Gaststart, drei kurze Alltagssituationen und NIM-Training. Ausbau 3.0 ergänzt echte optionale Accounts, 18 Hauptmissionen, acht zusätzliche Herausforderungen, separate Audio-/Bewegungseinstellungen und eine serverseitig nachgespielte Open-Run-Rangliste.
+Eigenständiges Wischspiel über digitale Alltagsentscheidungen, auf **Deutsch und Englisch**, mit illustrierten Lern-, Gaming- und Schlaf-Dojos. Kostenloser Gaststart, optionale Konten, 18 Hauptmissionen, acht zusätzliche Herausforderungen und eine serverseitig nachgespielte Open-Run-Rangliste. Bestehende Konten und Gastspielstände bleiben erhalten.
 
-**[Homepage](https://brukevfh.github.io/REBOOT-Digital-Balance/notification-ninja/home.html)** · **[Spielanleitung und Startbefehle](notification-ninja/README.md)** · **[Anforderungsmatrix](notification-ninja/REQUIREMENTS_FULL.md)** · **[Prüfbericht](notification-ninja/TEST_REPORT.md)** · **[Backendbetrieb](server/README_NINJA_APP.md)**
+**[Öffentliche Homepage](https://notification-ninja.onrender.com/)** · **[Spielanleitung und Startbefehle](notification-ninja/README.md)** · **[Anforderungsmatrix](notification-ninja/REQUIREMENTS_FULL.md)** · **[Backendbetrieb](server/README_NINJA_APP.md)**
 
 ```bash
 npm ci
@@ -14,13 +14,9 @@ npm run build:ninja
 npm run serve:ninja
 ```
 
-Lokal Frontend + API + dauerhafte SQLite-Datei: **http://127.0.0.1:8083/notification-ninja/home.html**. Node.js24 nötig; kein externer Zugangsschlüssel. Als statisches Gastspiel: `npm run serve` und Port8000. Vollständiges Gast-ZIP: [Notification-Ninja-3.0.1.zip](notification-ninja/downloads/Notification-Ninja-3.0.1.zip).
+Lokal Frontend und API mit dauerhafter SQLite-Datei: **http://127.0.0.1:8083/notification-ninja/home.html**. Node.js 24 nötig; kein externer Zugangsschlüssel. Die aktuelle öffentliche Website nutzt einen getrennten statischen Auftritt und den bestehenden v3-Kontodienst mit PostgreSQL. [Historische Zwei-Konten-/Neustartabnahme](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/45445114118).
 
-Neue Konten verlangen Ninja-Name, private E-Mail, Passwortbestätigung und Datenschutz-Zustimmung. Die Wiederherstellung verwendet einen einmaligen Code. Der Server bestätigt Wallet, Käufe und Run-Ergebnisse; lokale Gastguthaben werden nicht beliebig importiert. Open Run bleibt ein Modus mit drei Herzen, langsamem Einstieg und ohne Zeitlimit. Skins sind dort kosmetisch. Ergebnisse erscheinen erst nach Prüfung und ausdrücklicher Veröffentlichung in der neuen Rangliste.
-
-**Release 3.0.1 ergänzt eine konsistente Beschreibung der 18 Hauptmissionen sowie eine ausdrücklich bestätigte lokale Gastprofil-Löschung beim Ausfall des historischen Ranglistendienstes. Für öffentliches Account-Hosting fehlt weiterhin ein HTTPS-Dienst mit dauerhaftem Datenordner.** GitHub Pages liefert das Gastspiel aus. Die bisherige kostenlose Render-v2-Demo ist getrennt und besitzt keinen dauerhaften Speicher. Die vollständige lokale Umsetzung und exakten externen Einrichtungsschritte stehen in der [Backendanleitung](server/README_NINJA_APP.md). Keine Bezahlprodukte wurden aktiviert.
-
-Vorhandene Gastspielstände, 24 Erfolge, neun Fähigkeiten, Skins, drei Bosse und Tages-/Wochenaufgaben bleiben erhalten. Finale Wortmarke ohne Slogan: [PNG](notification-ninja/branding/Notification-Ninja-Logo.png) · [PDF](notification-ninja/branding/Notification-Ninja-Logo.pdf).
+Neue Konten verlangen Ninja-Name, private E-Mail, Passwortbestätigung und Datenschutz-Zustimmung. Der Server bestätigt Wallet, Käufe und Run-Ergebnisse. Neue geeignete Konten-Open-Runs erscheinen nach erfolgreichem Server-Replay automatisch in der Rangliste. Die kosmetischen Skins verändern dort keine Regeln. Physische Gerätetests und Tests mit Jugendlichen bleiben gesonderte offene Nachweise.
 
 Die übrigen Spiele bleiben separat erreichbar:
 

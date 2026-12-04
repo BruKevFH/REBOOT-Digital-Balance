@@ -102,11 +102,12 @@ function translatedPart(key){
   return key;
 }
 /** Translates authored presentation only. IDs, saves and usernames stay intact. */
-export function tr(value){
-  const text=String(value??'');if(language!=='en'||!text.trim())return text;
+export function translateForLanguage(value,locale){
+  const text=String(value??'');if(locale!=='en'||!text.trim())return text;
   const leading=text.match(/^\s*/u)[0],trailing=text.match(/\s*$/u)[0];
   return leading+translatedCore(text)+trailing;
 }
+export function tr(value){return translateForLanguage(value,language);}
 function updateText(node){
   if(!node.parentElement||node.parentElement.closest(ignored))return;
   const current=node.nodeValue;if(!current?.trim())return;

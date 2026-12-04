@@ -37,6 +37,7 @@ on:
       - 'notification-ninja/dojo-exercises.css'
       - 'notification-ninja/nim-coach.css'
       - 'notification-ninja/skin-motion.css'
+      - 'notification-ninja/unlock-effects.css'
       - 'notification-ninja/assets/narration/**'
       - 'notification-ninja/theme-boot.js'
       - 'notification-ninja/assets/indie-*.png'

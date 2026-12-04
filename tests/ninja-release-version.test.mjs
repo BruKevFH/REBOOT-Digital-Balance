@@ -11,7 +11,8 @@ import {QUICKSTART_STEPS,createNinjaQuickstartModel} from '../notification-ninja
 import {DOJO_EXERCISES,createDojoExerciseModel} from '../notification-ninja/src/dojo-exercises.js';
 import {NIM_COACH_LIMITS,createNimCoach} from '../notification-ninja/src/nim-coach.js';
 import {IMPACT_LIMITS,createImpactFeedback} from '../notification-ninja/src/impact-feedback.js';
-import {SKIN_MOTION,skinMotion} from '../notification-ninja/src/skin-motion.js';
+import {SKIN_MOTION,SKIN_ACTING,skinMotion} from '../notification-ninja/src/skin-motion.js';
+import {UNLOCK_EFFECT_LIMITS} from '../notification-ninja/src/unlock-effects.js';
 import {createSessionBudget} from '../notification-ninja/src/session-budget.js';
 import {normalizeSessionRecap,renderSessionRecap} from '../notification-ninja/src/session-outro.js';
 import {PODIUM_REWARDS} from '../server/ninja-competition.mjs';
@@ -22,9 +23,9 @@ test('release version, homepage download links, SW cache and packaged filename a
   const sw=readFileSync(root+'sw.js','utf8');
   const index=readFileSync(root+'index.html','utf8');
   const script=readFileSync('scripts/package_ninja.py','utf8');
-  assert.equal(version,'3.16.0');
+  assert.equal(version,'3.17.0');
   assert(sw.includes('${PREFIX}'+version));
-  assert.equal((index.match(/downloads\/Notification-Ninja-3\.16\.0\.zip/g)||[]).length,2);
+  assert.equal((index.match(/downloads\/Notification-Ninja-3\.17\.0\.zip/g)||[]).length,2);
 
   assert(script.includes("NAME='Notification-Ninja-"+version+"'"));
 });
@@ -55,6 +56,10 @@ test('release experience metadata matches the actual isolated models and bounded
   assert.equal(createImpactFeedback().getState().presentationOnly,true);
   assert.deepEqual(metadata.skinMotion,{outfits:Object.keys(SKIN_MOTION).length,sharedSilhouette:'canvas-svg',reducedMotion:true,cosmeticOnly:true});
   assert.deepEqual(new Set(Object.keys(SKIN_MOTION)),new Set(SKINS.map(skin=>skin.id)));
+  assert.deepEqual(metadata.skinActing,{outfits:Object.keys(SKIN_ACTING).length,rarityFinishes:Object.keys(SKIN_RARITIES).length,plantedFeet:true,throwingHandUnchanged:true});
+  assert.deepEqual(new Set(Object.keys(SKIN_ACTING)),new Set(SKINS.map(skin=>skin.id)));
+  assert.deepEqual(metadata.unlockEffects,{scope:'presentation-only',...UNLOCK_EFFECT_LIMITS,nonblocking:true,reducedMotion:true});
+  assert.equal(metadata.homepageLanguageLayout,'intrinsic-bilingual-grid');
   for(const skin of SKINS){const zero=skinMotion(skin.id,{time:0,reducedMotion:true}),later=skinMotion(skin.id,{time:123,reducedMotion:true});assert.deepEqual(zero,later);assert.equal(zero.animated,false);}
 });
 
@@ -75,7 +80,7 @@ test('release runtime dependencies are included in both offline manifests and tr
 tree=ast.parse(open('scripts/package_ninja.py').read())
 print(json.dumps(next(ast.literal_eval(node.value) for node in tree.body if isinstance(node,ast.Assign) and any(isinstance(target,ast.Name) and target.id=='FILES' for target in node.targets))))`],{encoding:'utf8'}));
   const gameMarkup=readFileSync(root+'index.html','utf8'),homeMarkup=readFileSync(root+'home.html','utf8'),markup=gameMarkup+homeMarkup;
-  const newStyles=['quickstart.css','dojo-exercises.css','nim-coach.css','skin-motion.css'];
+  const newStyles=['quickstart.css','dojo-exercises.css','nim-coach.css','skin-motion.css','unlock-effects.css'];
   for(const file of ['presentation-polish.css','intro-experience.css','playtime-experience.css','session-budget.css','theme-boot.js',...newStyles]){
     assert(existsSync(root+file),file+' exists as a real runtime asset');
     assert(markup.includes(`./${file}`),file+' is requested by the runtime');

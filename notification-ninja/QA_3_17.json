@@ -1,0 +1,176 @@
+{
+  "version": "3.17.0",
+  "date": "2026-12-04",
+  "status": "pending-public-verification",
+  "homepage": "https://notification-ninja.onrender.com/",
+  "evidenceScope": "Final built local runtime and offline artifact verified; CI and public release evidence pending.",
+  "repositoryTests": {
+    "passed": 740,
+    "failed": 0,
+    "skipped": 0,
+    "postgresql": "actual isolated PostgreSQL 17",
+    "sqlite": true,
+    "report": "/tmp/ninja-317-tests.log"
+  },
+  "grounding": {
+    "passed": true,
+    "scope": "Presentation only; unchanged game, thrower and server rules",
+    "nativeCanvasStates": 1008,
+    "floorContrastCases": 48,
+    "worlds": [
+      "study",
+      "gaming",
+      "sleep",
+      "master"
+    ],
+    "actorCounts": [
+      1,
+      2,
+      3
+    ],
+    "throwPhases": 7,
+    "actualBootPixelsStable": true,
+    "throwingHandCoordinatesPreserved": true,
+    "bothSolesAndCastShadowVisiblyDarkenFloor": true,
+    "report": "test-results/ninja-grounding/report.json"
+  },
+  "skinActing": {
+    "passed": true,
+    "outfits": 12,
+    "renderers": [
+      "Canvas",
+      "SVG"
+    ],
+    "productionWardrobeCSS": true,
+    "visibleCanvasPixelChanges": {
+      "min": 1459,
+      "max": 2869
+    },
+    "largeSvgPixelChanges": {
+      "min": 1128,
+      "max": 2290
+    },
+    "actualMiniaturePixels": [
+      75,
+      82
+    ],
+    "miniaturePixelChanges": {
+      "min": 248,
+      "max": 468
+    },
+    "calmAndReducedMotionFramesFrozen": true,
+    "bootsAndThrowHandUnchanged": true,
+    "report": "/tmp/ninja-skin-liveliness-oiVqxU/report.json"
+  },
+  "unlockEffects": {
+    "passed": true,
+    "nativeCases": 77,
+    "nodeApplicationIntegrationTests": 7,
+    "durationMs": 2600,
+    "maxPending": 3,
+    "rarityTiers": 5,
+    "nonblocking": true,
+    "safePlacement": true,
+    "deduplicated": true,
+    "noEconomyWrites": true,
+    "languages": [
+      "de",
+      "en"
+    ],
+    "themes": [
+      "relaxed",
+      "dark",
+      "noir"
+    ],
+    "reducedMotion": true,
+    "nativeReport": "/tmp/ninja-unlock-effects-browser/report.json",
+    "integrationSource": "tests/ninja-unlock-integration.test.mjs",
+    "nodeTests": 11,
+    "nodePresentationTests": 4
+  },
+  "homepageLanguageLayout": {
+    "status": "passed-local-native-verification",
+    "method": "intrinsic-bilingual-grid",
+    "nativeCases": 32,
+    "languageFlips": 364,
+    "widths": [
+      320,
+      390,
+      600,
+      768,
+      850,
+      1024,
+      1100,
+      1280,
+      1440,
+      1920
+    ],
+    "themes": [
+      "relaxed",
+      "dark",
+      "noir"
+    ],
+    "initialEnglishChecked": true,
+    "geometryAndScrollStable": true,
+    "tolerancePixels": 1,
+    "focusRetained": true,
+    "noHorizontallyClippedControls": true,
+    "dynamicAccountAndRecap": {
+      "cases": 32,
+      "widthCount": 8,
+      "initialLanguages": [
+        "de",
+        "en"
+      ],
+      "maximumGeometryDeltaPixels": 0,
+      "clippedControls": 0,
+      "scope": "Local controlled API/recap fixtures, no production account creation"
+    },
+    "rootFont200PercentAndOpenPrivacyChecked": true,
+    "fullBrowserTextZoomClaimed": false,
+    "report": "test-results/ninja-317-home-built/report.json",
+    "combinedNativeRegression": {
+      "cases": 64,
+      "languageFlips": 428,
+      "issues": 0,
+      "dynamicCases": 32,
+      "report": "test-results/ninja-317-home-dynamic/report.json",
+      "ci": true
+    }
+  },
+  "integration": {
+    "status": "passed-local-targeted-acceptance-ci-pending",
+    "languageAndThemeChecks": 446,
+    "switchingIssues": 0,
+    "nativeGuestTrials": 6,
+    "staticRuntimeFiles": 88,
+    "finalRevisionFullMatrixPassed": null,
+    "sessionBudgetCases": 20,
+    "staticBackendOutageCases": 12,
+    "packageAndReleaseNodeTests": 12
+  },
+  "deployment": {
+    "status": "pending-verification",
+    "runtimeRevision": null,
+    "newPaidResources": false,
+    "publicReadOnlySmoke": {
+      "passed": null
+    },
+    "ci": []
+  },
+  "releaseArtifact": {
+    "filename": "Notification-Ninja-3.17.0.zip",
+    "status": "built-and-verified",
+    "bytes": 24577308,
+    "sha256": "9e9673639d72fb63a0e9674756aed52b5dcb1193ca2f3f6238367bdd8390ecf5",
+    "historical316ArchivePreserved": true,
+    "historical316Sha256": "c439174230a58d02f2f60481db42b6a36e26847d461a3fe9ace6b8b004b465e7",
+    "staticPublicFiles": 88
+  },
+  "limits": [
+    "Browser emulation is not a physical device test",
+    "Pixel differences establish visible motion in a fixture, not whole-game mobile FPS",
+    "No universal no-jank guarantee",
+    "No new human voice recordings or teen participant testing"
+  ]
+}
