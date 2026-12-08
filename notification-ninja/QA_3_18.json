@@ -1,9 +1,9 @@
 {
   "version": "3.18.0",
   "date": "2026-12-08",
-  "status": "local-verification-passed-public-and-admin-provisioning-pending",
+  "status": "verified-live",
   "homepage": "https://notification-ninja.onrender.com/",
-  "evidenceScope": "Final built local runtime and offline archive; actual SQLite/PostgreSQL and native source/built-app checks passed. Production admin provisioning and public exact-revision proof pending.",
+  "evidenceScope": "Final built local runtime and offline archive; actual SQLite/PostgreSQL 17 tests, all fifteen exact-revision CI jobs, public read-only browser/asset checks, and provider-observed production admin provisioning with server-owned password/inventory verification followed by a clean API restart. Production admin HTTP/browser UI testing is not claimed.",
   "repositoryTests": {
     "status": "passed",
     "passed": 756,
@@ -261,14 +261,14 @@
     "control": "In-memory test-only renderer with cosmetic actor index set to zero; physical actor/hand/boot state unchanged"
   },
   "adminTestAccount": {
-    "status": "local-real-http-and-durable-restart-passed-production-provisioning-pending",
+    "status": "production-provisioned-and-server-verified-clean-runtime-local-http-ui-passed",
     "mechanism": "Existing server-only bootstrap; no public admin registration endpoint",
     "budget": 1000000000,
-    "unlimitedCoinsVerified": null,
-    "passwordVerified": null,
-    "rankingExcludedVerified": null,
-    "verificationSessionRevoked": null,
-    "temporaryBootstrapVariablesRemoved": null,
+    "unlimitedCoinsVerified": true,
+    "passwordVerified": true,
+    "rankingExcludedVerified": true,
+    "verificationSessionRevoked": true,
+    "temporaryBootstrapVariablesRemoved": true,
     "credentialDelivery": "Private file outside repository; no credentials in this document, build or public logs",
     "newPaidResources": false,
     "localNativeContexts": 2,
@@ -284,12 +284,28 @@
       "skills": 18,
       "supers": 6,
       "xpAndCareerUnchanged": true
-    }
+    },
+    "productionCreated": true,
+    "productionVerificationMethod": "Official provider application logs of bounded server-owned password authentication and durable wallet/inventory checks",
+    "productionBrowserHttpUiTestClaimed": false,
+    "roleVerified": true,
+    "walletVerified": true,
+    "temporaryBootstrapVariableCountRemoved": 3,
+    "cleanRuntimeAfterVariableRemovalVerified": true,
+    "sourceRevision": "9d2ca450458f7ccc5e8e3142be0d19848b49afd4",
+    "verificationObservedAt": "2026-12-08T19:56:30.120112593Z",
+    "bootstrapHistory": {
+      "deployId": "dep-dcc619s9v7es73fba94g",
+      "observationScope": "Historical initial bootstrap deployment observed live before the clean rollout; this is not a second currently live API instance",
+      "sourceRevision": "9d2ca450458f7ccc5e8e3142be0d19848b49afd4"
+    },
+    "cleanRuntimeDeployId": "dep-dcc623uc6qcc73cejqn0",
+    "localContextScope": "Synthetic temporary SQLite accounts through the actual local HTTP server; Chromium UI at 390px/DE and 1280px/EN, server restart, relogin and logout. Temporary local data removed."
   },
   "integration": {
-    "status": "passed-targeted-built-runtime-ci-pending",
-    "ciJobs": null,
-    "finalRevisionFullMatrixPassed": null,
+    "status": "passed-local-and-complete-exact-revision-ci",
+    "ciJobs": 15,
+    "finalRevisionFullMatrixPassed": true,
     "registeredNativeSignatureTest": "tests/ninja-squad-signatures-browser.cjs",
     "homepageCases": 64,
     "homepageLanguageFlips": 428,
@@ -298,13 +314,154 @@
     "staticPublicFiles": 88
   },
   "deployment": {
-    "status": "pending-verification",
-    "runtimeRevision": null,
+    "status": "verified-live",
+    "runtimeRevision": "9d2ca450458f7ccc5e8e3142be0d19848b49afd4",
     "newPaidResources": false,
     "publicReadOnlySmoke": {
-      "passed": null
+      "passed": true,
+      "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48147658901",
+      "sourceRevision": "9d2ca450458f7ccc5e8e3142be0d19848b49afd4",
+      "sha256VerifiedPublicFiles": 88,
+      "browserStates": 126,
+      "widths": [
+        360,
+        1280
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "themes": [
+        "relaxed",
+        "dark",
+        "noir"
+      ],
+      "apiVersion": 3,
+      "durablePostgreSQL": true,
+      "corsVerified": true,
+      "productionDataMutations": false,
+      "productionAdminBrowserHttpUiTestClaimed": false,
+      "evidence": "Successful exact-revision public workflow: locally regenerated 88-file inventory, every file SHA-256, 126 native guest states and read-only API/CORS assertions. Guest mutations are blocked; this workflow does not test production admin login or restart persistence."
     },
-    "ci": []
+    "ci": [
+      {
+        "workflow": "Notification Ninja checks",
+        "runId": "48147658801",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48147658801",
+        "conclusion": "success",
+        "revision": "9d2ca450458f7ccc5e8e3142be0d19848b49afd4"
+      },
+      {
+        "workflow": "Notification Ninja build and publish generated assets",
+        "runId": "48147658800",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48147658800",
+        "conclusion": "success",
+        "revision": "9d2ca450458f7ccc5e8e3142be0d19848b49afd4"
+      },
+      {
+        "workflow": "Notification Ninja live account API smoke",
+        "runId": "48147658901",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48147658901",
+        "conclusion": "success",
+        "revision": "9d2ca450458f7ccc5e8e3142be0d19848b49afd4"
+      }
+    ],
+    "proofObservedAt": "2026-12-08T20:09:29.689418+00:00",
+    "services": [
+      {
+        "serviceId": "srv-dc4rbhff3r2c73cfgje0",
+        "name": "notification-ninja",
+        "deployId": "dep-dcc62t6q1p3s738gmrb0",
+        "requestedRevision": "9d2ca450458f7ccc5e8e3142be0d19848b49afd4",
+        "status": "live",
+        "reportedRevision": "9d2ca450458f7ccc5e8e3142be0d19848b49afd4"
+      },
+      {
+        "serviceId": "srv-dbnhfprrjlhs738r1ko0",
+        "name": "notification-ninja-accounts",
+        "deployId": "dep-dcc623uc6qcc73cejqn0",
+        "requestedRevision": "9d2ca450458f7ccc5e8e3142be0d19848b49afd4",
+        "status": "live",
+        "reportedRevision": "9d2ca450458f7ccc5e8e3142be0d19848b49afd4"
+      }
+    ],
+    "ciJobs": [
+      {
+        "name": "test-and-build",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48147658801/job/147765915038"
+      },
+      {
+        "name": "experience-components",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48147658801/job/147765915766"
+      },
+      {
+        "name": "Browser / check_ninja_313",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48147658801/job/147765916257"
+      },
+      {
+        "name": "Browser / check_ninja_315",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48147658801/job/147765916119"
+      },
+      {
+        "name": "Browser / check_ninja_all_pages",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48147658801/job/147765916045"
+      },
+      {
+        "name": "Browser / check_ninja_auto_ranking",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48147658801/job/147765916246"
+      },
+      {
+        "name": "Browser / check_ninja_browser",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48147658801/job/147765916342"
+      },
+      {
+        "name": "Browser / check_ninja_compact",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48147658801/job/147765916025"
+      },
+      {
+        "name": "Browser / check_ninja_crossflows",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48147658801/job/147765916254"
+      },
+      {
+        "name": "Browser / check_ninja_experience",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48147658801/job/147765916398"
+      },
+      {
+        "name": "Browser / check_ninja_home_language_layout",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48147658801/job/147765915671"
+      },
+      {
+        "name": "Browser / check_ninja_indie",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48147658801/job/147765915924"
+      },
+      {
+        "name": "Browser / check_ninja_playflow",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48147658801/job/147765916205"
+      },
+      {
+        "name": "Browser / check_ninja_portal",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48147658801/job/147765916188"
+      },
+      {
+        "name": "Browser / check_ninja_ui_switch",
+        "state": "completed successfully:",
+        "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48147658801/job/147765916374"
+      }
+    ]
   },
   "releaseArtifact": {
     "filename": "Notification-Ninja-3.18.0.zip",
@@ -312,19 +469,23 @@
     "bytes": 24585885,
     "sha256": "83c7f22e3966b0022890a8cadee13eb349bf5e8455918ae2dec7926126206248",
     "historical317ArchivePreserved": true,
-    "historical317Sha256": "9e9673639d72fb63a0e9674756aed52b5dcb1193ca2f3f6238367bdd8390ecf5"
+    "historical317Sha256": "9e9673639d72fb63a0e9674756aed52b5dcb1193ca2f3f6238367bdd8390ecf5",
+    "staticPublicFiles": 88
   },
   "limits": [
     "No 3.17 result is claimed as a new 3.18 acceptance",
-    "No credentials or provider secrets are included in release artifacts",
-    "Browser emulation is not a physical device test",
+    "No credentials, account identifiers, recovery keys, sessions or provider secrets are included in these public proof documents or release artifacts",
+    "Production admin verification uses server-owned password authentication and durable state checks; production HTTP/browser admin UI testing is not claimed",
+    "The separate local HTTP/browser admin UI proof uses synthetic temporary SQLite accounts",
+    "Browser emulation is not a physical device or whole-game frame-rate test",
     "No universal no-jank guarantee",
-    "No teen participant testing claimed"
+    "No teen participant testing or new human voice recordings claimed"
   ],
   "grounding": {
     "nativeCases": 1008,
     "floorContrastCases": 48,
     "passed": true,
     "report": "/tmp/ninja318-resume-final-grounding/report.json"
-  }
+  },
+  "dateTimezone": "Europe/Vienna"
 }

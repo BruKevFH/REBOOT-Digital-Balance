@@ -1,6 +1,6 @@
 # Notification Ninja 3.18.0 – Eigene Aktionen und privates Testkonto
 
-Stand: 8. Dezember 2026. **Lokal vollständig gebaut und gezielt geprüft; öffentliche Abnahme und Einrichtung des angeforderten Produktiv-Testkontos stehen noch aus.** Der fortgeschriebene Nachweis steht in [QA_3_18.json](QA_3_18.json). Zugangsdaten gehören ausschließlich in die private Übergabedatei außerhalb des Repositorys.
+Stand: 8. Dezember 2026 (Europe/Vienna). **3.18.0 ist öffentlich ausgeliefert und geprüft; das private Produktiv-Testkonto ist eingerichtet und serverintern verifiziert.** Der vollständige Nachweis steht in [QA_3_18.json](QA_3_18.json). Zugangsdaten liegen ausschließlich in der privaten Übergabedatei außerhalb des Repositorys.
 
 ## Erkennbare Aktionen für zwölf Skins
 
@@ -33,18 +33,20 @@ Eine zusätzliche Zwischenbildprüfung fand einen Fehler, der an den fertigen Sc
 
 ## Privater Admin-Testzugang
 
-Der bestehende serverinterne Bootstrap kann ein frisches Testkonto atomar mit einer Milliarde Testmünzen, zwölf Skins, vier Welten und 18 Fähigkeiten einschließlich sechs Supers ausstatten. XP, Spielstatistiken und Karriereabschlüsse werden dabei nicht erfunden. Bereits vorhandene Konten werden nicht überschrieben; normale Registrierung kann keine Adminrechte vergeben. Admin-Testläufe bleiben außerhalb der gewerteten Rangliste.
+Der bestehende serverinterne Bootstrap hat das angeforderte frische Produktiv-Testkonto atomar mit einer Milliarde Testmünzen und aktivierter unbegrenzter Testwährung sowie zwölf Skins, vier Welten und 18 Fähigkeiten einschließlich sechs Supers eingerichtet. XP, Spielstatistiken und Karriereabschlüsse werden dabei nicht erfunden. Bereits vorhandene Konten werden nicht überschrieben; normale Registrierung kann keine Adminrechte vergeben. Admin-Testläufe bleiben außerhalb der gewerteten Rangliste.
 
-Beim vorübergehend konfigurierten Bootstrap prüft der Server das echte Passwort, die Adminrolle, das Wallet und das Inventar. Die dabei angelegte Testsitzung wird sofort widerrufen. Nur boolesche Prüfergebnisse, Mengen und eine nicht geheime interne Kennung dürfen ins Betriebsprotokoll. Nach der Einrichtung werden die drei Bootstrap-Variablen entfernt und der API-Prozess erneut mit derselben Revision gestartet. Der öffentliche Nachweis dokumentiert keine Zugangsdaten.
+Die offiziellen Provider-Anwendungsprotokolle bestätigen die tatsächliche Erstellung sowie die serverinterne Prüfung des Passworts, der Adminrolle, des dauerhaften Wallets und des vollständigen Testinventars. Die dabei angelegte Testsitzung wurde sofort widerrufen. Anschließend wurden alle drei vorübergehenden Bootstrap-Variablen entfernt; ein zweiter API-Prozess ist mit derselben Revision live. Der öffentliche Nachweis übernimmt ausschließlich Prüfergebnisse, Mengen und Deployment-Kennungen. Er enthält keine Kontokennung oder Zugangsdaten. Diese serverinterne Authentifizierungsprüfung ist kein Produktiv-HTTP-/Browser-Admin-UI-Test.
 
-Die lokale native Prüfung mit einem synthetischen Testkonto ist bestanden: Anmeldung, alle zwölf Skins und sechs Supers ausrüsten, Serverneustart, erneute Anmeldung und Abmelden bei 390 Pixeln/Deutsch und 1.280 Pixeln/Englisch. Alle vorübergehenden Kontodaten wurden gelöscht. Dies ist vom anschließend separat nachzuweisenden privaten Online-Testkonto zu unterscheiden.
+Die separate lokale native Prüfung mit synthetischen Konten am tatsächlichen HTTP-Server ist bestanden: zwei Browserkontexte bei 390 Pixeln/Deutsch und 1.280 Pixeln/Englisch, jeweils Anmeldung und alle zwölf Skins sowie sechs Supers ausrüsten, tatsächlicher Serverneustart, erneute Anmeldung und Abmelden mit Sitzungswiderruf. Alle vorübergehenden SQLite-Kontodaten wurden gelöscht. Dieser lokale UI-Nachweis und die serverinterne Produktivkonto-Prüfung haben unterschiedliche Prüfumfänge.
 
 ## Prüfungen und Veröffentlichung
 
 - 756 Repositorytests mit SQLite und tatsächlichem PostgreSQL 17 bestanden; keine Fehler oder übersprungenen Tests.
 - Alle nativen Figurenprüfungen, sechs tatsächlich gespielte kurze Dojo-Runden, 446 Menüwechselprüfungen und 64 Homepage-Fälle mit 428 Sprachwechseln sind bestanden.
 - Build, statische Website mit 88 Dateien und Offline-ZIP sind erstellt. Die ZIP hat SHA-256 `83c7f22e3966b0022890a8cadee13eb349bf5e8455918ae2dec7926126206248`.
-- Vollständige CI, öffentliche Dateivergleiche und die tatsächliche Online-Admin-Einrichtung sind noch offen und werden nur anhand echter Nachweise ergänzt.
+- Alle 15 [CI-Jobs](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48147658801), [Build und Asset-Veröffentlichung](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48147658800) sowie die [öffentliche Read-only-Abnahme](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48147658901) sind für die Laufzeitrevision `9d2ca450458f7ccc5e8e3142be0d19848b49afd4` erfolgreich abgeschlossen.
+- Die öffentliche Abnahme vergleicht alle 88 Dateien per SHA-256 mit dem exakt dafür gebauten Stand und prüft 126 Gastzustände bei 360/1.280 Pixeln, DE/EN und drei Themes. API v3, dauerhaftes PostgreSQL und CORS sind bestätigt; dieser öffentliche Workflow schreibt keine Produktivdaten.
+- Die bestehende statische Website und der nach Entfernung der Bootstrap-Variablen neu gestartete API-Prozess melden beim Provider dieselbe Laufzeitrevision. Die sicheren Deployment-Kennungen und die tatsächliche Produktivkonto-Einrichtung stehen in [QA_3_18.json](QA_3_18.json).
 - Die vorherige 3.17-ZIP ist unverändert erhalten. Bestehende Konten, alte Umgebungen und Spielstände bleiben erhalten. Es werden ausschließlich die vorhandenen kostenlosen Dienste verwendet.
 
 Die nativen Prüfungen verwenden Chromium und emulierte Bildschirmgrößen; physische Handytests und Tests mit Jugendlichen sind getrennte offene Nachweise. Es wird keine vollständige Ruckelfreiheit auf jedem Gerät behauptet.
