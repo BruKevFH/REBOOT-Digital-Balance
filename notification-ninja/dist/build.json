@@ -1,6 +1,6 @@
 {
   "name": "Notification Ninja",
-  "version": "3.17.0",
+  "version": "3.18.0",
   "engine": "Canvas 2D / Web Audio",
   "style": "Sakura indie dojo",
   "sharedPlayMenu": true,
@@ -159,6 +159,160 @@
     "rarityFinishes": 5,
     "plantedFeet": true,
     "throwingHandUnchanged": true
+  },
+  "skinSignatures": {
+    "outfits": 12,
+    "actions": [
+      "mint-katana",
+      "solar-aegis",
+      "arctic-forge",
+      "cyber-tonfa",
+      "dawn-war-fan",
+      "raven-mantle",
+      "royal-kunai-seal",
+      "origami-familiar",
+      "moon-longbow",
+      "lotus-hand-bloom",
+      "ember-claw",
+      "tidal-whip"
+    ],
+    "keyframesBySkin": {
+      "default": [
+        0,
+        0.085,
+        0.12,
+        0.15,
+        0.185,
+        0.52,
+        0.82,
+        1
+      ],
+      "solar": [
+        0,
+        0.075,
+        0.16,
+        0.19,
+        0.24,
+        0.55,
+        0.82,
+        1
+      ],
+      "mint": [
+        0,
+        0.1,
+        0.27,
+        0.39,
+        0.5,
+        0.66,
+        0.82,
+        1
+      ],
+      "neon": [
+        0,
+        0.095,
+        0.125,
+        0.155,
+        0.2,
+        0.245,
+        0.72,
+        1
+      ],
+      "dawn": [
+        0,
+        0.1,
+        0.23,
+        0.38,
+        0.53,
+        0.69,
+        0.84,
+        1
+      ],
+      "shadow": [
+        0,
+        0.09,
+        0.19,
+        0.245,
+        0.31,
+        0.6,
+        0.82,
+        1
+      ],
+      "grandmaster": [
+        0,
+        0.08,
+        0.22,
+        0.38,
+        0.52,
+        0.66,
+        0.82,
+        1
+      ],
+      "focus-fox": [
+        0,
+        0.08,
+        0.2,
+        0.28,
+        0.37,
+        0.57,
+        0.82,
+        1
+      ],
+      "night-guardian": [
+        0,
+        0.07,
+        0.28,
+        0.4,
+        0.425,
+        0.65,
+        0.82,
+        1
+      ],
+      "lotus": [
+        0,
+        0.11,
+        0.26,
+        0.44,
+        0.58,
+        0.73,
+        0.86,
+        1
+      ],
+      "ember": [
+        0,
+        0.08,
+        0.105,
+        0.135,
+        0.16,
+        0.19,
+        0.68,
+        1
+      ],
+      "tide": [
+        0,
+        0.08,
+        0.19,
+        0.26,
+        0.295,
+        0.51,
+        0.8,
+        1
+      ]
+    },
+    "timing": "per-skin-storyboard",
+    "sharedGeometry": "canvas-svg",
+    "cosmeticOnly": true,
+    "reducedMotion": true
+  },
+  "squadChoreography": {
+    "scope": "presentation-only",
+    "independentPhases": true,
+    "phaseFractions": [
+      0,
+      0.37,
+      0.71
+    ],
+    "quietRestPose": true,
+    "throwPhysicsChanged": false
   },
   "unlockEffects": {
     "scope": "presentation-only",

@@ -275,8 +275,12 @@ jobs:
         run: node tests/ninja-dojo-exercises-browser.cjs
       - name: Individual skin silhouettes and quiet motion
         run: node tests/ninja-skin-motion-browser.cjs
+      - name: Private admin login, every skin and Super, logout and durable restart
+        run: node tests/ninja-admin-access-browser.cjs
       - name: Visible acting for all twelve skins in Canvas and actual wardrobe SVG
         run: node tests/ninja-skin-liveliness-browser.cjs
+      - name: Distinct signature actions and independent same-skin squad choreography
+        run: node tests/ninja-squad-signatures-browser.cjs
       - name: Nonblocking unlock effects, rarity finishes and reduced motion
         run: node tests/ninja-unlock-effects-browser.cjs
       - name: Brief, nonmodal NIM captions

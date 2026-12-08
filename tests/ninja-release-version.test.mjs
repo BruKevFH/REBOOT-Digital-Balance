@@ -6,12 +6,14 @@ import {SKILLS,SUPERS,ACHIEVEMENTS} from '../notification-ninja/src/progression.
 import {SKINS} from '../notification-ninja/src/skin-catalog.js';
 import {SKIN_RARITIES} from '../notification-ninja/src/skin-presentation.js';
 import {NINJA_SOLE_Y} from '../notification-ninja/src/ninja-grounding.js';
+import {ACTOR_COSMETIC_PHASES,ninjaCosmeticClock} from '../notification-ninja/src/renderer.js';
 import {INTRO_DURATION} from '../notification-ninja/src/ninja-intro.js';
 import {QUICKSTART_STEPS,createNinjaQuickstartModel} from '../notification-ninja/src/ninja-quickstart.js';
 import {DOJO_EXERCISES,createDojoExerciseModel} from '../notification-ninja/src/dojo-exercises.js';
 import {NIM_COACH_LIMITS,createNimCoach} from '../notification-ninja/src/nim-coach.js';
 import {IMPACT_LIMITS,createImpactFeedback} from '../notification-ninja/src/impact-feedback.js';
 import {SKIN_MOTION,SKIN_ACTING,skinMotion} from '../notification-ninja/src/skin-motion.js';
+import {SKIN_SIGNATURES,signatureFrame} from '../notification-ninja/src/skin-signatures.js';
 import {UNLOCK_EFFECT_LIMITS} from '../notification-ninja/src/unlock-effects.js';
 import {createSessionBudget} from '../notification-ninja/src/session-budget.js';
 import {normalizeSessionRecap,renderSessionRecap} from '../notification-ninja/src/session-outro.js';
@@ -23,9 +25,9 @@ test('release version, homepage download links, SW cache and packaged filename a
   const sw=readFileSync(root+'sw.js','utf8');
   const index=readFileSync(root+'index.html','utf8');
   const script=readFileSync('scripts/package_ninja.py','utf8');
-  assert.equal(version,'3.17.0');
+  assert.equal(version,'3.18.0');
   assert(sw.includes('${PREFIX}'+version));
-  assert.equal((index.match(/downloads\/Notification-Ninja-3\.17\.0\.zip/g)||[]).length,2);
+  assert.equal((index.match(/downloads\/Notification-Ninja-3\.18\.0\.zip/g)||[]).length,2);
 
   assert(script.includes("NAME='Notification-Ninja-"+version+"'"));
 });
@@ -58,6 +60,11 @@ test('release experience metadata matches the actual isolated models and bounded
   assert.deepEqual(new Set(Object.keys(SKIN_MOTION)),new Set(SKINS.map(skin=>skin.id)));
   assert.deepEqual(metadata.skinActing,{outfits:Object.keys(SKIN_ACTING).length,rarityFinishes:Object.keys(SKIN_RARITIES).length,plantedFeet:true,throwingHandUnchanged:true});
   assert.deepEqual(new Set(Object.keys(SKIN_ACTING)),new Set(SKINS.map(skin=>skin.id)));
+  assert.deepEqual(metadata.skinSignatures,{outfits:Object.keys(SKIN_SIGNATURES).length,actions:Object.values(SKIN_SIGNATURES).map(signature=>signature.name),keyframesBySkin:Object.fromEntries(Object.entries(SKIN_SIGNATURES).map(([id,signature])=>[id,[...signature.beats]])),timing:'per-skin-storyboard',sharedGeometry:'canvas-svg',cosmeticOnly:true,reducedMotion:true});
+  assert.deepEqual(new Set(Object.keys(SKIN_SIGNATURES)),new Set(SKINS.map(skin=>skin.id)));assert.equal(new Set(metadata.skinSignatures.actions).size,SKINS.length);
+  for(const skin of SKINS)assert.deepEqual(signatureFrame(skin.id,{time:123,reducedMotion:true}),signatureFrame(skin.id,{time:0,reducedMotion:true}));
+  assert.deepEqual(metadata.squadChoreography,{scope:'presentation-only',independentPhases:true,phaseFractions:[...ACTOR_COSMETIC_PHASES],quietRestPose:true,throwPhysicsChanged:false});
+  for(const skin of SKINS){const clocks=ACTOR_COSMETIC_PHASES.map((_,index)=>ninjaCosmeticClock(skin.id,1,index));assert.equal(new Set(clocks).size,ACTOR_COSMETIC_PHASES.length);for(let index=0;index<ACTOR_COSMETIC_PHASES.length;index++)assert.equal(ninjaCosmeticClock(skin.id,123,index,{quiet:true}),0);}
   assert.deepEqual(metadata.unlockEffects,{scope:'presentation-only',...UNLOCK_EFFECT_LIMITS,nonblocking:true,reducedMotion:true});
   assert.equal(metadata.homepageLanguageLayout,'intrinsic-bilingual-grid');
   for(const skin of SKINS){const zero=skinMotion(skin.id,{time:0,reducedMotion:true}),later=skinMotion(skin.id,{time:123,reducedMotion:true});assert.deepEqual(zero,later);assert.equal(zero.animated,false);}

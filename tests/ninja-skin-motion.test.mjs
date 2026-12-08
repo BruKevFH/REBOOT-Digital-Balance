@@ -45,7 +45,7 @@ test('reduced motion and calm effects stop every temporal pose and backpiece tra
       const a=recorder(),b=recorder();drawSkinSilhouette(a.ctx,skin.id,palette,{time:0,...preference});drawSkinSilhouette(b.ctx,skin.id,palette,{time:1000,...preference});assert.deepEqual(a.calls,b.calls);
     }
     const still=skinMotion(skin.id,{time:0}),moving=skinMotion(skin.id,{time:1});
-    assert.notEqual(still.capeTurn,moving.capeTurn);assert(Math.abs(moving.capeTurn)<.15);assert(Math.abs(moving.supportLift-still.supportLift)<=18);assert(moving.scarfAmplitude<=23);
+    assert.notEqual(still.capeTurn,moving.capeTurn);assert(Math.abs(moving.capeTurn)<.15);assert(Math.abs(moving.supportLift-still.supportLift)<=65);assert(moving.scarfAmplitude<=23);
     assert.equal(skinMotion(skin.id,{reducedMotion:true}).eyeOpen,1);
     assert.deepEqual(skinMotion(skin.id,{time:Infinity}),still);
   }

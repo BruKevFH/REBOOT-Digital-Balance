@@ -47,6 +47,7 @@ window.skinPixelDiff=async({first,second})=>{
 window.skinPixelRender(0,{remember:true});
 </script></body></html>`;
 (async()=>{
+ const {SKIN_SIGNATURES,signatureFrame}=await import('../notification-ninja/src/skin-signatures.js');
  const output=await fs.mkdtemp(path.join(os.tmpdir(),'ninja-skin-liveliness-'));
  const server=http.createServer(async(req,res)=>{try{const pathname=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);if(pathname==='/__liveliness__'){res.writeHead(200,{'Content-Type':'text/html'}).end(fixture);return;}const file=path.resolve(repo,'.'+pathname);if(!file.startsWith(repo+path.sep)){res.writeHead(403).end();return;}const data=await fs.readFile(file);res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream'}).end(data);}catch{res.writeHead(404).end();}});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -59,13 +60,17 @@ window.skinPixelRender(0,{remember:true});
   const page=await context.newPage();page.on('pageerror',error=>errors.push(String(error)));
   await page.goto(origin+'/__liveliness__');await page.waitForFunction(()=>window.skinPixelReady?.());await page.evaluate(()=>document.fonts.ready);
   const ids=await page.evaluate(()=>window.skinPixelIds);assert.equal(ids.length,12);
+  const signatureTimelineRows=[],jointContinuityRows=[];
   for(const setting of [{name:'live',calm:false,reduced:false},{name:'calm',calm:true,reduced:false},{name:'reduced-motion',calm:false,reduced:true}]){
    await page.emulateMedia({reducedMotion:setting.reduced?'reduce':'no-preference'});
    const firstCanvas=await page.evaluate(config=>window.skinPixelRender(0,{...config,remember:true}),{calm:setting.calm});
    const animationCount=await page.evaluate(()=>window.skinPixelAnimations(0));
    if(setting.name==='live')assert(animationCount>=12,'Every collection portrait has running authored acting');else assert.equal(animationCount,0,'Comfort settings disable every CSS animation');
-   const supportArmNames=await page.locator('#portraits .player-ninja-avatar').evaluateAll(nodes=>nodes.map(node=>({id:node.dataset.playerSkin,animation:getComputedStyle(node.querySelector('.player-avatar-support-arm')).animationName})));
-   if(setting.name==='live')assert.equal(new Set(supportArmNames.map(row=>row.animation)).size,12,'Every actual portrait uses a distinct free-hand animation');
+   const supportArmNames=await page.locator('#portraits .player-ninja-avatar').evaluateAll(nodes=>nodes.map(node=>({id:node.dataset.playerSkin,signature:node.dataset.skinSignature,parts:node.querySelectorAll('.player-avatar-signature-piece').length,joints:[...node.querySelectorAll('.player-avatar-signature-arm')].map(joint=>getComputedStyle(joint).animationName),props:[...node.querySelectorAll('.player-avatar-signature-piece')].map(piece=>getComputedStyle(piece).animationName)})));
+   if(setting.name==='live'){
+    assert.equal(new Set(supportArmNames.map(row=>row.signature)).size,12,'Every actual portrait stages a distinct weapon or spell');
+    assert(supportArmNames.every(row=>row.parts>0&&row.joints.length===3&&[...row.joints,...row.props].every(name=>name==='skin-signature-'+row.id)),'Three free-arm joints and every prop share their own skin action timeline');
+   }
    const portraitBefore=new Map();for(const id of ids)portraitBefore.set(id,await page.locator('[data-portrait="'+id+'"] svg').screenshot());
    if(setting.name==='live'){await page.locator('#portraits').screenshot({path:path.join(output,'portraits-before.png')});await page.locator('#arenas').screenshot({path:path.join(output,'arena-before.png')});}
    const secondCanvas=await page.evaluate(config=>window.skinPixelRender(1.15,config),{calm:setting.calm});
@@ -84,13 +89,58 @@ window.skinPixelRender(0,{remember:true});
    if(setting.name==='live'){await page.locator('#portraits').screenshot({path:path.join(output,'portraits-after.png')});await page.locator('#arenas').screenshot({path:path.join(output,'arena-after.png')});}
    results.push({setting:setting.name,animationCount,supportArmNames,frames:[0,1.15],rows});
   }
+  // Compare real browser keyframes and matrices with the Canvas choreography at
+  // every authored contact. A renamed animation or mismatched prop cannot pass.
+  await page.emulateMedia({reducedMotion:'no-preference'});await page.evaluate(()=>window.skinPixelRender(0,{calm:false}));
+  const matrix=({x,y,angle=0,sx=1,sy=1})=>{const a=angle*Math.PI/180;return [Math.cos(a)*sx,Math.sin(a)*sx,-Math.sin(a)*sy,Math.cos(a)*sy,x,y];};
+  const segment=(start,end)=>({x:start.x,y:start.y,angle:Math.atan2(end.y-start.y,end.x-start.x)*180/Math.PI,sx:Math.hypot(end.x-start.x,end.y-start.y)/40,sy:1});
+  for(const id of ids){
+   const definition=SKIN_SIGNATURES[id];
+   for(const [index,beat] of definition.beats.entries()){
+    const time=definition.period*beat,frame=signatureFrame(id,{time}),expected=new Map([
+     [id+'-free-arm-upper',matrix(segment({x:-36,y:-153},frame.elbow))],
+     [id+'-free-arm-forearm',matrix(segment(frame.elbow,frame.hand))],
+     [id+'-free-arm-glove',matrix(frame.hand)],
+     ...frame.parts.map(part=>[part.id,matrix({...part.frame,x:part.frame.x+(part.hand?frame.hand.x:0),y:part.frame.y+(part.hand?frame.hand.y:0)})])
+    ]);
+    const actual=await page.locator('[data-portrait="'+id+'"] svg').evaluate(async(svg,{time})=>{
+     const nodes=[...svg.querySelectorAll('.player-avatar-signature-arm,.player-avatar-signature-piece')];
+     for(const node of nodes)for(const animation of node.getAnimations()){animation.pause();animation.currentTime=time*1000;}
+     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+     return nodes.map(node=>{const animation=node.getAnimations()[0],m=new DOMMatrixReadOnly(getComputedStyle(node).transform);return {id:node.dataset.signaturePiece,matrix:[m.a,m.b,m.c,m.d,m.e,m.f],offsets:animation.effect.getKeyframes().map(keyframe=>keyframe.offset),duration:animation.effect.getTiming().duration,currentTime:animation.currentTime};});
+    },{time});
+    assert.equal(actual.length,expected.size,id+' renders every authored joint and prop');
+    for(const piece of actual){
+     assert.equal(piece.offsets.length,definition.beats.length,id+' exact eight authored timestamps');
+     piece.offsets.forEach((offset,n)=>assert(Math.abs(offset-definition.beats[n])<1e-10,id+' browser keyframes follow the actual per-skin beats'));
+     assert.equal(piece.duration,definition.period*1000);assert(Math.abs(piece.currentTime-time*1000)<1e-6,id+' joints and props share exact animation time');
+     const target=expected.get(piece.id);assert(target,id+' unexpected signature piece '+piece.id);
+     piece.matrix.forEach((value,n)=>assert(Math.abs(value-target[n])<.005,id+' '+piece.id+' matrix component '+n+' matches Canvas at beat '+index+' ('+value+' vs '+target[n]+')'));
+    }
+    signatureTimelineRows.push({id,beat:index,fraction:beat,time,joints:3,props:definition.parts.length,matchingMatrices:actual.length});
+   }
+   for(let beat=0;beat<definition.beats.length-1;beat++)for(const progress of [.25,.5,.75]){
+    const fraction=definition.beats[beat]+(definition.beats[beat+1]-definition.beats[beat])*progress,time=definition.period*fraction;
+    const actual=await page.locator('[data-portrait="'+id+'"] svg').evaluate(async(svg,time)=>{
+     for(const node of svg.querySelectorAll('.player-avatar-signature-arm'))for(const animation of node.getAnimations()){animation.pause();animation.currentTime=time*1000;}
+     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+     const transform=part=>new DOMMatrixReadOnly(getComputedStyle(svg.querySelector('[data-signature-piece$="-free-arm-'+part+'"]')).transform),upper=transform('upper'),forearm=transform('forearm'),glove=transform('glove');
+     return {elbowError:Math.hypot(upper.e+40*upper.a-forearm.e,upper.f+40*upper.b-forearm.f),wristError:Math.hypot(forearm.e+40*forearm.a-glove.e,forearm.f+40*forearm.b-glove.f)};
+    },time);
+    // Rotation/scale interpolation may move a segment's centerline a little,
+    // while its 25-unit outline must still cover the adjoining elbow.
+    assert(actual.elbowError<=8,id+' upper arm stays attached between authored beats ('+actual.elbowError+' units at '+fraction+')');
+    assert(actual.wristError<.005,id+' forearm remains exactly anchored to the free glove');
+    jointContinuityRows.push({id,beat,progress,fraction,time,...actual});
+   }
+  }
   await page.emulateMedia({reducedMotion:'no-preference'});await page.evaluate(()=>{window.skinPixelRender(0,{calm:false});document.body.classList.add('native');});await page.evaluate(()=>window.skinPixelAnimations(0));
   const nativeBefore=new Map();for(const id of ids)nativeBefore.set(id,await page.locator('[data-portrait="'+id+'"] svg').screenshot());
   await page.locator('#portraits').screenshot({path:path.join(output,'portraits-native-before.png')});await page.evaluate(()=>window.skinPixelAnimations(1.15));
   const nativePortraitRows=[];for(const id of ids){const after=await page.locator('[data-portrait="'+id+'"] svg').screenshot();const diff=await page.evaluate(config=>window.skinPixelDiff(config),{first:nativeBefore.get(id).toString('base64'),second:after.toString('base64')});assert.equal(diff.samplePixels,75*82);assert(diff.changed>=40,id+' production-sized 75×82 portrait must visibly act ('+diff.changed+' changed pixels)');nativePortraitRows.push({id,width:75,height:82,changedPixels:diff.changed,changedRatio:diff.changed/diff.samplePixels});}
   await page.locator('#portraits').screenshot({path:path.join(output,'portraits-native-after.png')});
   assert.deepEqual(errors,[]);
-  const report={kind:'Native source; matching real SVG and Canvas pixel frames; production wardrobe CSS; fixed background clock; no accounts or scored records',physicalDeviceTest:false,teenageParticipants:0,states:results.length,renderedOutfits:ids.length,errors,results,nativePortraitRows};
+  const report={kind:'Native source; matching real SVG and Canvas pixel frames; production wardrobe CSS; fixed background clock; no accounts or scored records',physicalDeviceTest:false,teenageParticipants:0,states:results.length,renderedOutfits:ids.length,errors,results,signatureTimelineRows,jointContinuityRows,nativePortraitRows};
   await fs.writeFile(path.join(output,'report.json'),JSON.stringify(report,null,2));
   console.log(JSON.stringify({ok:true,outfits:ids.length,states:results.length,output,livePixelChanges:results[0].rows.map(row=>({id:row.id,svg:row.svgChangedPixels,arena:row.arenaChangedPixels})),nativePortraitChanges:nativePortraitRows.map(row=>({id:row.id,pixels:row.changedPixels}))}));
  }finally{await browser.close();server.closeAllConnections?.();await new Promise(resolve=>server.close(resolve));}

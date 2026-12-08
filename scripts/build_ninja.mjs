@@ -1,4 +1,4 @@
-/* Release 3.17.0: bundle the playable entry and record bounded presentation features. */
+/* Release 3.18.0: bundle the playable entry and record bounded presentation features. */
 import {build} from 'esbuild';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
@@ -7,8 +7,10 @@ import {SKILLS,SUPERS,ACHIEVEMENTS,WORLDS,BACKGROUNDS,DIFFICULTIES} from '../not
 import {SKINS} from '../notification-ninja/src/skin-catalog.js';
 import {SKIN_RARITIES} from '../notification-ninja/src/skin-presentation.js';
 import {SKIN_MOTION,SKIN_ACTING} from '../notification-ninja/src/skin-motion.js';
+import {SKIN_SIGNATURES} from '../notification-ninja/src/skin-signatures.js';
 import {UNLOCK_EFFECT_LIMITS} from '../notification-ninja/src/unlock-effects.js';
 import {NINJA_SOLE_Y} from '../notification-ninja/src/ninja-grounding.js';
+import {ACTOR_COSMETIC_PHASES} from '../notification-ninja/src/renderer.js';
 import {INTRO_DURATION} from '../notification-ninja/src/ninja-intro.js';
 import {QUICKSTART_STEPS} from '../notification-ninja/src/ninja-quickstart.js';
 import {DOJO_EXERCISES} from '../notification-ninja/src/dojo-exercises.js';
@@ -33,7 +35,7 @@ await mkdir('notification-ninja/dist',{recursive:true});
 await build({entryPoints:['notification-ninja/src/home.js'],bundle:true,format:'iife',target:['es2020'],outfile:'notification-ninja/dist/home.js',minify:true,legalComments:'eof',sourcemap:false,logLevel:'info'});
 await build({entryPoints:['notification-ninja/src/main.js'],bundle:true,format:'iife',target:['es2020'],outfile:'notification-ninja/dist/ninja.js',minify:true,legalComments:'eof',sourcemap:false,logLevel:'info'});
 await writeFile('notification-ninja/dist/build.json',JSON.stringify({
-  name:'Notification Ninja',version:'3.17.0',engine:'Canvas 2D / Web Audio',style:'Sakura indie dojo',
+  name:'Notification Ninja',version:'3.18.0',engine:'Canvas 2D / Web Audio',style:'Sakura indie dojo',
   sharedPlayMenu:true,illustrationAtlas:true,illustratedScenes:true,senseiScenarios:12,notificationCodex:true,
   dressingRoom:true,missionDetailsSheet:true,deviceHandedness:true,roundCoaching:true,illustratedRoomArt:true,
   villageMap:true,logo:'assets/indie-wordmark.png',languages:['de','en'],guestPlay:true,
@@ -58,6 +60,8 @@ await writeFile('notification-ninja/dist/build.json',JSON.stringify({
   languageUpdates:'in-place-dom-patch',hudUpdates:'localized-changes-only',activeRoundGuides:'nonblocking',briefing:'visual-example-pair',
   skinMotion:{outfits:Object.keys(SKIN_MOTION).length,sharedSilhouette:'canvas-svg',reducedMotion:true,cosmeticOnly:true},
   skinActing:{outfits:Object.keys(SKIN_ACTING).length,rarityFinishes:Object.keys(SKIN_RARITIES).length,plantedFeet:true,throwingHandUnchanged:true},
+  skinSignatures:{outfits:Object.keys(SKIN_SIGNATURES).length,actions:Object.values(SKIN_SIGNATURES).map(signature=>signature.name),keyframesBySkin:Object.fromEntries(Object.entries(SKIN_SIGNATURES).map(([id,signature])=>[id,[...signature.beats]])),timing:'per-skin-storyboard',sharedGeometry:'canvas-svg',cosmeticOnly:true,reducedMotion:true},
+  squadChoreography:{scope:'presentation-only',independentPhases:true,phaseFractions:[...ACTOR_COSMETIC_PHASES],quietRestPose:true,throwPhysicsChanged:false},
   unlockEffects:{scope:'presentation-only',...UNLOCK_EFFECT_LIMITS,nonblocking:true,reducedMotion:true},
   homepageLanguageLayout:'intrinsic-bilingual-grid',
   devicePlaytime:true,playtimeReminders:{available:false,replacedBy:'session-budget'},

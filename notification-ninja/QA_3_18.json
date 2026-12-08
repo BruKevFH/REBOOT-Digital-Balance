@@ -1,0 +1,330 @@
+{
+  "version": "3.18.0",
+  "date": "2026-12-08",
+  "status": "local-verification-passed-public-and-admin-provisioning-pending",
+  "homepage": "https://notification-ninja.onrender.com/",
+  "evidenceScope": "Final built local runtime and offline archive; actual SQLite/PostgreSQL and native source/built-app checks passed. Production admin provisioning and public exact-revision proof pending.",
+  "repositoryTests": {
+    "status": "passed",
+    "passed": 756,
+    "failed": 0,
+    "skipped": 0,
+    "postgresql": "actual isolated PostgreSQL 17",
+    "sqlite": true,
+    "report": "/tmp/ninja318-resume-final-npm-test.log"
+  },
+  "signatures": {
+    "status": "native-and-independent-visual-review-passed",
+    "targetOutfits": 12,
+    "sharedRenderers": [
+      "Canvas",
+      "SVG"
+    ],
+    "distinctHeldPropsRequired": true,
+    "multiPhaseActionsRequired": true,
+    "readableRestingSilhouetteRequired": true,
+    "actualDefinitions": [
+      {
+        "skinId": "default",
+        "action": "mint-katana",
+        "de": "Klingenwirbel",
+        "en": "Blade flourish",
+        "period": 5.8
+      },
+      {
+        "skinId": "solar",
+        "action": "solar-aegis",
+        "de": "Sonnen-Schildstoß",
+        "en": "Solar shield bash",
+        "period": 6.3
+      },
+      {
+        "skinId": "mint",
+        "action": "arctic-forge",
+        "de": "Eiskristalle formen",
+        "en": "Crystal forging",
+        "period": 6.8
+      },
+      {
+        "skinId": "neon",
+        "action": "cyber-tonfa",
+        "de": "Cyber-Tonfa-Kombo",
+        "en": "Cyber tonfa combo",
+        "period": 5.9
+      },
+      {
+        "skinId": "dawn",
+        "action": "dawn-war-fan",
+        "de": "Sonnenfächer öffnen",
+        "en": "Sunrise fan flourish",
+        "period": 7.1
+      },
+      {
+        "skinId": "shadow",
+        "action": "raven-mantle",
+        "de": "Rabenflügel entfalten",
+        "en": "Raven-wing flare",
+        "period": 7.3
+      },
+      {
+        "skinId": "grandmaster",
+        "action": "royal-kunai-seal",
+        "de": "Klingen mit Ki lenken",
+        "en": "Royal blade command",
+        "period": 7.8
+      },
+      {
+        "skinId": "focus-fox",
+        "action": "origami-familiar",
+        "de": "Origami-Fuchs beschwören",
+        "en": "Origami fox familiar",
+        "period": 6.6
+      },
+      {
+        "skinId": "night-guardian",
+        "action": "moon-longbow",
+        "de": "Mondbogen spannen",
+        "en": "Moonbow draw",
+        "period": 7.6
+      },
+      {
+        "skinId": "lotus",
+        "action": "lotus-hand-bloom",
+        "de": "Lotus aus der Hand entfalten",
+        "en": "Palm lotus bloom",
+        "period": 7.4
+      },
+      {
+        "skinId": "ember",
+        "action": "ember-claw",
+        "de": "Glutkrallen-Kombo",
+        "en": "Ember claw combo",
+        "period": 6.1
+      },
+      {
+        "skinId": "tide",
+        "action": "tidal-whip",
+        "de": "Wasserpeitsche schwingen",
+        "en": "Tidal whip curl",
+        "period": 7
+      }
+    ],
+    "nativeCases": 36,
+    "reducedMotionVerified": true,
+    "bootsAndThrowHandUnchanged": true,
+    "nativePortraits": 12,
+    "exactAuthoredBeatSamples": 96,
+    "exactMatrices": 624,
+    "betweenBeatJointSamples": 252,
+    "maxElbowErrorSourceUnits": 7.43103,
+    "elbowErrorLimitSourceUnits": 8,
+    "wristErrorSourceUnits": 0,
+    "keyframesBySkin": {
+      "default": [
+        0,
+        0.085,
+        0.12,
+        0.15,
+        0.185,
+        0.52,
+        0.82,
+        1
+      ],
+      "solar": [
+        0,
+        0.075,
+        0.16,
+        0.19,
+        0.24,
+        0.55,
+        0.82,
+        1
+      ],
+      "mint": [
+        0,
+        0.1,
+        0.27,
+        0.39,
+        0.5,
+        0.66,
+        0.82,
+        1
+      ],
+      "neon": [
+        0,
+        0.095,
+        0.125,
+        0.155,
+        0.2,
+        0.245,
+        0.72,
+        1
+      ],
+      "dawn": [
+        0,
+        0.1,
+        0.23,
+        0.38,
+        0.53,
+        0.69,
+        0.84,
+        1
+      ],
+      "shadow": [
+        0,
+        0.09,
+        0.19,
+        0.245,
+        0.31,
+        0.6,
+        0.82,
+        1
+      ],
+      "grandmaster": [
+        0,
+        0.08,
+        0.22,
+        0.38,
+        0.52,
+        0.66,
+        0.82,
+        1
+      ],
+      "focus-fox": [
+        0,
+        0.08,
+        0.2,
+        0.28,
+        0.37,
+        0.57,
+        0.82,
+        1
+      ],
+      "night-guardian": [
+        0,
+        0.07,
+        0.28,
+        0.4,
+        0.425,
+        0.65,
+        0.82,
+        1
+      ],
+      "lotus": [
+        0,
+        0.11,
+        0.26,
+        0.44,
+        0.58,
+        0.73,
+        0.86,
+        1
+      ],
+      "ember": [
+        0,
+        0.08,
+        0.105,
+        0.135,
+        0.16,
+        0.19,
+        0.68,
+        1
+      ],
+      "tide": [
+        0,
+        0.08,
+        0.19,
+        0.26,
+        0.295,
+        0.51,
+        0.8,
+        1
+      ]
+    },
+    "nativeReport": "/tmp/ninja-skin-liveliness-NgYV40/report.json",
+    "visualReview": "/tmp/ninja-signature-independent-review/acceptance-2026-12-08.md"
+  },
+  "squadChoreography": {
+    "status": "passed-native-negative-control",
+    "independentCosmeticPhasesRequired": true,
+    "sameSkinSameGlobalTimeProofRequired": true,
+    "actualPhaseFractions": [
+      0,
+      0.37,
+      0.71
+    ],
+    "gameClockChanged": false,
+    "throwPhysicsChanged": false,
+    "nativeReport": "/tmp/ninja318-resume-final-squad/report.json",
+    "nativeCases": 540,
+    "screenshots": 36,
+    "control": "In-memory test-only renderer with cosmetic actor index set to zero; physical actor/hand/boot state unchanged"
+  },
+  "adminTestAccount": {
+    "status": "local-real-http-and-durable-restart-passed-production-provisioning-pending",
+    "mechanism": "Existing server-only bootstrap; no public admin registration endpoint",
+    "budget": 1000000000,
+    "unlimitedCoinsVerified": null,
+    "passwordVerified": null,
+    "rankingExcludedVerified": null,
+    "verificationSessionRevoked": null,
+    "temporaryBootstrapVariablesRemoved": null,
+    "credentialDelivery": "Private file outside repository; no credentials in this document, build or public logs",
+    "newPaidResources": false,
+    "localNativeContexts": 2,
+    "localSkinsEquippedPerContext": 12,
+    "localSupersEquippedPerContext": 6,
+    "localActualServerRestart": true,
+    "localLogoutAndSessionRevocation": true,
+    "localTemporaryDataRemoved": true,
+    "localReport": "/tmp/ninja318-resume-final-admin-access/report.json",
+    "freshTestInventory": {
+      "skins": 12,
+      "worlds": 4,
+      "skills": 18,
+      "supers": 6,
+      "xpAndCareerUnchanged": true
+    }
+  },
+  "integration": {
+    "status": "passed-targeted-built-runtime-ci-pending",
+    "ciJobs": null,
+    "finalRevisionFullMatrixPassed": null,
+    "registeredNativeSignatureTest": "tests/ninja-squad-signatures-browser.cjs",
+    "homepageCases": 64,
+    "homepageLanguageFlips": 428,
+    "menuSwitchChecks": 446,
+    "nativeGuestTrials": 6,
+    "staticPublicFiles": 88
+  },
+  "deployment": {
+    "status": "pending-verification",
+    "runtimeRevision": null,
+    "newPaidResources": false,
+    "publicReadOnlySmoke": {
+      "passed": null
+    },
+    "ci": []
+  },
+  "releaseArtifact": {
+    "filename": "Notification-Ninja-3.18.0.zip",
+    "status": "built-and-verified",
+    "bytes": 24585885,
+    "sha256": "83c7f22e3966b0022890a8cadee13eb349bf5e8455918ae2dec7926126206248",
+    "historical317ArchivePreserved": true,
+    "historical317Sha256": "9e9673639d72fb63a0e9674756aed52b5dcb1193ca2f3f6238367bdd8390ecf5"
+  },
+  "limits": [
+    "No 3.17 result is claimed as a new 3.18 acceptance",
+    "No credentials or provider secrets are included in release artifacts",
+    "Browser emulation is not a physical device test",
+    "No universal no-jank guarantee",
+    "No teen participant testing claimed"
+  ],
+  "grounding": {
+    "nativeCases": 1008,
+    "floorContrastCases": 48,
+    "passed": true,
+    "report": "/tmp/ninja318-resume-final-grounding/report.json"
+  }
+}

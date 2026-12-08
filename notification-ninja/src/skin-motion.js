@@ -1,3 +1,4 @@
+import {signatureFrame} from './skin-signatures.js';
 /**
  * Original, cosmetic-only character direction. The same backpiece geometry is
  * drawn by Canvas in a round and SVG in the collection; nothing changes a
@@ -11,55 +12,55 @@ const entry=(pose,de,en,base,spread,period,sway,shapes)=>({pose,de,en,base,sprea
 
 /** Each outline remains recognisable in a single flat colour. */
 export const SKIN_MOTION=freeze({
-  default:entry('ready','Bereit zum Schnitt','Ready to slice',0,0,3.8,1.5,[
+  default:entry('ready','Bereit zum Schnitt','Ready to slice',0,0,5.8,1.5,[
     poly([[-32,-100],[-69,-119],[-63,-98],[-87,-87],[-59,-79],[-74,-57],[-36,-76]],'scarf'),
     line([[-43,-92],[-63,-87],[-55,-77]],'light',3)
   ]),
-  solar:entry('sun-guard','Sonnenwache','Sun guard',9,0,4.2,1.2,[
+  solar:entry('sun-guard','Sonnenwache','Sun guard',9,0,6.3,1.2,[
     poly([[-29,-164],[-65,-181],[-87,-151],[-78,-125],[-63,-126],[-61,-109],[-42,-114],[-32,-99],[0,-126],[32,-99],[42,-114],[61,-109],[63,-126],[78,-125],[87,-151],[65,-181],[29,-164]],'body'),
     line([[-72,-151],[-53,-151],[-45,-129]],'light',5),line([[72,-151],[53,-151],[45,-129]],'light',5)
   ]),
-  mint:entry('ice-edge','Klarer Stand','Clear stance',3,6,5.1,.7,[
+  mint:entry('ice-edge','Klarer Stand','Clear stance',3,6,6.8,.7,[
     poly([[-35,-127],[-64,-99],[-58,-57],[-74,-24],[-40,-35],[-28,-12],[-12,-64],[11,-48],[25,-15],[52,-35],[64,-73],[47,-126]],'hood'),
     poly([[-53,-91],[-49,-47],[-38,-53],[-29,-92]],'light'),
     poly([[37,-94],[53,-77],[43,-41],[30,-33]],'arm')
   ]),
-  neon:entry('pulse-step','Leichter Puls','Light pulse',15,4,3.5,1.8,[
+  neon:entry('pulse-step','Leichter Puls','Light pulse',15,4,5.9,1.8,[
     poly([[-39,-184],[-59,-210],[-81,-197],[-70,-174],[-94,-158],[-70,-148],[-58,-126],[-32,-141]],'dark'),
     poly([[39,-184],[59,-210],[81,-197],[70,-174],[94,-158],[70,-148],[58,-126],[32,-141]],'dark'),
     line([[-61,-198],[-70,-181],[-57,-163],[-69,-151]],'scarf',5),line([[61,-198],[70,-181],[57,-163],[69,-151]],'light',5)
   ]),
-  dawn:entry('fan-salute','Gruß am Morgen','Morning salute',20,-2,4.9,1.1,[
+  dawn:entry('fan-salute','Gruß am Morgen','Morning salute',20,-2,7.1,1.1,[
     poly([[-23,-111],[-98,-100],[-112,-123],[-110,-148],[-96,-170],[-75,-181],[-54,-179],[-19,-122]],'scarf'),
     line([[-26,-116],[-100,-121]],'light'),line([[-26,-116],[-100,-143]],'light'),line([[-26,-116],[-83,-166]],'light'),line([[-26,-116],[-61,-167]],'light')
   ]),
-  shadow:entry('feather-guard','Leise Wache','Quiet guard',-4,9,6.1,.8,[
+  shadow:entry('feather-guard','Leise Wache','Quiet guard',-4,9,7.3,.8,[
     poly([[-24,-176],[-59,-190],[-84,-175],[-67,-168],[-90,-143],[-66,-149],[-82,-117],[-58,-128],[-62,-94],[-26,-121],[26,-121],[62,-94],[58,-128],[82,-117],[66,-149],[90,-143],[67,-168],[84,-175],[59,-190],[24,-176]],'dark'),
     line([[-60,-171],[-49,-151],[-53,-126]],'scarf',3),line([[60,-171],[49,-151],[53,-126]],'arm',3)
   ]),
-  grandmaster:entry('royal-bow','Ruhiger Meister','Calm master',12,-3,6.8,.5,[
+  grandmaster:entry('royal-bow','Ruhiger Meister','Calm master',12,-3,7.8,.5,[
     poly([[-33,-181],[-67,-178],[-77,-155],[-66,-146],[-71,-63],[-51,-48],[-35,-62],[-37,-140],[37,-140],[35,-62],[51,-48],[71,-63],[66,-146],[77,-155],[67,-178],[33,-181]],'light'),
     line([[-58,-158],[-58,-71],[-50,-63]],'scarf',4),line([[58,-158],[58,-71],[50,-63]],'body',4)
   ]),
-  'focus-fox':entry('fox-listen','Wachsamer Fuchs','Watchful fox',6,10,4.3,1.6,[
+  'focus-fox':entry('fox-listen','Wachsamer Fuchs','Watchful fox',6,10,6.6,1.6,[
     poly([[23,-100],[49,-121],[78,-112],[101,-89],[111,-56],[98,-29],[76,-16],[48,-18],[34,-38],[50,-34],[67,-45],[75,-61],[60,-73],[43,-69]],'body'),
     poly([[78,-112],[101,-89],[111,-56],[98,-29],[76,-16],[67,-35],[85,-52],[88,-72],[72,-87]],'light'),
     line([[51,-104],[72,-99],[85,-83]],'scarf',3)
   ]),
-  'night-guardian':entry('moon-watch','Mondwache','Moon watch',-7,-3,7.2,.6,[
+  'night-guardian':entry('moon-watch','Mondwache','Moon watch',-7,-3,7.6,.6,[
     poly([[-28,-176],[-61,-176],[-73,-146],[-67,-103],[-83,-63],[-72,-26],[-47,-35],[-22,-21],[0,-34],[22,-21],[47,-35],[72,-26],[83,-63],[67,-103],[73,-146],[61,-176],[28,-176]],'hood'),
     line([[-60,-147],[-53,-99],[-67,-60],[-57,-43]],'light',3),line([[60,-147],[53,-99],[67,-60],[57,-43]],'arm',3),
     oval(56,-76,5,7,'light',null),oval(-57,-57,3,4,'light',null)
   ]),
-  lotus:entry('petal-poise','Blütenbalance','Petal balance',17,-6,5.8,1,[
+  lotus:entry('petal-poise','Blütenbalance','Petal balance',17,-6,7.4,1,[
     poly([[-31,-118],[-59,-101],[-69,-64],[-53,-38],[-31,-57],[-12,-28],[0,-52],[18,-29],[34,-56],[57,-40],[69,-69],[53,-104],[31,-118]],'scarf'),
     line([[-47,-99],[-50,-66],[-39,-57]],'light',3),line([[44,-98],[49,-72],[40,-59]],'light',3)
   ]),
-  ember:entry('ember-crouch','Glut bereit','Ember ready',-10,13,3.9,1.2,[
+  ember:entry('ember-crouch','Glut bereit','Ember ready',-10,13,6.1,1.2,[
     poly([[-32,-108],[-62,-128],[-67,-103],[-91,-117],[-84,-87],[-116,-93],[-104,-68],[-82,-47],[-91,-29],[-56,-35],[-35,-57],[-22,-83]],'scarf'),
     poly([[-62,-101],[-64,-79],[-91,-81],[-71,-64],[-55,-64],[-47,-45],[-35,-63],[-35,-84]],'light')
   ]),
-  tide:entry('wave-turn','Fließender Stand','Flowing stance',4,-9,6.4,1.7,[
+  tide:entry('wave-turn','Fließender Stand','Flowing stance',4,-9,7,1.7,[
     poly([[26,-160],[59,-159],[84,-140],[108,-136],[97,-113],[77,-105],[86,-81],[111,-77],[94,-57],[69,-60],[55,-82],[57,-112],[36,-127]],'arm'),
     poly([[25,-143],[50,-120],[43,-98],[49,-68],[73,-46],[80,-24],[51,-31],[29,-53],[21,-87]],'scarf'),
     line([[49,-145],[72,-132],[87,-132]],'light',4),line([[35,-115],[36,-79],[57,-47]],'light',3)
@@ -111,8 +112,8 @@ export function skinMotion(skinId,{time=0,reducedMotion=false,calmEffects=false}
   const id=safeId(skinId),direction=SKIN_MOTION[id],acting=SKIN_ACTING[id],quiet=reducedMotion===true||calmEffects===true;
   const clock=!quiet&&Number.isFinite(time)?Math.max(0,time):0;
   const phase=clock*Math.PI*2/direction.period,wave=quiet?0:Math.sin(phase),gesture=quiet?0:actingWave(id,phase),breath=quiet?0:(1-Math.cos(phase))*.5;
-  const blinkPhase=(clock/(direction.period*.83)+.18)%1,blink=quiet?0:Math.max(0,1-Math.abs(blinkPhase-.78)/.035);
-  return {id,pose:direction.pose,gesture:acting.gesture,supportLift:direction.base+gesture*acting.lift,supportSpread:direction.spread+wave*acting.spread,supportAngle:clamp(direction.base*.35,-8,9)+gesture*acting.turn,capeTurn:wave*acting.cape*Math.PI/180,capeScaleX:1+wave*acting.stretchX,capeScaleY:1+wave*acting.stretchY,scarfPhase:phase,scarfAmplitude:quiet?0:13+acting.spread,eyeOpen:1-blink*.88,breath,animated:!quiet,period:direction.period};
+  const blinkPhase=(clock/(direction.period*.83)+.18)%1,blink=quiet?0:Math.max(0,1-Math.abs(blinkPhase-.78)/.035),signature=signatureFrame(id,{time:clock,reducedMotion,calmEffects});
+  return {id,pose:direction.pose,gesture:acting.gesture,supportLift:signature.arm.lift,supportSpread:signature.arm.spread,supportAngle:signature.arm.angle,signatureId:signature.id,signatureBeat:signature.beat,capeTurn:wave*acting.cape*Math.PI/180,capeScaleX:1+wave*acting.stretchX,capeScaleY:1+wave*acting.stretchY,scarfPhase:phase,scarfAmplitude:quiet?0:13+acting.spread,eyeOpen:1-blink*.88,breath,animated:!quiet,period:direction.period};
 }
 
 export function skinPoseLabel(skinId,language='de'){return SKIN_MOTION[safeId(skinId)][language==='en'?'en':'de'];}
@@ -225,7 +226,7 @@ export function drawSkinSilhouette(ctx,skinId,palette,options={}){
   for(const shape of skinSilhouette(motion.id))drawShape(ctx,shape,palette);
   ctx.restore();
   if(options.ornaments!==false)for(const item of skinFinish(motion.id).pieces){
-    const frame=skinFinishFrame(item,options);ctx.save();ctx.translate(frame.x,frame.y);ctx.rotate(frame.angle*Math.PI/180);ctx.scale(frame.scale,frame.scale);ctx.globalAlpha*=frame.opacity;
+    const frame=skinFinishFrame(item,options);ctx.save();ctx.translate(frame.x,frame.y);ctx.rotate(frame.angle*Math.PI/180);ctx.scale(frame.scale,frame.scale);ctx.globalAlpha*=frame.opacity*.28;
     for(const shape of item.shapes)drawShape(ctx,shape,palette);ctx.restore();
   }
   return motion;

@@ -202,8 +202,8 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
   const factory=process.env.DATABASE_URL?createPostgresNinjaServer:createNinjaServer;
   const server=await factory({databaseURL:process.env.DATABASE_URL,databasePath:path.join(dataDir,'ninja.sqlite'),allowedOrigins:configuredOrigins,requireHTTPS:production||process.env.REQUIRE_HTTPS==='1',trustProxy:process.env.TRUST_PROXY==='1',durableStorage:production?durable:true,logError:event=>process.stderr.write(JSON.stringify(event)+'\n')});
   try{
-    const admin=await bootstrapNinjaAdminFromEnv({store:server.ninja.store,auth:server.ninja.auth,game:server.ninja.game});
-    if(admin.enabled)process.stdout.write(JSON.stringify({event:'admin_bootstrap',created:admin.created,username:admin.user?.username})+'\n');
+    const admin=await bootstrapNinjaAdminFromEnv({store:server.ninja.store,auth:server.ninja.auth,game:server.ninja.game,verifyCredentials:true,testLoadout:true});
+    if(admin.enabled)process.stdout.write(JSON.stringify({event:'admin_bootstrap',created:admin.created,userId:admin.user?.id,verification:admin.verification})+'\n');
   }catch(error){await server.ninja.store.close();throw error;}
   server.listen(port,host,()=>process.stdout.write(`Notification Ninja: http://${host}:${port}/\n`));
   for(const signal of ['SIGTERM','SIGINT'])process.on(signal,()=>server.close(async()=>{await server.ninja.storageClosed;process.exit(0);}));
