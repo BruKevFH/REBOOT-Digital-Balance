@@ -7,6 +7,12 @@ const repo=path.resolve(__dirname,'..'),webRoot=path.resolve(process.env.NINJA_A
 const output=path.resolve(process.env.NINJA_TEST_OUTPUT||'/tmp/ninja-dojo-audio-browser');
 const snapshot=p=>p.evaluate(()=>window.__NOTIFICATION_NINJA__?.getSnapshot());
 const frames=p=>p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+function annotateFailure(title,error,details){
+ if(!process.env.GITHUB_ACTIONS)return;
+ const message=(error?.stack||String(error))+(details?'\n'+JSON.stringify(details,null,2):'');
+ const escaped=message.replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A');
+ console.error('::error title='+title+'::'+escaped);
+}
 function installAudioMeter(){
  const Original=window.AudioContext||window.webkitAudioContext,connect=AudioNode.prototype.connect,contexts=new Map(),wired=new WeakSet();
  const state={created:0,connectedOutputs:0};
@@ -100,6 +106,7 @@ async function run(){
    try{const content=fs.readFileSync(file),type={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2','.mp3':'audio/mpeg'}[path.extname(file)]||'application/octet-stream';res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store'});res.end(req.method==='HEAD'?undefined:content);}catch{res.writeHead(404).end();}
   });await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base='http://127.0.0.1:'+server.address().port;
   browser=await playwright.chromium.launch({executablePath:process.env.NINJA_CHROMIUM||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),headless:true,args:['--no-sandbox','--autoplay-policy=user-gesture-required']});
+  report.browserVersion=browser.version();
   for(const {width,language} of [{width:390,language:'de'},{width:1280,language:'en'}]){
    const context=await browser.newContext({viewport:{width,height:width<768?844:960},hasTouch:width<768,serviceWorkers:'block'}),p=await context.newPage(),entry={width,language,menus:[],probes:[],errors:[],externalRequests:[]};report.cases.push(entry);p.setDefaultTimeout(20000);
    try{
@@ -171,10 +178,10 @@ async function run(){
     entry.probes.push({label:entry.nativeVisibility.hidden?'native-hidden-tab':'native-blur-headless-visible',...await silent(p,'Native loss of focus')});
     await p.bringToFront();await p.waitForFunction(()=>document.hidden===false&&document.hasFocus(),null,{polling:50});await p.waitForFunction(()=>window.__NOTIFICATION_NINJA__.getSnapshot().ui==='paused');entry.probes.push({label:'native-return-requires-resume',...await silent(p,'Return respects the game pause')});await other.close();await click(p,'[data-action=resume]');await p.waitForFunction(()=>window.__NOTIFICATION_NINJA__.getSnapshot().audio.playing);for(const session of sessions)await session.detach().catch(()=>{});
     const end=await snapshot(p);assert.equal(end.audio.scoreId,afterFirst.scoreId);assert(end.audio.activeVoices<=32);assert(end.audio.allocatedVoices<=32);assert(end.audio.musicVoices<=20);assert(end.audio.effectVoices<=12);assert(end.audio.musicBanks<=2);assert.equal((await p.evaluate(()=>window.__dojoAudioMeter.read())).created,1);assert.equal(end.profile.coins,baseline.coins,'Sound-only menu actions grant no coins');assert.equal(end.profile.totalRuns,baseline.totalRuns,'An unfinished short audio probe is not a completed run');assert.deepEqual(entry.errors,[]);assert.deepEqual(entry.externalRequests,[]);entry.ok=true;
-   }catch(error){entry.ok=false;entry.error=error.stack;entry.failureAudio=(await snapshot(p).catch(()=>null))?.audio||null;report.issues.push({width,language,error:error.message});await p.screenshot({path:path.join(output,'FAIL-'+width+'.png'),fullPage:true}).catch(()=>{});}
+   }catch(error){entry.ok=false;entry.error=error.stack||String(error);entry.failureAudio=(await snapshot(p).catch(()=>null))?.audio||null;report.issues.push({width,language,error:error.message,stack:entry.error});annotateFailure('Native dojo audio UI '+width+'px '+language,error,{browserVersion:report.browserVersion,pageErrors:entry.errors,completedProbes:entry.probes.map(probe=>probe.label),audio:entry.failureAudio});await p.screenshot({path:path.join(output,'FAIL-'+width+'.png'),fullPage:true}).catch(()=>{});}
    finally{await context.close();fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n');}
   }
  }finally{await browser?.close();if(server){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n');}
  console.log(JSON.stringify({version:report.version,output,cases:report.cases.length,probes:report.cases.map(c=>c.probes.length),issues:report.issues},null,2));assert.equal(report.issues.length,0,'Native dojo audio lifecycle regression');return report;
 }
-if(require.main===module)run().catch(error=>{console.error(error.stack);process.exitCode=1;});module.exports={run};
+if(require.main===module)run().catch(error=>{annotateFailure('Native dojo audio UI failed',error);console.error(error.stack);process.exitCode=1;});module.exports={run};

@@ -10,6 +10,12 @@ const root = path.resolve(__dirname, '..');
 const output = process.env.NINJA_DOJO_ACOUSTICS_OUTPUT || '/tmp/ninja-dojo-acoustics-319';
 const executablePath = process.env.NINJA_CHROMIUM || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
 const sampleRate = 24000;
+function annotateFailure(title, error, details) {
+  if (!process.env.GITHUB_ACTIONS) return;
+  const message = (error?.stack || String(error)) + (details ? '\n' + JSON.stringify(details, null, 2) : '');
+  const escaped = message.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+  console.error('::error title=' + title + '::' + escaped);
+}
 const fixture = `<!doctype html><meta charset="utf-8"><title>Dojo native acoustic fixture</title>
 <button id="unlock">Unlock native audio</button><script type="module">
 import * as score from '/notification-ninja/src/dojo-score.js';
@@ -386,10 +392,19 @@ function verifyVoices(value, label) {
     report.lifecycle.push({ check: 'dispose-closes-native-context', state: 'closed' });
     assert.deepEqual(report.errors, []); assert.deepEqual(report.blockedRequests, []);
     report.ok = true;
-  } catch (error) { report.failure = error.stack || String(error); throw error; }
+  } catch (error) {
+    report.failure = error.stack || String(error);
+    annotateFailure('Native dojo acoustics failed', error, {
+      browserVersion: report.browserVersion, pageErrors: report.errors,
+      completedScores: report.scores.map(value => value.id),
+      completedInstruments: report.instruments.map(value => value.id),
+      completedLifecycleChecks: report.lifecycle.map(value => value.check)
+    });
+    throw error;
+  }
   finally {
     fs.writeFileSync(path.join(output, 'results.json'), JSON.stringify(report, null, 2));
     await browser?.close(); await new Promise(resolve => server.close(resolve));
     console.log(JSON.stringify({ ok: report.ok, scores: report.scores.length, instruments: report.instruments.length, scoreComparisons: report.scoreComparisons.length, instrumentComparisons: report.instrumentComparisons.length, lifecycleChecks: report.lifecycle.length, output }));
   }
-})().catch(error => { console.error(error); process.exitCode = 1; });
+})().catch(error => { annotateFailure('Native dojo acoustics exited', error); console.error(error); process.exitCode = 1; });
