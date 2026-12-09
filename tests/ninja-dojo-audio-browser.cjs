@@ -15,7 +15,62 @@ function annotateFailure(title,error,details){
 }
 function installAudioMeter(){
  const Original=window.AudioContext||window.webkitAudioContext,connect=AudioNode.prototype.connect,contexts=new Map(),wired=new WeakSet();
- const state={created:0,connectedOutputs:0};
+ const state={created:0,connectedOutputs:0};let captureRequest=0;
+ const captureProcessor=`class DojoPcmCapture extends AudioWorkletProcessor{
+  constructor(){super();this.armed=false;this.port.onmessage=event=>{
+   const message=event.data;
+   if(message.type==='arm'){
+    this.armed=true;this.frames=0;this.samples=0;this.energy=0;this.peak=0;this.maxRms=0;this.nonfinite=0;this.stopAt=null;
+    this.port.postMessage({id:message.id,type:'armed',audioFrame:currentFrame});
+   }else if(message.type==='stop'){
+    this.stopAt=this.frames+message.afterFrames;this.stopId=message.id;
+   }
+  };}
+  process(inputs){
+   if(!this.armed)return true;
+   const channels=inputs[0]||[],frames=channels[0]?.length||128;let blockEnergy=0,blockSamples=0;
+   for(const channel of channels)for(const value of channel){
+    if(!Number.isFinite(value))this.nonfinite++;
+    else{this.peak=Math.max(this.peak,Math.abs(value));blockEnergy+=value*value;}
+    blockSamples++;
+   }
+   this.frames+=frames;this.samples+=blockSamples;this.energy+=blockEnergy;
+   this.maxRms=Math.max(this.maxRms,Math.sqrt(blockEnergy/(blockSamples||frames)));
+   if(this.stopAt!==null&&this.frames>=this.stopAt){
+    this.armed=false;this.port.postMessage({id:this.stopId,type:'stopped',frames:this.frames,samples:this.samples,
+     rms:Math.sqrt(this.energy/(this.samples||1)),peak:this.peak,maxRms:this.maxRms,nonfinite:this.nonfinite,durationSeconds:this.frames/sampleRate});
+   }
+   return true;
+  }
+ }registerProcessor('dojo-pcm-capture',DojoPcmCapture);`;
+ async function captureNode(context,record){
+  if(!record.captureReady)record.captureReady=(async()=>{
+   const url=URL.createObjectURL(new Blob([captureProcessor],{type:'text/javascript'}));
+   try{await context.audioWorklet.addModule(url);}finally{URL.revokeObjectURL(url);}
+   const node=new AudioWorkletNode(context,'dojo-pcm-capture',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});
+   record.captureResponses=new Map();node.port.onmessage=event=>{
+    const pending=record.captureResponses.get(event.data.id);if(!pending)return;
+    record.captureResponses.delete(event.data.id);clearTimeout(pending.timer);pending.resolve(event.data);
+   };
+   // This branch is pulled by the same zero-gain sink as the steady analyser.
+   // The worklet emits zeros and measures every input render quantum.
+   connect.call(record.analyser,node);connect.call(node,record.silence);record.captureNode=node;return node;
+  })();
+  return record.captureReady;
+ }
+ async function captureMessage(type,afterMilliseconds=0){
+  const [context,record]=[...contexts.entries()].at(-1)||[];
+  if(!context||context.state!=='running')throw Error('Native PCM capture requires the already-running audio context');
+  const node=await captureNode(context,record),id=++captureRequest;
+  return new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>{record.captureResponses.delete(id);reject(Error('Native PCM capture did not acknowledge '+type));},5000);
+   record.captureResponses.set(id,{resolve,reject,timer});node.port.postMessage({id,type,afterFrames:Math.ceil(context.sampleRate*afterMilliseconds/1000)});
+  });
+ }
+ function disposeCapture(record){
+  for(const pending of record.captureResponses?.values()||[]){clearTimeout(pending.timer);pending.reject(Error('Native PCM capture context closed'));}
+  record.captureResponses?.clear();record.captureNode?.disconnect();record.captureNode?.port.close();
+ }
  // The original output remains untouched. A parallel analyser branch ends in a
  // zero-gain sink, so observation never doubles the audible signal.
  AudioNode.prototype.connect=function(destination,...args){
@@ -30,11 +85,16 @@ function installAudioMeter(){
    const context=Reflect.construct(target,args),analyser=context.createAnalyser(),silence=context.createGain();
    analyser.fftSize=2048;analyser.smoothingTimeConstant=0;silence.gain.value=0;
    connect.call(analyser,silence);connect.call(silence,context.destination);
-   contexts.set(context,{analyser,silence,data:new Float32Array(analyser.fftSize)});state.created++;return context;
+   const record={analyser,silence,data:new Float32Array(analyser.fftSize)};contexts.set(context,record);
+   context.addEventListener('statechange',()=>{if(context.state==='closed')disposeCapture(record);});
+   state.created++;return context;
   }});
   window.AudioContext=Wrapped;if(window.webkitAudioContext)window.webkitAudioContext=Wrapped;
  }
- window.__dojoAudioMeter={async suspend(){for(const context of contexts.keys())await context.suspend();return [...contexts.keys()].map(context=>context.state);},read(){
+ window.__dojoAudioMeter={
+  armCapture:()=>captureMessage('arm'),
+  async stopCapture(milliseconds=180){const capture=await captureMessage('stop',milliseconds);return {...capture,maxPeak:capture.peak,created:state.created,states:[...contexts.keys()].map(context=>context.state),meter:'native-audio-worklet'};},
+  async suspend(){for(const context of contexts.keys())await context.suspend();return [...contexts.keys()].map(context=>context.state);},read(){
   let peak=0,sum=0,count=0;
   for(const [context,record] of contexts){
    if(context.state!=='running')continue;
@@ -75,8 +135,10 @@ async function exerciseQuickstart(p,entry){
   assert.equal(lesson.blocked,false);assert.equal(lesson.paused,false);
   if(lesson.phase==='ready'){
    const beforeCue=(await snapshot(p)).audio;
+   await p.evaluate(()=>window.__dojoAudioMeter.armCapture());
    await click(p,lesson.stepId==='keep'?'[data-quickstart-keep]':'[data-quickstart-cut]');
-   const cue=await levels(p,180),audio=(await snapshot(p)).audio;
+   const cue=await p.evaluate(()=>window.__dojoAudioMeter.stopCapture(180)),audio=(await snapshot(p)).audio;
+   assert(cue.frames>0&&cue.samples>0,'The audio-thread capture contains actual native render frames');assert.equal(cue.nonfinite,0);
    assert(cue.maxRms>1e-5&&cue.maxPeak>1e-4,'Each real lesson action produces its native contact or keep cue');
    if(lesson.stepId==='keep')assert.equal(audio.lastEvent,'useful-passed','The keep decision emits its specific feedback');
    else assert.equal(audio.impactSounds,beforeCue.impactSounds+1,'Each accepted lesson cut emits one physical contact cue');
