@@ -19,15 +19,17 @@ import {createSessionBudget} from '../notification-ninja/src/session-budget.js';
 import {normalizeSessionRecap,renderSessionRecap} from '../notification-ninja/src/session-outro.js';
 import {PODIUM_REWARDS} from '../server/ninja-competition.mjs';
 import {CANONICAL_SITE_ORIGIN} from '../notification-ninja/src/site-location.js';
+import {DOJO_SCORE_IDENTITY,DOJO_SCORE_STYLES} from '../notification-ninja/src/dojo-score.js';
+import {DOJO_INSTRUMENT_IDS} from '../notification-ninja/src/dojo-instruments.js';
 const root='notification-ninja/';
 test('release version, homepage download links, SW cache and packaged filename agree',()=>{
   const version=JSON.parse(readFileSync(root+'dist/build.json','utf8')).version;
   const sw=readFileSync(root+'sw.js','utf8');
   const index=readFileSync(root+'index.html','utf8');
   const script=readFileSync('scripts/package_ninja.py','utf8');
-  assert.equal(version,'3.18.0');
+  assert.equal(version,'3.19.0');
   assert(sw.includes('${PREFIX}'+version));
-  assert.equal((index.match(/downloads\/Notification-Ninja-3\.18\.0\.zip/g)||[]).length,2);
+  assert.equal((index.match(/downloads\/Notification-Ninja-3\.19\.0\.zip/g)||[]).length,2);
 
   assert(script.includes("NAME='Notification-Ninja-"+version+"'"));
 });
@@ -42,6 +44,7 @@ test('release metadata matches the expanded canonical catalogs and implemented o
   assert.equal(metadata.devicePlaytime,true);assert.deepEqual(metadata.playtimeReminders,{available:false,replacedBy:'session-budget'});assert.equal(metadata.sessionBudget.requiredOnEntry,true);assert.equal(metadata.sessionBudget.expires,'blocking-choice');assert.equal(metadata.sessionBudget.storedAcrossEntries,false);assert.equal(metadata.narration,'bundled-character-audio-de-en');
   assert.deepEqual(metadata.weeklyPodium,{calendar:'UTC',rewards:[...PODIUM_REWARDS],claims:'once-per-player-per-week',adminExcluded:true});
   assert.equal(metadata.canonicalOrigin,CANONICAL_SITE_ORIGIN);assert.equal(metadata.adminTestAccounts,'server-only');
+  assert.deepEqual(metadata.originalDojoScore,{...DOJO_SCORE_IDENTITY,synthesis:'procedural-web-audio',arrangements:Object.keys(DOJO_SCORE_STYLES),instruments:[...DOJO_INSTRUMENT_IDS]});
 });
 
 test('release experience metadata matches the actual isolated models and bounded presentation limits',()=>{

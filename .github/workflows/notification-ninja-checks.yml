@@ -258,7 +258,7 @@ jobs:
 
   experience-components:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
@@ -273,6 +273,10 @@ jobs:
         run: node tests/ninja-quickstart-browser.cjs
       - name: Three distinct dojo exercises, theme and viewport matrix
         run: node tests/ninja-dojo-exercises-browser.cjs
+      - name: Dojo score transport, controls and real gameplay cues
+        run: node tests/ninja-dojo-audio-browser.cjs
+      - name: Native offline audio, arrangement contrast and voice limits
+        run: node tests/ninja-dojo-acoustics-browser.cjs
       - name: Individual skin silhouettes and quiet motion
         run: node tests/ninja-skin-motion-browser.cjs
       - name: Private admin login, every skin and Super, logout and durable restart

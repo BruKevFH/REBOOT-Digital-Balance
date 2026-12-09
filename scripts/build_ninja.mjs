@@ -1,4 +1,4 @@
-/* Release 3.18.0: bundle the playable entry and record bounded presentation features. */
+/* Release 3.19.0: bundle the playable entry and record bounded presentation features. */
 import {build} from 'esbuild';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
@@ -19,6 +19,8 @@ import {IMPACT_LIMITS} from '../notification-ninja/src/impact-feedback.js';
 import {SESSION_BUDGET_MINUTES,SESSION_BUDGET_MAX_MINUTES} from '../notification-ninja/src/session-budget.js';
 import {PODIUM_REWARDS} from '../server/ninja-competition.mjs';
 import {CANONICAL_SITE_ORIGIN} from '../notification-ninja/src/site-location.js';
+import {DOJO_SCORE_IDENTITY,DOJO_SCORE_STYLES} from '../notification-ninja/src/dojo-score.js';
+import {DOJO_INSTRUMENT_IDS} from '../notification-ninja/src/dojo-instruments.js';
 
 /** A public account switch is build metadata, never evidence of a tested deployment. */
 export function publicAccountsConfigured(config){
@@ -35,7 +37,7 @@ await mkdir('notification-ninja/dist',{recursive:true});
 await build({entryPoints:['notification-ninja/src/home.js'],bundle:true,format:'iife',target:['es2020'],outfile:'notification-ninja/dist/home.js',minify:true,legalComments:'eof',sourcemap:false,logLevel:'info'});
 await build({entryPoints:['notification-ninja/src/main.js'],bundle:true,format:'iife',target:['es2020'],outfile:'notification-ninja/dist/ninja.js',minify:true,legalComments:'eof',sourcemap:false,logLevel:'info'});
 await writeFile('notification-ninja/dist/build.json',JSON.stringify({
-  name:'Notification Ninja',version:'3.18.0',engine:'Canvas 2D / Web Audio',style:'Sakura indie dojo',
+  name:'Notification Ninja',version:'3.19.0',engine:'Canvas 2D / Web Audio',style:'Sakura indie dojo',
   sharedPlayMenu:true,illustrationAtlas:true,illustratedScenes:true,senseiScenarios:12,notificationCodex:true,
   dressingRoom:true,missionDetailsSheet:true,deviceHandedness:true,roundCoaching:true,illustratedRoomArt:true,
   villageMap:true,logo:'assets/indie-wordmark.png',languages:['de','en'],guestPlay:true,
@@ -67,6 +69,7 @@ await writeFile('notification-ninja/dist/build.json',JSON.stringify({
   devicePlaytime:true,playtimeReminders:{available:false,replacedBy:'session-budget'},
   sessionBudget:{requiredOnEntry:true,minMinutes:1,maxMinutes:SESSION_BUDGET_MAX_MINUTES,presets:[...SESSION_BUDGET_MINUTES],expires:'blocking-choice',counts:'foreground-including-menus',storedAcrossEntries:false,warningBeforeExpiry:true,departureRecap:true},
   narration:'bundled-character-audio-de-en',
+  originalDojoScore:{...DOJO_SCORE_IDENTITY,synthesis:'procedural-web-audio',arrangements:Object.keys(DOJO_SCORE_STYLES),instruments:[...DOJO_INSTRUMENT_IDS]},
   weeklyPodium:{calendar:'UTC',rewards:[...PODIUM_REWARDS],claims:'once-per-player-per-week',adminExcluded:true},
   adminTestAccounts:'server-only',openRuleset:'open-v2',openHearts:3,leaderboard:'server-replay-automatic-new-account-runs'
 },null,2)+'\n');

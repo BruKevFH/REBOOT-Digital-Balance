@@ -82,7 +82,7 @@ function fakeWebAudio(){
   const contexts=[];
   class Param{value=0;cancelScheduledValues(){}setValueAtTime(value){this.value=value;}linearRampToValueAtTime(value){this.value=value;}exponentialRampToValueAtTime(value){this.value=value;}}
   class Node{gain=new Param();frequency=new Param();connections=[];stopped=false;connect(node){this.connections.push(node);}disconnect(){this.connections=[];}start(){}stop(){this.stopped=true;}}
-  class Context{currentTime=0;sampleRate=1000;state='running';destination={};gains=[];constructor(){contexts.push(this);}createGain(){const node=new Node();this.gains.push(node);return node;}createOscillator(){return new Node();}createBufferSource(){return new Node();}createBiquadFilter(){return new Node();}createBuffer(channels,length){return {getChannelData:()=>new Float32Array(length)};}async resume(){this.state='running';}async close(){this.state='closed';}}
+  class Context{currentTime=0;sampleRate=1000;state='running';destination={};gains=[];constructor(){contexts.push(this);}createGain(){const node=new Node();this.gains.push(node);return node;}createOscillator(){return new Node();}createBufferSource(){return new Node();}createBiquadFilter(){return new Node();}createBuffer(channels,length,sampleRate){return {length,sampleRate,getChannelData:()=>new Float32Array(length)};}async resume(){this.state='running';}async close(){this.state='closed';}}
   return {Context,contexts};
 }
 
@@ -97,6 +97,25 @@ test('WebAudio routes independent music/effects levels and master mute without a
     audio.setMix({musicVolume:.7,effectsVolume:0});for(let i=0;i<4&&!audio.getStats().musicVoices;i++){contexts[0].currentTime+=.5;audio.update({scene:'home'},.016);}assert.ok(audio.getStats().musicVoices>0);assert.equal(effects.gain.value,0);assert.equal(audio.play('click'),false,'effects off leaves music on');
     audio.setMix({muted:true});assert.equal(master.gain.value,0);assert.equal(audio.getStats().activeVoices,0);audio.update({scene:'home'},.016);assert.equal(audio.getStats().playing,false);assert.equal(audio.play('click'),false);
     audio.setMix({muted:false,effectsVolume:.3});audio.update({scene:'home'},.016);assert.equal(master.gain.value,.4);assert.equal(effects.gain.value,.3);assert.equal(audio.play('click'),true);assert.equal(audio.getStats().musicVolume,.7);
+  }finally{audio.dispose();if(old===undefined)delete globalThis.AudioContext;else globalThis.AudioContext=old;}
+});
+
+test('a quiet lesson keeps gesture effects while a real pause blocks both buses and a suspended device recovers',async()=>{
+  const old=globalThis.AudioContext,{Context,contexts}=fakeWebAudio();globalThis.AudioContext=Context;
+  const audio=createAudio();try{
+    audio.setEnabled(true);await audio.unlock();audio.update({scene:'home'},.016);
+    assert.equal(audio.getStats().playing,true);
+    audio.update({scene:'home',musicPaused:true},.016);
+    assert.equal(audio.getStats().playing,false);assert.equal(audio.getStats().musicVoices,0);
+    assert.equal(audio.play({type:'sliced',kind:'distraction'}),true,'An actual lesson move retains its effect');
+    audio.update({scene:'home',musicPaused:true,paused:true},.016);
+    assert.equal(audio.getStats().activeVoices,0);assert.equal(audio.play('click'),false,'Time and focus gates silence the lesson too');
+    contexts[0].currentTime+=.2;audio.update({scene:'home'},.016);
+    assert.equal(audio.getStats().playing,true);
+    contexts[0].state='suspended';audio.update({scene:'home'},.016);
+    assert.equal(audio.getStats().playing,false);assert.equal(audio.play('click'),false);
+    assert.equal(await audio.unlock(),true);assert.equal(contexts.length,1,'Recovery reuses the original device');
+    audio.update({scene:'home'},.016);assert.equal(audio.getStats().playing,true);assert.equal(audio.play('click'),true);
   }finally{audio.dispose();if(old===undefined)delete globalThis.AudioContext;else globalThis.AudioContext=old;}
 });
 

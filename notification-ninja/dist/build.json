@@ -1,6 +1,6 @@
 {
   "name": "Notification Ninja",
-  "version": "3.18.0",
+  "version": "3.19.0",
   "engine": "Canvas 2D / Web Audio",
   "style": "Sakura indie dojo",
   "sharedPlayMenu": true,
@@ -346,6 +346,57 @@
     "departureRecap": true
   },
   "narration": "bundled-character-audio-de-en",
+  "originalDojoScore": {
+    "id": "sakura-five-notes-v1",
+    "name": "Five steps through the dojo",
+    "pitchClasses": [
+      2,
+      4,
+      5,
+      9,
+      11
+    ],
+    "scale": [
+      0,
+      2,
+      3,
+      7,
+      9
+    ],
+    "leitmotif": [
+      0,
+      3,
+      1,
+      2,
+      4
+    ],
+    "bars": 16,
+    "eighthsPerBar": 8,
+    "phraseSteps": 128,
+    "maxVariationPhrases": 2,
+    "maxRepeatSteps": 256,
+    "original": true,
+    "recordedSamples": false,
+    "synthesis": "procedural-web-audio",
+    "arrangements": [
+      "menu",
+      "study",
+      "gaming",
+      "sleep",
+      "boss",
+      "master"
+    ],
+    "instruments": [
+      "koto",
+      "shamisen",
+      "shakuhachi",
+      "taiko",
+      "wood",
+      "rin",
+      "pulse",
+      "wind"
+    ]
+  },
   "weeklyPodium": {
     "calendar": "UTC",
     "rewards": [

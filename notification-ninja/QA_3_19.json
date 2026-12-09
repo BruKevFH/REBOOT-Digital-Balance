@@ -1,0 +1,276 @@
+{
+  "version": "3.19.0",
+  "date": "2026-12-09",
+  "timezone": "Europe/Vienna",
+  "status": "local-verification-passed-public-deployment-pending",
+  "scope": "Original procedural dojo music and matching game sound presentation",
+  "sourceDesign": {
+    "music": "Original sixteen-bar pentatonic score with context arrangements",
+    "instrumentModels": [
+      "koto",
+      "shamisen",
+      "shakuhachi",
+      "taiko",
+      "wood",
+      "rin",
+      "pulse",
+      "wind"
+    ],
+    "newRecordedAssets": false,
+    "newModulesBundledIntoGame": true,
+    "accountProvisioning": false
+  },
+  "verification": {
+    "unitTests": {
+      "status": "passed",
+      "command": "npm test",
+      "report": "/tmp/ninja319-tests-final.log",
+      "tests": 766,
+      "passed": 766,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 20381.878787,
+      "databaseAdapters": [
+        "isolated local PostgreSQL 17",
+        "SQLite"
+      ]
+    },
+    "nativeAudioInteraction": {
+      "status": "passed",
+      "command": "node tests/ninja-dojo-audio-browser.cjs",
+      "report": "/tmp/ninja-dojo-audio-browser-319-final/report.json",
+      "version": "3.19.0",
+      "cases": 2,
+      "nativeProbes": 28,
+      "viewports": [
+        {
+          "width": 390,
+          "initialLanguage": "de"
+        },
+        {
+          "width": 1280,
+          "initialLanguage": "en"
+        }
+      ],
+      "errors": [],
+      "externalRequests": [],
+      "covers": [
+        "Trusted first time choice unlocks one device after an earlier blocked language click",
+        "Three real lesson moves have matching measured cues and no background score",
+        "Five navigation pages preserve the menu transport",
+        "Actual native context.suspend() recovers via a real navigation click without a new device",
+        "Display changes preserve score transport",
+        "Independent music/effects preferences24/71 persist across reload",
+        "Mute, optional intro, manual pause and actual blur are silent",
+        "Returning to a blurred round requires explicit Resume",
+        "Actual study round emits bounded native audio"
+      ],
+      "nativeVisibilityLimit": "Headless Chromium retained document.hidden=false; native blur paused the actual game. The controlled hidden gate was separately metered in the source acoustic fixture."
+    },
+    "nativeAcoustics": {
+      "status": "passed",
+      "command": "node tests/ninja-dojo-acoustics-browser.cjs",
+      "report": "/tmp/ninja-dojo-acoustics-319/results.json",
+      "browser": "native Chromium",
+      "browserVersion": "156.0.8078.79",
+      "sourceFixture": true,
+      "offlineSampleRate": 24000,
+      "scoreMixGain": 0.16,
+      "arrangements": 6,
+      "stepsPerArrangement": 128,
+      "arrangementPairChecks": 15,
+      "instrumentModels": 8,
+      "instrumentPairChecks": 28,
+      "lifecycleChecks": 14,
+      "masterUsesContextArrangement": true,
+      "errors": [],
+      "blockedRequests": [],
+      "scoreSignals": [
+        {
+          "id": "menu",
+          "eventCount": 50,
+          "rms": 0.004369367051385782,
+          "peak": 0.04990452155470848,
+          "nonfinite": 0,
+          "clipped": 0,
+          "tailPeak": 0
+        },
+        {
+          "id": "study",
+          "eventCount": 109,
+          "rms": 0.006359566942405547,
+          "peak": 0.061343636363744736,
+          "nonfinite": 0,
+          "clipped": 0,
+          "tailPeak": 0
+        },
+        {
+          "id": "gaming",
+          "eventCount": 168,
+          "rms": 0.007672653539409543,
+          "peak": 0.08772105723619461,
+          "nonfinite": 0,
+          "clipped": 0,
+          "tailPeak": 0
+        },
+        {
+          "id": "sleep",
+          "eventCount": 29,
+          "rms": 0.004168675368496468,
+          "peak": 0.03575117513537407,
+          "nonfinite": 0,
+          "clipped": 0,
+          "tailPeak": 0
+        },
+        {
+          "id": "master",
+          "eventCount": 109,
+          "rms": 0.006359566942904445,
+          "peak": 0.061343636363744736,
+          "nonfinite": 0,
+          "clipped": 0,
+          "tailPeak": 0
+        },
+        {
+          "id": "boss",
+          "eventCount": 133,
+          "rms": 0.008697600189368734,
+          "peak": 0.07814690470695496,
+          "nonfinite": 0,
+          "clipped": 0,
+          "tailPeak": 0
+        }
+      ],
+      "stress": {
+        "check": "80-native-transitions",
+        "maxVoices": 16,
+        "maxAllocated": 16,
+        "maxNative": 16,
+        "maxMusic": 4,
+        "maxEffects": 12,
+        "maxBanks": 2,
+        "peak": 0.17257441580295563,
+        "rms": 0.040695546661408365,
+        "nonfinite": 0,
+        "configuredVoiceLimit": 32
+      },
+      "cacheLimits": {
+        "maxEntries": 48,
+        "maxBytes": 25165824,
+        "durationQuantumSeconds": 0.05,
+        "releasedCachesEmpty": true
+      },
+      "terminalZeroSamplesPerInstrument": 32,
+      "silentGateChecks": [
+        {
+          "check": "paused",
+          "peak": 0,
+          "rms": 0,
+          "audioClockDelaySeconds": 0.029024943310657747
+        },
+        {
+          "check": "muted",
+          "peak": 0,
+          "rms": 0,
+          "audioClockDelaySeconds": 0.029024943310657747
+        },
+        {
+          "check": "controlled-hidden",
+          "peak": 0,
+          "rms": 0,
+          "audioClockDelaySeconds": 0.031927437641723344
+        },
+        {
+          "check": "inactive-scene",
+          "peak": 0,
+          "rms": 0,
+          "audioClockDelaySeconds": 0.029024943310657747
+        },
+        {
+          "check": "disabled",
+          "peak": 0,
+          "rms": 0,
+          "audioClockDelaySeconds": 0.029024943310657747
+        }
+      ],
+      "musicPausedKeepsEffectsAudible": true
+    },
+    "ci": {
+      "status": "pending",
+      "workflow": ".github/workflows/notification-ninja-checks.yml",
+      "job": "experience-components",
+      "nativeSuitesConfigured": true
+    },
+    "build": {
+      "status": "passed",
+      "command": "npm run build:ninja",
+      "version": "3.19.0",
+      "metadata": "notification-ninja/dist/build.json",
+      "publicRuntimeInventoryFiles": 88
+    },
+    "archive": {
+      "status": "created-and-integrity-checked",
+      "filename": "Notification-Ninja-3.19.0.zip",
+      "bytes": 24591249,
+      "entries": 84,
+      "sha256": "5030039f1e54085aa6e1d27d1ae6eed15de159056824e41ca56eb53ad123fcd2",
+      "zipCRCCheck": "passed",
+      "guestEdition": true
+    },
+    "publicDeployment": {
+      "status": "pending",
+      "versionVerified": false
+    },
+    "physicalDevices": {
+      "status": "not-tested"
+    },
+    "listeningReview": {
+      "status": "pending"
+    },
+    "nativeUiRegression": {
+      "status": "passed",
+      "report": "/tmp/ninja319-ui-switch/report.json",
+      "version": "3.19.0",
+      "cases": 2,
+      "checks": 448,
+      "failed": 0,
+      "widths": [
+        320,
+        1280
+      ]
+    },
+    "nativeHomepageLayout": {
+      "status": "passed",
+      "report": "/tmp/ninja319-home-layout/report.json",
+      "cases": 64,
+      "languageSwitchChecks": 428,
+      "failed": 0
+    },
+    "nativeGuestPlayflow": {
+      "status": "passed",
+      "report": "/tmp/ninja319-playflow/report.json",
+      "version": "3.19.0",
+      "viewports": 2,
+      "realDojoTrials": 6,
+      "worlds": [
+        "study",
+        "gaming",
+        "sleep"
+      ],
+      "failed": 0
+    }
+  },
+  "historicalArchive": {
+    "version": "3.18.0",
+    "filename": "Notification-Ninja-3.18.0.zip",
+    "sha256": "83c7f22e3966b0022890a8cadee13eb349bf5e8455918ae2dec7926126206248",
+    "status": "sha256-verified-unchanged-after-3.19-build"
+  },
+  "limits": [
+    "Source metadata describes implemented exports and does not establish a successful deployment.",
+    "No prior release result is claimed as a new 3.19 acceptance.",
+    "Native measurements are linear PCM signal values, not a human listening or physical-device acceptance.",
+    "The source acoustic fixture and built-game browser flow exercise different verification scopes.",
+    "This audio change does not provision or verify a private production account."
+  ]
+}

@@ -1,4 +1,8 @@
 export const EN_SETTINGS=Object.freeze({
+  'Ton ausschalten':'Turn sound off',
+  'Ton einschalten':'Turn sound on',
+  'Ton an':'Sound on',
+  'Ton aus':'Sound off',
   'Runde pausiert.':'Round paused.',
   'Deine Runde wartet. Dein Zeitfenster läuft weiter.':'Your round waits. Your playtime window keeps counting.',
   'Deine Sprache. Dein Spielstand bleibt.':'Your language. Your progress stays.',
