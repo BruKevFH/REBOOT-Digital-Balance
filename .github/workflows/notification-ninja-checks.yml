@@ -119,7 +119,29 @@ jobs:
           NODE
       - run: npm ci --ignore-scripts
       - run: npm run build:ninja
-      - run: npm run test:ninja
+      - name: Node tests with assertion diagnostics
+        run: |
+          ninja_node_log="$RUNNER_TEMP/ninja-node-tests.log"
+          if npm run test:ninja > "$ninja_node_log" 2>&1; then
+            tail -12 "$ninja_node_log"
+            printf -- '- Passed: `npm run test:ninja` with PostgreSQL and SQLite.\n' >> "$GITHUB_STEP_SUMMARY"
+          else
+            ninja_node_status=$?
+            set +e
+            cat "$ninja_node_log"
+            {
+              printf '### Notification Ninja Node tests failed\n\n```text\n'
+              tail -120 "$ninja_node_log"
+              printf '\n```\n'
+            } >> "$GITHUB_STEP_SUMMARY"
+            NINJA_FAILURE_LOG="$ninja_node_log" node --input-type=module <<'NODE'
+          import {readFileSync} from 'node:fs';
+          const escape=value=>value.replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A');
+          const tail=readFileSync(process.env.NINJA_FAILURE_LOG,'utf8').trimEnd().split(/\r?\n/).slice(-120).join('\n');
+          console.log('::error title=Notification Ninja Node tests::'+escape(tail));
+          NODE
+            exit "$ninja_node_status"
+          fi
       - name: Isolated account economy and process-restart audit
         run: node scripts/check_ninja_account_audit.mjs
       - run: npx playwright install --with-deps chromium
