@@ -1,16 +1,20 @@
 # Notification Ninja
 
-**Released and verified live: 3.18.0**. Twelve distinct props and multi-phase signature actions, independent cosmetic squad phases, and a privately provisioned admin test account. [Changes, German](PATCH_3_18.md) · [Evidence](QA_3_18.json) · [Historical 3.17 evidence](QA_3_17.json).
+**Released and verified live: 3.19.0.** Original dojo music shares a melody across the menu, Study, Gaming, Sleep and boss arrangements. Matching blade, combo, navigation and unlock effects use the same sound palette. Music and effects have separate controls, world changes crossfade, and pauses and the session time gate silence game audio.
 
-756 repository tests with actual PostgreSQL 17 and SQLite passed without failures or skips, alongside 540 squad cases, 1,008 grounding cases, 64 homepage cases with 428 language flips, 446 menu-switch checks and six actual local guest dojo rounds. All 15 [CI jobs](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48147658801), [build and asset publication](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48147658800) and the [public read-only acceptance](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48147658901) passed. **https://notification-ninja.onrender.com/** serves runtime revision `9d2ca450458f7ccc5e8e3142be0d19848b49afd4`; all 88 public files match the tested build by SHA-256 and 126 public guest states passed.
+[Play](https://notification-ninja.onrender.com/) · [Changes, German](PATCH_3_19.md) · [Verification](QA_3_19.json)
 
-The production admin account passed server-owned password, role, wallet and inventory verification; its temporary session was revoked, all three bootstrap variables were removed, and the clean API process is live at the same revision. Separate HTTP/browser UI checks used synthetic local accounts in two contexts, including all twelve skins and six supers, an actual server restart and logout. Production admin HTTP/browser UI testing is not claimed.
+766 repository tests passed, including a fresh run of the 721 Ninja tests. All 15 [CI jobs](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48671983261), [build and asset publication](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48330765741) and [public read-only acceptance](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48330765829) succeeded. Audio verification includes 28 native built-game checks, eight prearmed AudioWorklet gesture captures and 14 acoustic lifecycle checks. All 88 public files are compared with the build by SHA-256.
+
+Runtime revision: `ef36ce60ba7deafae1963e2d885ca753328ee0f8`. Final CI revision `1c2e51ce75150538ba57b75e3840b91086c49cd9` only changes tests and diagnostic output; product sources, committed bundles and the ZIP are identical. Technical signal measurements do not establish human listening acceptance.
+
+[3.18 evidence](QA_3_18.json) remains the separate historical record for twelve skin signatures, independent squad phases and the privately provisioned admin test account, including its clean API restart.
 
 Physical device/frame-rate measurements, actual youth playtests and new human voice recordings remain outstanding.
 
 Opening the homepage and starting a guest game require no API requests. Account readiness and saved-session restoration happen in the background; sign-in preserves fields and supports cancelling the read-only connection check. The account database and existing guest saves remain intact. Optional migration from old sites requires explicit consent and never transfers session tokens.
 
-The [3.13.2 UI acceptance](PATCH_3_13_2.md) and [24 November production two-account/restart test](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/45445114118) remain separate historical evidence. The new production admin provisioning and subsequent clean API restart are separately documented in [QA_3_18.json](QA_3_18.json); they do not establish a new public two-account/restart acceptance or physical-device performance. Instant search-engine indexing is not claimed.
+The [3.13.2 UI acceptance](PATCH_3_13_2.md) and [24 November production two-account/restart test](https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/45445114118) remain separate historical evidence. The 3.18 production admin provisioning and subsequent clean API restart are separately documented in [QA_3_18.json](QA_3_18.json); they do not establish a new public two-account/restart acceptance or physical-device performance. Instant search-engine indexing is not claimed.
 
 ## Run the complete application locally
 

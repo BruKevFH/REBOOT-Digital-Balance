@@ -1,8 +1,8 @@
 {
   "version": "3.19.0",
-  "date": "2026-12-09",
+  "date": "2026-12-11",
   "timezone": "Europe/Vienna",
-  "status": "local-verification-passed-public-deployment-pending",
+  "status": "verified-live",
   "scope": "Original procedural dojo music and matching game sound presentation",
   "sourceDesign": {
     "music": "Original sixteen-bar pentatonic score with context arrangements",
@@ -33,12 +33,13 @@
       "databaseAdapters": [
         "isolated local PostgreSQL 17",
         "SQLite"
-      ]
+      ],
+      "date": "2026-12-09"
     },
     "nativeAudioInteraction": {
       "status": "passed",
       "command": "node tests/ninja-dojo-audio-browser.cjs",
-      "report": "/tmp/ninja-dojo-audio-browser-319-final/report.json",
+      "report": "/tmp/ninja-dojo-audio-browser-319-worklet/report.json",
       "version": "3.19.0",
       "cases": 2,
       "nativeProbes": 28,
@@ -65,7 +66,10 @@
         "Returning to a blurred round requires explicit Resume",
         "Actual study round emits bounded native audio"
       ],
-      "nativeVisibilityLimit": "Headless Chromium retained document.hidden=false; native blur paused the actual game. The controlled hidden gate was separately metered in the source acoustic fixture."
+      "nativeVisibilityLimit": "Headless Chromium retained document.hidden=false; native blur paused the actual game. The controlled hidden gate was separately metered in the source acoustic fixture.",
+      "cueMeter": "Prearmed native AudioWorklet, before each real lesson gesture; independent zero-gain observation branch",
+      "audioThreadGestureCaptures": 8,
+      "ciStatus": "passed"
     },
     "nativeAcoustics": {
       "status": "passed",
@@ -193,13 +197,109 @@
           "audioClockDelaySeconds": 0.029024943310657747
         }
       ],
-      "musicPausedKeepsEffectsAudible": true
+      "musicPausedKeepsEffectsAudible": true,
+      "ciStatus": "passed"
     },
     "ci": {
-      "status": "pending",
+      "status": "passed",
       "workflow": ".github/workflows/notification-ninja-checks.yml",
-      "job": "experience-components",
-      "nativeSuitesConfigured": true
+      "revision": "1c2e51ce75150538ba57b75e3840b91086c49cd9",
+      "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48671983261",
+      "jobs": [
+        {
+          "name": "test-and-build",
+          "state": "completed successfully:",
+          "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48671983261/job/149600143513"
+        },
+        {
+          "name": "experience-components",
+          "state": "completed successfully:",
+          "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48671983261/job/149600144066"
+        },
+        {
+          "name": "Browser / check_ninja_313",
+          "state": "completed successfully:",
+          "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48671983261/job/149600144383"
+        },
+        {
+          "name": "Browser / check_ninja_315",
+          "state": "completed successfully:",
+          "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48671983261/job/149600144025"
+        },
+        {
+          "name": "Browser / check_ninja_all_pages",
+          "state": "completed successfully:",
+          "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48671983261/job/149600144241"
+        },
+        {
+          "name": "Browser / check_ninja_auto_ranking",
+          "state": "completed successfully:",
+          "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48671983261/job/149600144594"
+        },
+        {
+          "name": "Browser / check_ninja_browser",
+          "state": "completed successfully:",
+          "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48671983261/job/149600144575"
+        },
+        {
+          "name": "Browser / check_ninja_compact",
+          "state": "completed successfully:",
+          "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48671983261/job/149600144480"
+        },
+        {
+          "name": "Browser / check_ninja_crossflows",
+          "state": "completed successfully:",
+          "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48671983261/job/149600144282"
+        },
+        {
+          "name": "Browser / check_ninja_experience",
+          "state": "completed successfully:",
+          "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48671983261/job/149600144083"
+        },
+        {
+          "name": "Browser / check_ninja_home_language_layout",
+          "state": "completed successfully:",
+          "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48671983261/job/149600144258"
+        },
+        {
+          "name": "Browser / check_ninja_indie",
+          "state": "completed successfully:",
+          "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48671983261/job/149600144256"
+        },
+        {
+          "name": "Browser / check_ninja_playflow",
+          "state": "completed successfully:",
+          "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48671983261/job/149600144386"
+        },
+        {
+          "name": "Browser / check_ninja_portal",
+          "state": "completed successfully:",
+          "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48671983261/job/149600144464"
+        },
+        {
+          "name": "Browser / check_ninja_ui_switch",
+          "state": "completed successfully:",
+          "url": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48671983261/job/149600145006"
+        }
+      ],
+      "passedJobs": 15,
+      "productSourceAndArtifactsMatchLiveRevision": true,
+      "differenceFromLiveRevision": [
+        ".github/workflows/notification-ninja-checks.yml",
+        "tests/ninja-dojo-acoustics-browser.cjs",
+        "tests/ninja-dojo-audio-browser.cjs"
+      ],
+      "nativeSuitesConfigured": true,
+      "priorFindings": [
+        {
+          "finding": "A short lesson cue ended before post-click analyser polling began on the CI browser.",
+          "resolution": "Prearm an AudioWorklet on the audio thread before the real gesture; retain thresholds, cue counters and a quiet score."
+        },
+        {
+          "finding": "One previous Node test process failed without an assertion in the public CI log.",
+          "resolution": "Added full log capture and escaped assertion diagnostics. The fresh local PostgreSQL/SQLite suite and final CI Node test step passed; no assertion-specific product defect was established."
+        }
+      ]
     },
     "build": {
       "status": "passed",
@@ -218,8 +318,45 @@
       "guestEdition": true
     },
     "publicDeployment": {
-      "status": "pending",
-      "versionVerified": false
+      "status": "verified-live",
+      "versionVerified": true,
+      "version": "3.19.0",
+      "sourceRevision": "ef36ce60ba7deafae1963e2d885ca753328ee0f8",
+      "homepage": "https://notification-ninja.onrender.com/",
+      "game": "https://notification-ninja.onrender.com/play.html",
+      "api": "https://notification-ninja-accounts.onrender.com/api/v3",
+      "services": [
+        {
+          "serviceId": "srv-dc4rbhff3r2c73cfgje0",
+          "name": "notification-ninja",
+          "deployId": "dep-dccmpu6c6qcc73e8qaq0",
+          "requestedRevision": "ef36ce60ba7deafae1963e2d885ca753328ee0f8",
+          "status": "live",
+          "reportedRevision": "ef36ce60ba7deafae1963e2d885ca753328ee0f8"
+        },
+        {
+          "serviceId": "srv-dbnhfprrjlhs738r1ko0",
+          "name": "notification-ninja-accounts",
+          "deployId": "dep-dccmpuavcj2c73c7ojbg",
+          "requestedRevision": "ef36ce60ba7deafae1963e2d885ca753328ee0f8",
+          "status": "live",
+          "reportedRevision": "ef36ce60ba7deafae1963e2d885ca753328ee0f8"
+        }
+      ],
+      "providerLiveReconfirmedDate": "2026-12-11",
+      "publicReadOnlyChecks": {
+        "status": "passed",
+        "sourceRevision": "ef36ce60ba7deafae1963e2d885ca753328ee0f8",
+        "workflow": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48330765829",
+        "verifiedPublicFiles": 88,
+        "method": "Successful immutable-revision workflow compares every allowlisted public file SHA-256 with the generated static inventory, then executes the default guest matrix.",
+        "guestMatrix": "Two viewports; German and English; relaxed, dark and noir; successful canonical guest navigation and presentation.",
+        "createsProductionTestData": false
+      },
+      "generatedAssets": {
+        "status": "passed",
+        "workflow": "https://github.com/BruKevFH/REBOOT-Digital-Balance/actions/runs/48330765741"
+      }
     },
     "physicalDevices": {
       "status": "not-tested"
@@ -258,6 +395,21 @@
         "sleep"
       ],
       "failed": 0
+    },
+    "freshNinjaTests": {
+      "status": "passed",
+      "date": "2026-12-11",
+      "command": "TEST_DATABASE_URL=<isolated local PostgreSQL> npm run test:ninja",
+      "tests": 721,
+      "passed": 721,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 18547.943528,
+      "report": "/tmp/ninja319-node-fresh-dec11.log",
+      "databaseAdapters": [
+        "PostgreSQL 17",
+        "SQLite"
+      ]
     }
   },
   "historicalArchive": {
@@ -272,5 +424,7 @@
     "Native measurements are linear PCM signal values, not a human listening or physical-device acceptance.",
     "The source acoustic fixture and built-game browser flow exercise different verification scopes.",
     "This audio change does not provision or verify a private production account."
-  ]
+  ],
+  "sourceRevision": "ef36ce60ba7deafae1963e2d885ca753328ee0f8",
+  "ciRevision": "1c2e51ce75150538ba57b75e3840b91086c49cd9"
 }
